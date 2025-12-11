@@ -1,0 +1,573 @@
+const User = require('../models/User');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const axios = require('axios');
+const nodemailer = require('nodemailer');
+
+const generateToken = (id) => {
+    return jwt.sign({ id }, process.env.JWT_SECRET, {
+        expiresIn: '30d',
+    });
+};
+
+const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+    }
+});
+
+const sendOtpEmail = async (email, otp) => {
+    const htmlContent = `
+    <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden;">
+        <div style="background-color: #2563EB; padding: 24px; text-align: center;">
+            <h1 style="color: #ffffff; margin: 0; font-size: 24px;">ShowYourBuild</h1>
+        </div>
+        <div style="padding: 32px 24px;">
+            <h2 style="color: #1a1a1a; margin-top: 0; margin-bottom: 16px; font-size: 20px;">Verify your email address</h2>
+            <p style="color: #4a4a4a; font-size: 16px; line-height: 1.5; margin-bottom: 24px;">
+                Welcome to ShowYourBuild! Please use the verification code below to complete your registration and start showcasing your projects.
+            </p>
+            <div style="background-color: #f3f4f6; border-radius: 8px; padding: 16px; text-align: center; margin-bottom: 24px;">
+                <span style="font-family: 'Courier New', Courier, monospace; font-size: 32px; font-weight: bold; color: #2563EB; letter-spacing: 4px;">${otp}</span>
+            </div>
+            <p style="color: #6b7280; font-size: 14px; margin-top: 24px; text-align: center;">
+                This code will expire in 10 minutes.<br>
+                If you didn't request this code, you can safely ignore this email.
+            </p>
+        </div>
+        <div style="background-color: #f9fafb; padding: 16px; text-align: center; border-top: 1px solid #e0e0e0;">
+            <p style="color: #9ca3af; font-size: 12px; margin: 0;">&copy; ${new Date().getFullYear()} ShowYourBuild. All rights reserved.</p>
+        </div>
+    </div>
+    `;
+
+    const mailOptions = {
+        from: `ShowYourBuild <${process.env.EMAIL_USER}>`,
+        to: email,
+        subject: 'Verify your account - ShowYourBuild',
+        html: htmlContent
+    };
+    await transporter.sendMail(mailOptions);
+};
+
+const sendWelcomeEmail = async (email, username) => {
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+
+    const htmlContent = `
+    <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden;">
+        <div style="background-color: #2563EB; padding: 24px; text-align: center;">
+            <h1 style="color: #ffffff; margin: 0; font-size: 24px;">ShowYourBuild</h1>
+        </div>
+        <div style="padding: 32px 24px;">
+            <h2 style="color: #1a1a1a; margin-top: 0; margin-bottom: 16px; font-size: 20px;">Welcome, ${username}! 🚀</h2>
+            <p style="color: #4a4a4a; font-size: 16px; line-height: 1.5; margin-bottom: 24px;">
+                We're verified and excited to have you on board! You are now part of a community of builders, developers, and designers sharing their journey.
+            </p>
+            <p style="color: #4a4a4a; font-size: 16px; line-height: 1.5; margin-bottom: 32px;">
+                Start exploring amazing projects or share your own build with the world.
+            </p>
+            <div style="text-align: center; margin-bottom: 16px;">
+                <a href="${clientUrl}" style="background-color: #2563EB; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; display: inline-block;">Start Exploring</a>
+            </div>
+        </div>
+        <div style="background-color: #f9fafb; padding: 16px; text-align: center; border-top: 1px solid #e0e0e0;">
+            <p style="color: #9ca3af; font-size: 12px; margin: 0;">&copy; ${new Date().getFullYear()} ShowYourBuild. All rights reserved.</p>
+        </div>
+    </div>
+    `;
+
+    const mailOptions = {
+        from: `ShowYourBuild <${process.env.EMAIL_USER}>`,
+        to: email,
+        subject: 'Welcome to ShowYourBuild! 🚀',
+        html: htmlContent
+    };
+    await transporter.sendMail(mailOptions);
+};
+
+// @desc    Register new user & Send OTP
+// @route   POST /auth/register
+// @access  Public
+const register = async (req, res) => {
+    const { username, email, password, profession, experience, goal } = req.body;
+
+    if (!username || !email || !password) {
+        return res.status(400).json({ message: 'Please add all fields' });
+    }
+
+    // Check if user exists
+    let user = await User.findOne({ email });
+
+    if (user && user.isVerified) {
+        return res.status(400).json({ message: 'User already exists' });
+    }
+
+    // Hash password
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
+
+    if (user && !user.isVerified) {
+        // Update existing unverified user
+        user.username = username;
+        user.password = hashedPassword;
+        user.profession = profession;
+        user.experience = experience;
+        user.goal = goal;
+        user.otp = otp;
+        user.otpExpires = otpExpires;
+        await user.save();
+    } else {
+        // Create new unverified user
+        user = await User.create({
+            username,
+            email,
+            password: hashedPassword,
+            profession,
+            experience,
+            goal,
+            otp,
+            otpExpires,
+            isVerified: false
+        });
+    }
+
+    try {
+        await sendOtpEmail(email, otp);
+        res.status(200).json({ message: 'OTP sent to email', email });
+    } catch (error) {
+        console.error('Email send error:', error);
+        res.status(500).json({ message: 'Failed to send OTP email' });
+    }
+};
+
+// @desc    Verify OTP and Login
+// @route   POST /auth/verify-otp
+// @access  Public
+const verifyOtp = async (req, res) => {
+    const { email, otp } = req.body;
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+        return res.status(400).json({ message: 'User not found' });
+    }
+
+    if (user.isVerified) {
+        return res.status(400).json({ message: 'User already verified' });
+    }
+
+    if (user.otp !== otp || user.otpExpires < Date.now()) {
+        return res.status(400).json({ message: 'Invalid or expired OTP' });
+    }
+
+    user.isVerified = true;
+    user.otp = undefined;
+    user.otpExpires = undefined;
+    await user.save();
+
+    // Send Welcome Email
+    try {
+        await sendWelcomeEmail(user.email, user.username);
+    } catch (error) {
+        console.error('Failed to send welcome email:', error);
+    }
+
+    const token = generateToken(user._id);
+    res.cookie('token', token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'Lax',
+        maxAge: 30 * 24 * 60 * 60 * 1000,
+    });
+
+    res.json({
+        _id: user.id,
+        username: user.username,
+        email: user.email,
+        avatar: user.avatar,
+        profession: user.profession,
+        experience: user.experience,
+        goal: user.goal
+    });
+};
+
+// @desc    Resend OTP
+// @route   POST /auth/resend-otp
+// @access  Public
+const resendOtp = async (req, res) => {
+    const { email } = req.body;
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+        return res.status(400).json({ message: 'User not found' });
+    }
+
+    if (user.isVerified) {
+        return res.status(400).json({ message: 'User already verified' });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
+
+    user.otp = otp;
+    user.otpExpires = otpExpires;
+    await user.save();
+
+    try {
+        await sendOtpEmail(email, otp);
+        res.status(200).json({ message: 'OTP resent to email' });
+    } catch (error) {
+        console.error('Email send error:', error);
+        res.status(500).json({ message: 'Failed to send OTP email' });
+    }
+};
+
+// @desc    Authenticate a user
+// @route   POST /auth/login
+// @access  Public
+const login = async (req, res) => {
+    const { email, password } = req.body;
+
+    // Check for user email
+    const user = await User.findOne({ email });
+
+    if (user && (await bcrypt.compare(password, user.password))) {
+        if (!user.isVerified) {
+            return res.status(400).json({ message: 'Please verify your email address. You can request a new OTP by signing up again.' });
+        }
+
+        const token = generateToken(user._id);
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'Lax',
+            maxAge: 30 * 24 * 60 * 60 * 1000,
+        });
+
+        res.json({
+            _id: user.id,
+            username: user.username,
+            email: user.email,
+            avatar: user.avatar,
+        });
+    } else {
+        res.status(400).json({ message: 'Invalid credentials' });
+    }
+};
+
+// @desc    Get user data
+// @route   GET /auth/me
+// @access  Private
+const getMe = async (req, res) => {
+    if (req.user) {
+        res.status(200).json(req.user);
+    } else {
+        res.status(401).json({ message: 'Not authorized' });
+    }
+};
+
+// @desc    Logout user
+// @route   POST /auth/logout
+// @access  Public
+const logout = (req, res) => {
+    res.cookie('token', '', {
+        httpOnly: true,
+        expires: new Date(0)
+    });
+    res.status(200).json({ message: 'Logged out successfully' });
+};
+
+// @desc    Google Login (Exchange code for token)
+const googleLogin = async (req, res) => {
+    const { code } = req.body;
+    try {
+        // Exchange code for tokens
+        const { data } = await axios.post('https://oauth2.googleapis.com/token', {
+            client_id: process.env.GOOGLE_CLIENT_ID,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET,
+            code,
+            grant_type: 'authorization_code',
+            redirect_uri: `${process.env.CLIENT_URL}/auth/callback/google`
+        });
+
+        const { access_token, id_token } = data;
+
+        // Get user info
+        const { data: profile } = await axios.get('https://www.googleapis.com/oauth2/v2/userinfo', {
+            headers: { Authorization: `Bearer ${access_token}` },
+        });
+
+        let user = await User.findOne({ googleId: profile.id });
+
+        if (!user) {
+            user = await User.findOne({ email: profile.email });
+            if (user) {
+                user.googleId = profile.id;
+                await user.save();
+            } else {
+                user = await User.create({
+                    username: profile.name,
+                    email: profile.email,
+                    googleId: profile.id,
+                    avatar: profile.picture,
+                    provider: 'google',
+                    isVerified: true
+                });
+            }
+        }
+
+        const token = generateToken(user._id);
+
+        // Set cookie
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'Lax',
+            maxAge: 30 * 24 * 60 * 60 * 1000,
+        });
+
+        res.json({
+            _id: user.id,
+            username: user.username,
+            email: user.email,
+            avatar: user.avatar,
+        });
+
+    } catch (error) {
+        console.error('Google login error:', error.response?.data || error.message);
+        const errorMessage = error.response?.data?.error_description || error.response?.data?.error || error.message;
+        res.status(400).json({ message: `Google login failed: ${errorMessage}` });
+    }
+};
+
+const githubLogin = async (req, res) => {
+    const { code } = req.body;
+    try {
+        const { data } = await axios.post('https://github.com/login/oauth/access_token', {
+            client_id: process.env.GITHUB_CLIENT_ID,
+            client_secret: process.env.GITHUB_CLIENT_SECRET,
+            code,
+            redirect_uri: `${process.env.CLIENT_URL}/auth/callback/github`
+        }, {
+            headers: { Accept: 'application/json' }
+        });
+
+        if (data.error) {
+            throw new Error(data.error_description);
+        }
+
+        const accessToken = data.access_token;
+
+        const { data: userProfile } = await axios.get('https://api.github.com/user', {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        });
+
+        const { data: emails } = await axios.get('https://api.github.com/user/emails', {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        });
+
+        const primaryEmail = emails.find(e => e.primary)?.email || emails[0]?.email;
+
+        let user = await User.findOne({ githubId: userProfile.id.toString() });
+
+        if (!user) {
+            user = await User.findOne({ email: primaryEmail });
+            if (user) {
+                user.githubId = userProfile.id.toString();
+                await user.save();
+            } else {
+                user = await User.create({
+                    username: userProfile.login,
+                    email: primaryEmail,
+                    githubId: userProfile.id.toString(),
+                    avatar: userProfile.avatar_url,
+                    provider: 'github',
+                    isVerified: true
+                });
+            }
+        }
+
+        const token = generateToken(user._id);
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'Lax',
+            maxAge: 30 * 24 * 60 * 60 * 1000,
+        });
+
+        res.json({
+            _id: user.id,
+            username: user.username,
+            email: user.email,
+            avatar: user.avatar,
+        });
+
+    } catch (error) {
+        console.error('GitHub login error:', error.response?.data || error.message);
+        const errorMessage = error.response?.data?.error_description || error.response?.data?.error || error.message;
+        res.status(400).json({ message: `GitHub login failed: ${errorMessage}` });
+    }
+};
+
+const linkedinLogin = async (req, res) => {
+    const { code } = req.body;
+    try {
+        const params = new URLSearchParams();
+        params.append('grant_type', 'authorization_code');
+        params.append('code', code);
+        params.append('redirect_uri', `${process.env.CLIENT_URL}/auth/callback/linkedin`);
+        params.append('client_id', process.env.LINKEDIN_CLIENT_ID);
+        params.append('client_secret', process.env.LINKEDIN_CLIENT_SECRET);
+
+        const { data } = await axios.post('https://www.linkedin.com/oauth/v2/accessToken', params);
+        const accessToken = data.access_token;
+
+        // LinkedIn API changes frequently, assuming r_liteprofile
+        const { data: profile } = await axios.get('https://api.linkedin.com/v2/me', {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        });
+
+        const { data: emailData } = await axios.get('https://api.linkedin.com/v2/emailAddress?q=members&projection=(elements*(handle~))', {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        });
+
+        const email = emailData.elements[0]['handle~'].emailAddress;
+
+        let user = await User.findOne({ linkedinId: profile.id });
+
+        if (!user) {
+            user = await User.findOne({ email: email });
+            if (user) {
+                user.linkedinId = profile.id;
+                await user.save();
+            } else {
+                // Profile picture logic for LinkedIn is complex, omitting for brevity or using default
+                const avatar = profile.profilePicture?.['displayImage~']?.elements?.[0]?.identifiers?.[0]?.identifier || '';
+
+                user = await User.create({
+                    username: `${profile.localizedFirstName} ${profile.localizedLastName}`,
+                    email: email,
+                    linkedinId: profile.id,
+                    avatar: avatar,
+                    provider: 'linkedin',
+                    isVerified: true
+                });
+            }
+        }
+
+        const token = generateToken(user._id);
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'Lax',
+            maxAge: 30 * 24 * 60 * 60 * 1000,
+        });
+
+        res.json({
+            _id: user.id,
+            username: user.username,
+            email: user.email,
+            avatar: user.avatar,
+        });
+
+    } catch (error) {
+        console.error('LinkedIn login error:', error.response?.data || error.message);
+        const errorMessage = error.response?.data?.error_description || error.response?.data?.error || error.message;
+        res.status(400).json({ message: `LinkedIn login failed: ${errorMessage}` });
+    }
+};
+
+// @desc    Get user by ID
+// @route   GET /auth/user/:id
+// @access  Public
+const getUserById = async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id).select('-password');
+        if (user) {
+            res.json(user);
+        } else {
+            res.status(404).json({ message: 'User not found' });
+        }
+    } catch (error) {
+        res.status(400).json({ message: 'Invalid User ID' });
+    }
+};
+
+// @desc    Update user profile
+// @route   PUT /auth/profile
+// @access  Private
+const updateProfile = async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id);
+
+        if (user) {
+            user.username = req.body.username || user.username;
+            user.bio = req.body.bio || user.bio;
+            user.profession = req.body.profession || user.profession;
+            user.experience = req.body.experience || user.experience;
+            user.goal = req.body.goal || user.goal;
+
+            if (req.file) {
+                user.avatar = '/' + req.file.path.replace(/\\/g, '/');
+            } else if (req.body.avatar) {
+                // If avatar is passed as string (url) and no file uploaded
+                user.avatar = req.body.avatar;
+            }
+
+            if (req.body.socialLinks) {
+                let socialLinksUpdates = req.body.socialLinks;
+                if (typeof socialLinksUpdates === 'string') {
+                    try {
+                        socialLinksUpdates = JSON.parse(socialLinksUpdates);
+                    } catch (e) {
+                        console.error('Error parsing socialLinks:', e);
+                    }
+                }
+
+                user.socialLinks = {
+                    ...(user.socialLinks || {}),
+                    ...socialLinksUpdates
+                };
+            }
+
+            const updatedUser = await user.save();
+
+            res.json({
+                _id: updatedUser._id,
+                username: updatedUser.username,
+                email: updatedUser.email,
+                avatar: updatedUser.avatar,
+                bio: updatedUser.bio,
+                socialLinks: updatedUser.socialLinks,
+                provider: updatedUser.provider,
+                profession: updatedUser.profession,
+                experience: updatedUser.experience,
+                goal: updatedUser.goal
+            });
+        } else {
+            res.status(404).json({ message: 'User not found' });
+        }
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+module.exports = {
+    register,
+    login,
+    getMe,
+    getUserById,
+    logout,
+    googleLogin,
+    githubLogin,
+    linkedinLogin,
+    updateProfile,
+    verifyOtp,
+    resendOtp
+};

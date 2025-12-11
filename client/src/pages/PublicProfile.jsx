@@ -1,0 +1,198 @@
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import axios from 'axios';
+import { FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiLayers, FiMapPin, FiCalendar, FiBriefcase } from 'react-icons/fi';
+import toast from 'react-hot-toast';
+import Loader from '../components/Loader';
+import ProjectBar from '../components/ProjectBar';
+import PageHeader from '../components/PageHeader';
+
+const PublicProfile = () => {
+    const { id } = useParams();
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [projects, setProjects] = useState([]);
+    const [projectsLoading, setProjectsLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchUserData = async () => {
+            try {
+                const { data } = await axios.get(`/auth/user/${id}`);
+                setUser(data);
+                fetchUserProjects(data._id);
+            } catch (error) {
+                console.error('Error fetching user:', error);
+                toast.error('Failed to load user profile');
+                setLoading(false);
+            }
+        };
+
+        if (id) {
+            fetchUserData();
+        }
+    }, [id]);
+
+    const fetchUserProjects = async (userId) => {
+        try {
+            const { data } = await axios.get(`/api/projects/user/${userId}`);
+            setProjects(data);
+        } catch (error) {
+            console.error('Error fetching projects:', error);
+            // Don't show error toast for projects if user loaded fine, just show empty
+        } finally {
+            setProjectsLoading(false);
+            setLoading(false);
+        }
+    };
+
+    if (loading) {
+        return <Loader />;
+    }
+
+    if (!user) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+                <div className="text-center max-w-md w-full bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <FiUser className="w-8 h-8 text-gray-400" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">User Not Found</h2>
+                    <p className="text-gray-500">The profile you are looking for doesn't exist or has been removed.</p>
+                    <a href="/" className="inline-block mt-6 px-6 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors">
+                        Go Home
+                    </a>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen bg-gray-50 pb-20">
+            {/* Hero / Banner Section */}
+            <div className="h-48 md:h-64 bg-primary/90 relative mb-4">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+                    <PageHeader
+                        title={`${user.username}'s Profile`}
+                        subtitle="View user portfolio and projects."
+                        titleClassName="text-white"
+                        subtitleClassName="text-gray-100"
+                    />
+                </div>
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative z-10">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+                    {/* Left Column: Profile Card */}
+                    <div className="lg:col-span-4">
+                        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-30">
+                            <div className="p-6 text-center border-b border-gray-100">
+                                <div className="relative inline-block mb-4">
+                                    <img
+                                        src={user.avatar?.startsWith('http') ? user.avatar : `http://localhost:5000${user.avatar}`}
+                                        alt={user.username}
+                                        className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-md mx-auto bg-white"
+                                    />
+                                    <div className="absolute bottom-2 right-2 w-5 h-5 bg-green-500 border-2 border-white rounded-full" title="Online"></div>
+                                </div>
+
+                                <h1 className="text-2xl font-bold text-gray-900 mb-1">{user.username}</h1>
+
+                                <div className="flex items-center justify-center gap-2 text-sm text-gray-500 mb-4">
+                                    <span className="flex items-center gap-1">
+                                        <FiBriefcase className="w-3.5 h-3.5" /> {user.profession}
+                                    </span>
+                                    <span>•</span>
+                                    <span className="flex items-center gap-1">
+                                        <FiCalendar className="w-3.5 h-3.5" /> Joined {new Date(user.createdAt || Date.now()).toLocaleDateString([], { month: 'short', year: 'numeric' })}
+                                    </span>
+                                </div>
+
+                                {user.bio && (
+                                    <p className="text-gray-600 text-sm leading-relaxed mb-6 px-2">
+                                        {user.bio}
+                                    </p>
+                                )}
+
+                                <div className="flex justify-center flex-wrap gap-3">
+                                    {user.socialLinks?.github && (
+                                        <a href={user.socialLinks.github} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent group">
+                                            <FiGithub className="w-5 h-5" />
+                                        </a>
+                                    )}
+                                    {user.socialLinks?.twitter && (
+                                        <a href={user.socialLinks.twitter} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent group">
+                                            <FiTwitter className="w-5 h-5" />
+                                        </a>
+                                    )}
+                                    {user.socialLinks?.linkedin && (
+                                        <a href={user.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent group">
+                                            <FiLinkedin className="w-5 h-5" />
+                                        </a>
+                                    )}
+                                    {user.socialLinks?.website && (
+                                        <a href={user.socialLinks.website} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent group">
+                                            <FiGlobe className="w-5 h-5" />
+                                        </a>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Profile Stats */}
+                            <div className="grid grid-cols-2 divide-x divide-gray-100 bg-gray-50/50">
+                                <div className="p-4 text-center hover:bg-gray-50 transition-colors">
+                                    <span className="block text-2xl font-bold text-gray-900">{projects.length}</span>
+                                    <span className="text-xs text-uppercase font-bold tracking-wider text-gray-500">PROJECTS</span>
+                                </div>
+                                <div className="p-4 text-center hover:bg-gray-50 transition-colors">
+                                    <span className="block text-2xl font-bold text-gray-900">
+                                        {projects.reduce((total, project) => total + (project.likes ? project.likes.length : 0), 0)}
+                                    </span>
+                                    <span className="text-xs text-uppercase font-bold tracking-wider text-gray-500">LIKES</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Right Column: Content */}
+                    <div className="lg:col-span-8 space-y-6 pt-0 lg:pt-4">
+                        {/* Projects Header */}
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 className="text-2xl font-bold text-white">Projects</h2>
+                                <p className="text-gray-100 text-sm mt-1">Showcasing {user.username}'s build journey.</p>
+                            </div>
+                            {/* Filter or Sort could go here */}
+                        </div>
+
+                        {/* Projects List */}
+                        {projectsLoading ? (
+                            <div className="bg-white rounded-2xl p-12 text-center border border-gray-100 shadow-sm">
+                                <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                                <p className="text-gray-500">Loading masterpiece...</p>
+                            </div>
+                        ) : projects.length > 0 ? (
+                            <div className="flex flex-col gap-4">
+                                {projects.map((project) => (
+                                    <ProjectBar key={project._id} project={project} showAuthor={false} allowEdit={false} />
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="bg-white rounded-2xl border border-gray-200 border-dashed p-16 text-center shadow-sm">
+                                <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm transform -rotate-6">
+                                    <FiLayers size={32} />
+                                </div>
+                                <h3 className="text-xl font-bold text-gray-900 mb-2">No projects yet</h3>
+                                <p className="text-gray-500 max-w-sm mx-auto">
+                                    {user.username} hasn't published any projects yet. Check back later to see what they build!
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default PublicProfile;

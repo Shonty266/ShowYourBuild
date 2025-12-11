@@ -1,0 +1,117 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import AnimatedDropdown from '../components/AnimatedDropdown';
+import { FiBriefcase, FiTarget, FiActivity, FiUser, FiCode, FiPenTool, FiCpu, FiTrendingUp } from 'react-icons/fi';
+import toast from 'react-hot-toast';
+import { useAuth } from '../context/AuthContext';
+
+const Onboarding = () => {
+    const navigate = useNavigate();
+    const { checkUserStatus } = useAuth();
+    const [loading, setLoading] = useState(false);
+    const [formData, setFormData] = useState({
+        profession: '',
+        experience: '',
+        goal: ''
+    });
+
+    // Dropdown key-value options
+    const professionOptions = [
+        { label: 'Developer', value: 'Developer', icon: <FiCode className="w-4 h-4" /> },
+        { label: 'Designer', value: 'Designer', icon: <FiPenTool className="w-4 h-4" /> },
+        { label: 'Product Manager', value: 'Product Manager', icon: <FiBriefcase className="w-4 h-4" /> },
+        { label: 'Student', value: 'Student', icon: <FiUser className="w-4 h-4" /> },
+        { label: 'Other', value: 'Other', icon: <FiCpu className="w-4 h-4" /> },
+    ];
+
+    const experienceOptions = [
+        { label: 'Beginner (0-1 yr)', value: 'Beginner', icon: <FiActivity className="w-4 h-4" /> },
+        { label: 'Intermediate (1-3 yrs)', value: 'Intermediate', icon: <FiActivity className="w-4 h-4" /> },
+        { label: 'Advanced (3-5 yrs)', value: 'Advanced', icon: <FiActivity className="w-4 h-4" /> },
+        { label: 'Expert (5+ yrs)', value: 'Expert', icon: <FiActivity className="w-4 h-4" /> },
+    ];
+
+    const goalOptions = [
+        { label: 'Build Portfolio', value: 'Build Portfolio', icon: <FiTrendingUp className="w-4 h-4" /> },
+        { label: 'Hire Developers', value: 'Hire Developers', icon: <FiTarget className="w-4 h-4" /> },
+        { label: 'Find Inspiration', value: 'Find Inspiration', icon: <FiTarget className="w-4 h-4" /> },
+        { label: 'Networking', value: 'Networking', icon: <FiTarget className="w-4 h-4" /> },
+    ];
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!formData.profession || !formData.experience || !formData.goal) {
+            toast.error('Please fill in all fields');
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            await axios.put('/auth/profile', formData);
+            await checkUserStatus(); // Refresh user context
+            toast.success('Profile updated successfully!');
+            navigate('/');
+        } catch (error) {
+            console.error('Onboarding error', error);
+            toast.error('Failed to update profile');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-8">
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative overflow-hidden">
+                <div className="text-center mb-8 mt-2">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-1">
+                        Tell us about yourself
+                    </h2>
+                    <p className="text-gray-500 text-sm">
+                        Help us personalize your experience.
+                    </p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="space-y-4 animate-fadeIn">
+                        <AnimatedDropdown
+                            label="Profession"
+                            options={professionOptions}
+                            value={formData.profession}
+                            onChange={(val) => setFormData({ ...formData, profession: val })}
+                            placeholder="What's your primary role?"
+                        />
+
+                        <AnimatedDropdown
+                            label="Experience Level"
+                            options={experienceOptions}
+                            value={formData.experience}
+                            onChange={(val) => setFormData({ ...formData, experience: val })}
+                            placeholder="How long have you been building?"
+                        />
+
+                        <AnimatedDropdown
+                            label="Primary Goal"
+                            options={goalOptions}
+                            value={formData.goal}
+                            onChange={(val) => setFormData({ ...formData, goal: val })}
+                            placeholder="What brings you here?"
+                        />
+
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full bg-primary text-white py-3 rounded-lg font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-6"
+                        >
+                            {loading ? 'Saving...' : 'Complete Profile'}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+export default Onboarding;

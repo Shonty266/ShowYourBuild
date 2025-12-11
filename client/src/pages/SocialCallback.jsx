@@ -1,0 +1,74 @@
+import React, { useEffect, useRef } from 'react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import axios from 'axios';
+import { useAuth } from '../context/AuthContext';
+import toast from 'react-hot-toast';
+import Loader from '../components/Loader';
+
+const SocialCallback = () => {
+    const { provider } = useParams();
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { checkUserStatus } = useAuth();
+    const processedRef = useRef(false);
+
+    useEffect(() => {
+        const handleCallback = async () => {
+            if (processedRef.current) return;
+            processedRef.current = true;
+
+            const searchParams = new URLSearchParams(location.search);
+            const code = searchParams.get('code');
+            const error = searchParams.get('error');
+
+            if (error) {
+                toast.error('Social login failed');
+                navigate('/sign-in');
+                return;
+            }
+
+            if (!code) {
+                toast.error('No authorization code found');
+                navigate('/sign-in');
+                return;
+            }
+
+            try {
+                const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+                // Exchange code for token/session
+                // We use withCredentials: true if the backend sets a cookie
+                await axios.post(
+                    `${apiUrl}/auth/${provider}`,
+                    { code },
+                    { withCredentials: true }
+                );
+
+                const user = await checkUserStatus(); // Refresh auth context
+                toast.success(`Successfully logged in with ${provider}!`);
+
+                if (user && (!user.profession || !user.experience || !user.goal)) {
+                    navigate('/onboarding');
+                } else {
+                    navigate('/');
+                }
+            } catch (err) {
+                console.error('Social login error:', err);
+                const msg = err.response?.data?.message || 'Social login failed';
+                toast.error(msg);
+                navigate('/sign-in');
+            }
+        };
+
+        handleCallback();
+    }, [provider, location, navigate, checkUserStatus]);
+
+    return (
+        <div className="flex flex-col items-center justify-center min-h-screen">
+            <Loader />
+            <p className="mt-4 text-gray-500">Completing login...</p>
+        </div>
+    );
+};
+
+export default SocialCallback;
