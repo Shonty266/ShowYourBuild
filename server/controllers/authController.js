@@ -206,7 +206,9 @@ const verifyOtp = async (req, res) => {
         avatar: user.avatar,
         profession: user.profession,
         experience: user.experience,
-        goal: user.goal
+        experience: user.experience,
+        goal: user.goal,
+        isAdmin: user.isAdmin
     });
 };
 
@@ -269,6 +271,7 @@ const login = async (req, res) => {
             username: user.username,
             email: user.email,
             avatar: user.avatar,
+            isAdmin: user.isAdmin,
         });
     } else {
         res.status(400).json({ message: 'Invalid credentials' });
@@ -352,6 +355,7 @@ const googleLogin = async (req, res) => {
             username: user.username,
             email: user.email,
             avatar: user.avatar,
+            isAdmin: user.isAdmin,
         });
 
     } catch (error) {
@@ -421,6 +425,7 @@ const githubLogin = async (req, res) => {
             username: user.username,
             email: user.email,
             avatar: user.avatar,
+            isAdmin: user.isAdmin,
         });
 
     } catch (error) {
@@ -496,7 +501,9 @@ const updateProfile = async (req, res) => {
                 provider: updatedUser.provider,
                 profession: updatedUser.profession,
                 experience: updatedUser.experience,
-                goal: updatedUser.goal
+                experience: updatedUser.experience,
+                goal: updatedUser.goal,
+                isAdmin: updatedUser.isAdmin
             });
         } else {
             res.status(404).json({ message: 'User not found' });
@@ -505,6 +512,35 @@ const updateProfile = async (req, res) => {
         console.error('Error updating profile:', error);
         console.error('Error message:', error.message);
         res.status(400).json({ message: error.message });
+    }
+};
+
+// @desc    Get all users
+// @route   GET /auth/users
+// @access  Private/Admin
+const getAllUsers = async (req, res) => {
+    try {
+        const users = await User.find({}).select('-password');
+        res.json(users);
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+// @desc    Delete user
+// @route   DELETE /auth/users/:id
+// @access  Private/Admin
+const deleteUser = async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id);
+        if (user) {
+            await user.deleteOne();
+            res.json({ message: 'User removed' });
+        } else {
+            res.status(404).json({ message: 'User not found' });
+        }
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
     }
 };
 
@@ -518,5 +554,7 @@ module.exports = {
     githubLogin,
     updateProfile,
     verifyOtp,
-    resendOtp
+    resendOtp,
+    getAllUsers,
+    deleteUser
 };

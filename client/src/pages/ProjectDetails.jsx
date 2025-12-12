@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { FiGithub, FiExternalLink, FiHeart, FiShare2, FiPlus, FiUser, FiCalendar, FiTag, FiEdit2, FiTrash2, FiLinkedin, FiTwitter, FiGlobe, FiMessageSquare } from 'react-icons/fi';
+import { FiGithub, FiExternalLink, FiHeart, FiShare2, FiPlus, FiUser, FiCalendar, FiTag, FiEdit2, FiTrash2, FiLinkedin, FiTwitter, FiGlobe, FiMessageSquare, FiEye } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
 import EditProjectModal from '../components/EditProjectModal';
@@ -30,6 +30,10 @@ const ProjectDetails = () => {
     const [commentText, setCommentText] = useState('');
     const [commentLoading, setCommentLoading] = useState(false);
 
+    const hasViewedRef = useRef(false);
+
+    const timerRef = useRef(null);
+
     useEffect(() => {
         const fetchProject = async () => {
             try {
@@ -48,7 +52,28 @@ const ProjectDetails = () => {
             }
         };
 
+        // 3-second rule for view counting
+        timerRef.current = setTimeout(async () => {
+            const viewKey = `viewed_project_${id}`;
+            if (hasViewedRef.current || sessionStorage.getItem(viewKey)) return;
+
+            hasViewedRef.current = true;
+            sessionStorage.setItem(viewKey, 'true');
+
+            try {
+                await axios.post(`/api/projects/${id}/view`);
+            } catch (error) {
+                console.error('Error incrementing views:', error);
+            }
+        }, 3000);
+
         fetchProject();
+
+        return () => {
+            if (timerRef.current) {
+                clearTimeout(timerRef.current);
+            }
+        };
     }, [id, user]);
 
     const handleLike = async () => {
@@ -186,7 +211,7 @@ const ProjectDetails = () => {
 
                         {/* Action Buttons */}
                         <div className="flex flex-wrap gap-2">
-                            {user && project.user && (project.user._id === user._id || project.user === user._id) && (
+                            {user && !user.isAdmin && project.user && (project.user._id === user._id || project.user === user._id) && (
                                 <>
                                     <button
                                         onClick={() => setIsEditing(true)}
@@ -213,6 +238,10 @@ const ProjectDetails = () => {
                                 <FiHeart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
                                 <span>{likesCount}</span>
                             </button>
+                            <div className="flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium bg-white text-gray-700 border border-gray-200 text-sm">
+                                <FiEye className="w-4 h-4" />
+                                <span>{project.views || 0}</span>
+                            </div>
                             <button
                                 onClick={handleShare}
                                 className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"

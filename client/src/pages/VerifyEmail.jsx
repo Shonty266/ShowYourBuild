@@ -25,9 +25,13 @@ const VerifyEmail = () => {
         e.preventDefault();
         setLoading(true);
         try {
-            await verifyOtp(email, otp);
+            const data = await verifyOtp(email, otp);
             toast.success('Account verified successfully!');
-            navigate('/');
+            if (data.isAdmin) {
+                navigate('/admin');
+            } else {
+                navigate('/');
+            }
         } catch (error) {
             toast.error(error.response?.data?.message || 'Invalid or expired OTP');
         } finally {

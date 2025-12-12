@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiX, FiUpload, FiTrash2 } from 'react-icons/fi';
+import { FiX, FiUpload, FiTrash2, FiPlus } from 'react-icons/fi';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useDropzone } from 'react-dropzone';
@@ -92,14 +92,18 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
         }
     };
 
+    const addTag = () => {
+        const tag = tagInput.trim();
+        if (tag && !formData.tags.includes(tag)) {
+            setFormData(prev => ({ ...prev, tags: [...prev.tags, tag] }));
+            setTagInput('');
+        }
+    };
+
     const handleTagKeyDown = (e) => {
         if (e.key === 'Enter' || e.key === ',') {
             e.preventDefault();
-            const tag = tagInput.trim();
-            if (tag && !formData.tags.includes(tag)) {
-                setFormData(prev => ({ ...prev, tags: [...prev.tags, tag] }));
-                setTagInput('');
-            }
+            addTag();
         }
     };
 
@@ -110,14 +114,18 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
         }));
     };
 
+    const addSkill = () => {
+        const skill = skillInput.trim();
+        if (skill && !formData.skills.includes(skill)) {
+            setFormData(prev => ({ ...prev, skills: [...prev.skills, skill] }));
+            setSkillInput('');
+        }
+    };
+
     const handleSkillKeyDown = (e) => {
         if (e.key === 'Enter' || e.key === ',') {
             e.preventDefault();
-            const skill = skillInput.trim();
-            if (skill && !formData.skills.includes(skill)) {
-                setFormData(prev => ({ ...prev, skills: [...prev.skills, skill] }));
-                setSkillInput('');
-            }
+            addSkill();
         }
     };
 
@@ -296,9 +304,17 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                     onChange={(e) => setTagInput(e.target.value)}
                                     onKeyDown={handleTagKeyDown}
                                     onBlur={() => setTouched(prev => ({ ...prev, tags: true }))}
+                                    enterKeyHint="enter"
                                     className="flex-1 bg-transparent outline-none min-w-[80px] text-sm"
                                     placeholder={formData.tags.length === 0 ? "Type and press Enter..." : ""}
                                 />
+                                <button
+                                    type="button"
+                                    onClick={addTag}
+                                    className="p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
+                                >
+                                    <FiPlus size={18} />
+                                </button>
                             </div>
                             {touched.tags && errors.tags && <p className="text-red-500 text-xs mt-1">{errors.tags}</p>}
                             {touched.tags && !errors.tags && formData.tags.length > 0 && <p className="text-green-500 text-xs mt-1">Looks good!</p>}
@@ -319,9 +335,17 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                     value={skillInput}
                                     onChange={(e) => setSkillInput(e.target.value)}
                                     onKeyDown={handleSkillKeyDown}
+                                    enterKeyHint="enter"
                                     className="flex-1 bg-transparent outline-none min-w-[80px] text-sm"
                                     placeholder={formData.skills.length === 0 ? "e.g. React..." : ""}
                                 />
+                                <button
+                                    type="button"
+                                    onClick={addSkill}
+                                    className="p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
+                                >
+                                    <FiPlus size={18} />
+                                </button>
                             </div>
                         </div>
                     </div>

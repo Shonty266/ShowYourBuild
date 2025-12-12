@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiHeart, FiMessageSquare, FiGithub, FiExternalLink, FiClock, FiArrowRight } from 'react-icons/fi';
+import { FiHeart, FiMessageSquare, FiGithub, FiExternalLink, FiClock, FiArrowRight, FiEye } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
@@ -244,6 +244,11 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                             <FiMessageSquare size={18} />
                             <span className="text-sm font-medium">0</span>
                         </Link>
+
+                        <div className="flex items-center gap-1.5 text-gray-400">
+                            <FiEye size={18} />
+                            <span className="text-sm font-medium">{project.views || 0}</span>
+                        </div>
                     </div>
                 </div>
             </div>

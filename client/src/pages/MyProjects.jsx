@@ -5,13 +5,14 @@ import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
 import ProjectBar from '../components/ProjectBar';
 import { FiPlus, FiLayers } from 'react-icons/fi';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import ConfirmationModal from '../components/ConfirmationModal';
 import EditProjectModal from '../components/EditProjectModal';
 
 const MyProjects = () => {
     const { user } = useAuth();
+    const navigate = useNavigate();
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -21,9 +22,13 @@ const MyProjects = () => {
 
     useEffect(() => {
         if (user) {
-            fetchUserProjects();
+            if (user.isAdmin) {
+                navigate('/admin');
+            } else {
+                fetchUserProjects();
+            }
         }
-    }, [user]);
+    }, [user, navigate]);
 
     const fetchUserProjects = async () => {
         try {

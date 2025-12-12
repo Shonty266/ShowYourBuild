@@ -34,6 +34,7 @@ export const AuthProvider = ({ children }) => {
     const login = async (email, password) => {
         const { data } = await axios.post('/auth/login', { email, password });
         setUser(data);
+        return data;
     };
 
     const register = async (userData) => {

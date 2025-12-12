@@ -7,6 +7,9 @@ const Notification = require('../models/Notification');
 // @access  Private
 const createProject = async (req, res) => {
     try {
+        if (req.user.isAdmin) {
+            return res.status(403).json({ message: 'Admins cannot create projects' });
+        }
         const { title, description, liveLink, githubLink, type } = req.body;
 
         // Parse tags and skills (they might come as strings if sent via FormData)
@@ -61,7 +64,7 @@ const createProject = async (req, res) => {
 const getProjects = async (req, res) => {
     try {
         const projects = await Project.find()
-            .populate('user', 'username avatar')
+            .populate('user', 'username avatar email')
             .sort({ createdAt: -1 });
         res.json(projects);
     } catch (error) {
@@ -149,6 +152,9 @@ const toggleLike = async (req, res) => {
 // @access  Private
 const updateProject = async (req, res) => {
     try {
+        if (req.user.isAdmin) {
+            return res.status(403).json({ message: 'Admins cannot update projects' });
+        }
         const project = await Project.findById(req.params.id);
 
         if (!project) {
@@ -227,6 +233,9 @@ const updateProject = async (req, res) => {
 // @desc    Get project by ID
 // @route   GET /api/projects/:id
 // @access  Public
+// @desc    Get project by ID
+// @route   GET /api/projects/:id
+// @access  Public
 const getProjectById = async (req, res) => {
     try {
         const project = await Project.findById(req.params.id)
@@ -239,6 +248,27 @@ const getProjectById = async (req, res) => {
     } catch (error) {
         console.error('Error fetching project by ID:', error);
         res.status(500).json({ message: 'Server error' });
+    }
+};
+
+// @desc    Increment project views
+// @route   POST /api/projects/:id/view
+// @access  Public
+const incrementView = async (req, res) => {
+    try {
+        const project = await Project.findById(req.params.id);
+        if (!project) {
+            return res.status(404).json({ message: 'Project not found' });
+        }
+
+        project.views = (project.views || 0) + 1;
+        await project.save();
+
+        res.status(200).json({ views: project.views });
+    } catch (error) {
+        console.error('Error incrementing view:', error);
+        // Don't leak error details for this aux endpoint
+        res.status(500).end();
     }
 };
 
@@ -317,5 +347,6 @@ module.exports = {
     updateProject,
     getProjectById,
     deleteProject,
-    addComment
+    addComment,
+    incrementView
 };

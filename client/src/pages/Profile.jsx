@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { FiEdit2, FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiX, FiLayers, FiPlus, FiBriefcase, FiCalendar, FiUploadCloud, FiShare2, FiUser } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
@@ -68,9 +68,19 @@ const Profile = () => {
         }
     });
 
+    const navigate = useNavigate();
+
+    // Admin check is now handled via conditional rendering
+    const [adminUsers, setAdminUsers] = useState([]);
+
     useEffect(() => {
         if (user) {
-            fetchUserProjects();
+            if (user.isAdmin) {
+                fetchAdminUsers();
+            } else {
+                fetchUserProjects();
+            }
+            // Reset form data logic...
             setFormData({
                 username: user.username || '',
                 bio: user.bio || '',
@@ -85,6 +95,16 @@ const Profile = () => {
             });
         }
     }, [user]);
+
+    const fetchAdminUsers = async () => {
+        try {
+            const { data } = await axios.get('/auth/users');
+            setAdminUsers(data);
+        } catch (error) {
+            console.error(error);
+            toast.error('Failed to fetch users');
+        }
+    };
 
     const fetchUserProjects = async () => {
         try {
@@ -293,7 +313,8 @@ const Profile = () => {
 
                                 </div>
 
-                                <h1 className="text-2xl font-bold text-gray-900 mb-1">{user.username}</h1>
+                                <h1 className="text-2xl font-bold text-gray-900">{user.username}</h1>
+                                <h4 className="text-gray-400 text-sm mb-4 font-medium">{user.email}</h4>
 
                                 <div className="flex items-center justify-center gap-2 text-sm text-gray-500 mb-4">
                                     {user.profession && (
@@ -316,26 +337,57 @@ const Profile = () => {
                                 )}
 
                                 <div className="flex justify-center flex-wrap gap-3 mb-6">
-                                    {user.socialLinks?.github && (
-                                        <a href={user.socialLinks.github} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent">
-                                            <FiGithub className="w-5 h-5" />
-                                        </a>
-                                    )}
-                                    {user.socialLinks?.twitter && (
-                                        <a href={user.socialLinks.twitter} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent">
-                                            <FiTwitter className="w-5 h-5" />
-                                        </a>
-                                    )}
-                                    {user.socialLinks?.linkedin && (
-                                        <a href={user.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent">
-                                            <FiLinkedin className="w-5 h-5" />
-                                        </a>
-                                    )}
-                                    {user.socialLinks?.website && (
-                                        <a href={user.socialLinks.website} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent">
-                                            <FiGlobe className="w-5 h-5" />
-                                        </a>
-                                    )}
+                                    <a
+                                        href={user.socialLinks?.github || '#'}
+                                        target={user.socialLinks?.github ? "_blank" : "_self"}
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => !user.socialLinks?.github && e.preventDefault()}
+                                        className={`p-2.5 rounded-xl transition-all border ${user.socialLinks?.github
+                                            ? 'text-gray-600 bg-gray-50 hover:bg-primary hover:text-white border-gray-200 hover:border-transparent'
+                                            : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
+                                            }`}
+                                    >
+                                        <FiGithub className="w-5 h-5" />
+                                    </a>
+
+                                    <a
+                                        href={user.socialLinks?.twitter || '#'}
+                                        target={user.socialLinks?.twitter ? "_blank" : "_self"}
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => !user.socialLinks?.twitter && e.preventDefault()}
+                                        className={`p-2.5 rounded-xl transition-all border ${user.socialLinks?.twitter
+                                            ? 'text-gray-600 bg-gray-50 hover:bg-primary hover:text-white border-gray-200 hover:border-transparent'
+                                            : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
+                                            }`}
+                                    >
+                                        <FiTwitter className="w-5 h-5" />
+                                    </a>
+
+                                    <a
+                                        href={user.socialLinks?.linkedin || '#'}
+                                        target={user.socialLinks?.linkedin ? "_blank" : "_self"}
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => !user.socialLinks?.linkedin && e.preventDefault()}
+                                        className={`p-2.5 rounded-xl transition-all border ${user.socialLinks?.linkedin
+                                            ? 'text-gray-600 bg-gray-50 hover:bg-primary hover:text-white border-gray-200 hover:border-transparent'
+                                            : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
+                                            }`}
+                                    >
+                                        <FiLinkedin className="w-5 h-5" />
+                                    </a>
+
+                                    <a
+                                        href={user.socialLinks?.website || '#'}
+                                        target={user.socialLinks?.website ? "_blank" : "_self"}
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => !user.socialLinks?.website && e.preventDefault()}
+                                        className={`p-2.5 rounded-xl transition-all border ${user.socialLinks?.website
+                                            ? 'text-gray-600 bg-gray-50 hover:bg-primary hover:text-white border-gray-200 hover:border-transparent'
+                                            : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
+                                            }`}
+                                    >
+                                        <FiGlobe className="w-5 h-5" />
+                                    </a>
                                 </div>
 
                                 <div className="flex items-center gap-3">

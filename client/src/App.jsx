@@ -12,6 +12,11 @@ import CreateProject from './pages/CreateProject'
 import MyProjects from './pages/MyProjects'
 import PublicProfile from './pages/PublicProfile'
 import Onboarding from './pages/Onboarding'
+import AdminDashboard from './pages/AdminDashboard';
+import AdminProfile from './pages/AdminProfile';
+import AdminLayout from './layouts/AdminLayout';
+import AdminUsers from './pages/AdminUsers';
+import AdminProjects from './pages/AdminProjects';
 import VerifyEmail from './pages/VerifyEmail'
 import Navbar from './components/Navbar'
 import Toast from './components/Toast'
@@ -33,6 +38,20 @@ const ProtectedRoute = ({ children }) => {
 
   if (!user) {
     return <Navigate to="/login" />;
+  }
+
+  return children;
+};
+
+const AdminRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <Loader />;
+  }
+
+  if (!user || !user.isAdmin) {
+    return <Navigate to="/" />;
   }
 
   return children;
@@ -142,6 +161,19 @@ function App() {
             />
 
             <Route path="/explore/:id" element={<ProjectDetails />} />
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <AdminLayout />
+                </AdminRoute>
+              }
+            >
+              <Route index element={<AdminDashboard />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="projects" element={<AdminProjects />} />
+              <Route path="profile" element={<AdminProfile />} />
+            </Route>
             <Route
               path="/create-project"
               element={

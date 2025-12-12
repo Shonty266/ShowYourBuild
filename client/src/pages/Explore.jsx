@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { FiHeart, FiMessageSquare, FiSearch, FiFilter, FiX, FiClock, FiTrendingUp, FiGrid, FiList, FiGithub, FiExternalLink, FiCode } from 'react-icons/fi';
+import { FiHeart, FiMessageSquare, FiSearch, FiFilter, FiX, FiClock, FiTrendingUp, FiGrid, FiList, FiGithub, FiExternalLink, FiCode, FiEye } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
@@ -632,6 +632,10 @@ const Explore = () => {
                                                                 <FiMessageSquare size={16} />
                                                                 <span className="text-sm font-medium">0</span>
                                                             </Link>
+                                                            <div className="flex items-center gap-1.5 text-gray-400">
+                                                                <FiEye size={16} />
+                                                                <span className="text-sm font-medium">{project.views || 0}</span>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>

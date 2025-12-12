@@ -69,9 +69,13 @@ const Login = () => {
 
         setLoading(true);
         try {
-            await login(email, password);
+            const userData = await login(email, password);
             toast.success('Login successful!');
-            navigate('/');
+            if (userData.isAdmin) {
+                navigate('/admin');
+            } else {
+                navigate('/');
+            }
         } catch (error) {
             const errorMessage = error.response?.data?.message || 'Failed to login';
             toast.error(errorMessage);

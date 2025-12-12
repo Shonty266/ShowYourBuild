@@ -8,7 +8,8 @@ const getNotifications = async (req, res) => {
         const notifications = await Notification.find({ recipient: req.user._id })
             .populate('sender', 'username avatar')
             .populate('project', 'title')
-            .sort({ createdAt: -1 });
+            .sort({ createdAt: -1 })
+            .limit(10);
 
         res.json(notifications);
     } catch (error) {

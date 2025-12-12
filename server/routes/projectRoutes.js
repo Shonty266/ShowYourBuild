@@ -14,6 +14,8 @@ router.put('/:id/like', protect, toggleLike);
 router.put('/:id', protect, upload.array('images', 5), require('../controllers/projectController').updateProject);
 router.delete('/:id', protect, require('../controllers/projectController').deleteProject);
 router.post('/:id/comment', protect, require('../controllers/projectController').addComment);
+
+router.post('/:id/view', require('../controllers/projectController').incrementView);
 router.get('/:id', require('../controllers/projectController').getProjectById);
 
 module.exports = router;

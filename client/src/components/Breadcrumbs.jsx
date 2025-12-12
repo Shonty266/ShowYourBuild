@@ -47,7 +47,7 @@ const Breadcrumbs = () => {
     // --- Existing Route Check ---
     // Don't show breadcrumbs on home page, login, or signup pages
     const excludedRoutes = ['/', '/login', '/sign-up', '/verify-email', '/onboarding'];
-    if (excludedRoutes.includes(location.pathname)) {
+    if (excludedRoutes.includes(location.pathname) || location.pathname.startsWith('/admin')) {
         return null;
     }
 

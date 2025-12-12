@@ -47,6 +47,11 @@ const SocialCallback = () => {
                 const user = await checkUserStatus(); // Refresh auth context
                 toast.success(`Successfully logged in with ${provider}!`);
 
+                if (user && user.isAdmin) {
+                    navigate('/admin');
+                    return;
+                }
+
                 if (user && (!user.profession || !user.experience || !user.goal)) {
                     navigate('/onboarding');
                 } else {
