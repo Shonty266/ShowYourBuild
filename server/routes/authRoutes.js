@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const passport = require('passport');
-const { register, login, getMe, getUserById, logout, updateProfile, googleLogin, githubLogin, linkedinLogin, verifyOtp, resendOtp } = require('../controllers/authController');
+const { register, login, getMe, getUserById, logout, updateProfile, googleLogin, githubLogin, verifyOtp, resendOtp } = require('../controllers/authController');
 const { protect, checkAuth } = require('../middleware/authMiddleware');
 const upload = require('../utils/uploadConfig');
 
@@ -22,6 +22,5 @@ router.get('/test', (req, res) => {
 // Social Login Routes (Code Exchange)
 router.post('/google', googleLogin);
 router.post('/github', githubLogin);
-router.post('/linkedin', linkedinLogin);
 
 module.exports = router;

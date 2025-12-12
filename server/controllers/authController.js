@@ -430,74 +430,6 @@ const githubLogin = async (req, res) => {
     }
 };
 
-const linkedinLogin = async (req, res) => {
-    const { code } = req.body;
-    try {
-        const params = new URLSearchParams();
-        params.append('grant_type', 'authorization_code');
-        params.append('code', code);
-        params.append('redirect_uri', `${process.env.CLIENT_URL}/auth/callback/linkedin`);
-        params.append('client_id', process.env.LINKEDIN_CLIENT_ID);
-        params.append('client_secret', process.env.LINKEDIN_CLIENT_SECRET);
-
-        const { data } = await axios.post('https://www.linkedin.com/oauth/v2/accessToken', params);
-        const accessToken = data.access_token;
-
-        // LinkedIn API changes frequently, assuming r_liteprofile
-        const { data: profile } = await axios.get('https://api.linkedin.com/v2/me', {
-            headers: { Authorization: `Bearer ${accessToken}` }
-        });
-
-        const { data: emailData } = await axios.get('https://api.linkedin.com/v2/emailAddress?q=members&projection=(elements*(handle~))', {
-            headers: { Authorization: `Bearer ${accessToken}` }
-        });
-
-        const email = emailData.elements[0]['handle~'].emailAddress;
-
-        let user = await User.findOne({ linkedinId: profile.id });
-
-        if (!user) {
-            user = await User.findOne({ email: email });
-            if (user) {
-                user.linkedinId = profile.id;
-                await user.save();
-            } else {
-                // Profile picture logic for LinkedIn is complex, omitting for brevity or using default
-                const avatar = profile.profilePicture?.['displayImage~']?.elements?.[0]?.identifiers?.[0]?.identifier || '';
-
-                user = await User.create({
-                    username: `${profile.localizedFirstName} ${profile.localizedLastName}`,
-                    email: email,
-                    linkedinId: profile.id,
-                    avatar: avatar,
-                    provider: 'linkedin',
-                    isVerified: true
-                });
-            }
-        }
-
-        const token = generateToken(user._id);
-        res.cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'Lax',
-            maxAge: 30 * 24 * 60 * 60 * 1000,
-        });
-
-        res.json({
-            _id: user.id,
-            username: user.username,
-            email: user.email,
-            avatar: user.avatar,
-        });
-
-    } catch (error) {
-        console.error('LinkedIn login error:', error.response?.data || error.message);
-        const errorMessage = error.response?.data?.error_description || error.response?.data?.error || error.message;
-        res.status(400).json({ message: `LinkedIn login failed: ${errorMessage}` });
-    }
-};
-
 // @desc    Get user by ID
 // @route   GET /auth/user/:id
 // @access  Public
@@ -584,7 +516,6 @@ module.exports = {
     logout,
     googleLogin,
     githubLogin,
-    linkedinLogin,
     updateProfile,
     verifyOtp,
     resendOtp
