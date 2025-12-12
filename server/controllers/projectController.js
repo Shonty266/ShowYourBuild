@@ -286,6 +286,16 @@ const addComment = async (req, res) => {
         project.comments.push(comment);
         await project.save();
 
+        // Create Notification if not self-commenting
+        if (project.user.toString() !== req.user._id.toString()) {
+            await Notification.create({
+                recipient: project.user,
+                sender: req.user._id,
+                project: project._id,
+                type: 'comment'
+            });
+        }
+
         // Populate the user details for the new comment
         // We need to re-fetch or use populate on the project
         const updatedProject = await Project.findById(req.params.id)

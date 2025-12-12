@@ -153,6 +153,7 @@ const Navbar = () => {
                                                             <p className="text-sm text-gray-800">
                                                                 <span className="font-semibold">{notification.sender?.username}</span>
                                                                 {notification.type === 'like' && ' liked your project '}
+                                                                {notification.type === 'comment' && ' commented on your project '}
                                                                 <span className="font-medium text-primary truncate block sm:inline">
                                                                     {notification.project?.title}
                                                                 </span>
