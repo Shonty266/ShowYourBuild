@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { FiSearch, FiPlus, FiUser, FiLogOut, FiLayout } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import logo from '../assets/logo.png';
 
 const Navbar = () => {
     const { user, logout } = useAuth();
@@ -34,37 +35,34 @@ const Navbar = () => {
     }
 
     return (
-        <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-blue-100 px-8 py-3 flex items-center justify-between transition-all duration-300">
+        <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-blue-100 px-8 py-3 flex items-center justify-center md:justify-between transition-all duration-300 relative">
             <div className="flex items-center gap-8">
                 <Link to="/" className="text-xl font-bold tracking-tight text-gray-900 no-underline flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
-                        S
-                    </div>
-                    <span>ShowYourBuild</span>
+                    <img src={logo} alt="ShowYourBuild Logo" className="h-12 md:h-12 rounded-lg object-contain mix-blend-multiply" />
                 </Link>
 
-                <nav className="hidden md:flex items-center gap-6">
+                <nav className="items-center gap-6 hidden md:flex">
                     <Link to="/explore" className={`text-sm font-medium text-gray-500 transition-colors hover:text-primary hover:bg-blue-50 px-4 py-2 rounded-md ${location.pathname === '/explore' ? 'text-primary' : 'text-gray-600'}`}>
                         Explore
                     </Link>
                 </nav>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 ml-auto md:ml-0 hidden md:flex">
                 {user ? (
                     <>
-                        <Link to="/create-project" className="flex items-center gap-2 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50 transition-colors">
+                        <Link to="/create-project" className="hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50 transition-colors">
                             <FiPlus size={16} />
                             <span>Post</span>
                         </Link>
 
-                        <div className="relative" ref={dropdownRef}>
+                        <div className="relative hidden md:block" ref={dropdownRef}>
                             <button
                                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                                 className="flex items-center gap-2 hover:bg-blue-50 p-1 rounded-full transition-colors border border-transparent hover:border-blue-100"
                             >
                                 <img
-                                    src={user.avatar?.startsWith('http') ? user.avatar : `http://localhost:5000${user.avatar}`}
+                                    src={user.avatar || "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"}
                                     alt="Avatar"
                                     className="w-8 h-8 rounded-full bg-blue-100 object-cover border border-white shadow-sm"
                                 />
@@ -101,7 +99,7 @@ const Navbar = () => {
                                         className="w-full flex cursor-pointer items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors text-left"
                                     >
                                         <FiLogOut size={16} />
-                                        Sign Out
+                                        Logout
                                     </button>
                                 </div>
                             )}

@@ -8,12 +8,7 @@ const Breadcrumbs = () => {
     // We use useRef to store the last scroll position so updating it doesn't trigger a re-render
     const lastScrollY = useRef(0);
 
-    // --- Existing Route Check ---
-    // Don't show breadcrumbs on home page, login, or signup pages
-    const excludedRoutes = ['/', '/login', '/sign-up', '/verify-email', '/onboarding'];
-    if (excludedRoutes.includes(location.pathname)) {
-        return null;
-    }
+
 
     // --- Scroll Logic ---
     useEffect(() => {
@@ -49,11 +44,18 @@ const Breadcrumbs = () => {
     const pathnames = location.pathname.split('/').filter((x) => x);
     const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+    // --- Existing Route Check ---
+    // Don't show breadcrumbs on home page, login, or signup pages
+    const excludedRoutes = ['/', '/login', '/sign-up', '/verify-email', '/onboarding'];
+    if (excludedRoutes.includes(location.pathname)) {
+        return null;
+    }
+
     return (
         <nav
             className={`flex px-4 py-3 text-gray-700 border-b border-gray-100 bg-white/50 backdrop-blur-sm z-30 sticky top-16 transition-all duration-300 ease-in-out ${isVisible
-                    ? 'translate-y-0 opacity-100'
-                    : '-translate-y-full opacity-0 pointer-events-none'
+                ? 'translate-y-0 opacity-100'
+                : '-translate-y-full opacity-0 pointer-events-none'
                 }`}
             aria-label="Breadcrumb"
         >

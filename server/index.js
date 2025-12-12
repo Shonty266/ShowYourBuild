@@ -21,7 +21,6 @@ app.use(express.json());
 
 // Request Logger
 app.use((req, res, next) => {
-    console.log(`${req.method} ${req.url}`);
     next();
 });
 const session = require('express-session');
@@ -46,7 +45,6 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // Routes
-console.log('Mounting auth routes...');
 app.use('/auth', require('./routes/authRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
 
@@ -63,7 +61,6 @@ app.get('/', (req, res) => {
 
 // 404 Handler
 app.use((req, res) => {
-    console.log(`404 Not Found: ${req.method} ${req.url}`);
     res.status(404).send(`Cannot ${req.method} ${req.url}`);
 });
 

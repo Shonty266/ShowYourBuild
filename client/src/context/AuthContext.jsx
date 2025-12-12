@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect, useContext } from 'react';
 import axios from 'axios';
+import Loader from '../components/Loader';
 
 const AuthContext = createContext();
 
@@ -53,7 +54,7 @@ export const AuthProvider = ({ children }) => {
 
     return (
         <AuthContext.Provider value={{ user, login, register, verifyOtp, logout, loading, checkUserStatus }}>
-            {!loading && children}
+            {loading ? <Loader /> : children}
         </AuthContext.Provider>
     );
 };

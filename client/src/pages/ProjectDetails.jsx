@@ -8,6 +8,7 @@ import EditProjectModal from '../components/EditProjectModal';
 import ConfirmationModal from '../components/ConfirmationModal';
 import { useAuth } from '../context/AuthContext';
 import PageHeader from '../components/PageHeader';
+import ShareModal from '../components/ShareModal';
 
 const ProjectDetails = () => {
     const { id } = useParams();
@@ -22,6 +23,7 @@ const ProjectDetails = () => {
     const [liked, setLiked] = useState(false);
     const [likesCount, setLikesCount] = useState(0);
     const [likeLoading, setLikeLoading] = useState(false);
+    const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
     // Comment state
     const [commentText, setCommentText] = useState('');
@@ -73,8 +75,7 @@ const ProjectDetails = () => {
     };
 
     const handleShare = () => {
-        navigator.clipboard.writeText(window.location.href);
-        toast.success('Link copied to clipboard!');
+        setIsShareModalOpen(true);
     };
 
     const handleDeleteProject = async () => {
@@ -138,8 +139,8 @@ const ProjectDetails = () => {
 
     const getAvatarUrl = (avatar) => {
         if (!avatar) return null;
-        if (avatar.startsWith('http')) return avatar;
-        return `${apiUrl}${avatar}`;
+        // Cloudinary URLs are already absolute
+        return avatar;
     };
 
     return (
@@ -158,7 +159,7 @@ const ProjectDetails = () => {
                         <div className="flex-1">
                             <h1 className="text-2xl font-bold text-gray-900 mb-2">{project.title}</h1>
                             <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
-                                <span className="flex items-center gap-1 bg-primary/10 text-primary px-2 py-1 rounded font-semibold">
+                                <span className="flex items-center gap-1 bg-primary/5 text-primary px-2 py-1 rounded font-semibold">
                                     <FiTag className="w-3 h-3" /> {project.type}
                                 </span>
                                 <span className="flex items-center gap-1">
@@ -215,9 +216,9 @@ const ProjectDetails = () => {
                         <div className="aspect-video bg-gray-100 relative group">
                             {project.images && project.images.length > 0 ? (
                                 <img
-                                    src={`${apiUrl}${project.images[activeImage]}`}
+                                    src={project.images[activeImage]}
                                     alt={project.title}
-                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                    className="w-full h-full object-cover transition-transform duration-500 "
                                 />
                             ) : (
                                 <div className="flex items-center justify-center h-full text-gray-400">No images available</div>
@@ -234,7 +235,7 @@ const ProjectDetails = () => {
                                             }`}
                                     >
                                         <img
-                                            src={`${apiUrl}${img}`}
+                                            src={img}
                                             alt={`View ${idx + 1}`}
                                             className="w-full h-full object-cover"
                                         />
@@ -462,7 +463,7 @@ const ProjectDetails = () => {
                 </div>
 
                 {/* Comment Section */}
-                <div className="mt-4 bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <div className="mt-4 bg-white rounded-xl border border-gray-200 shadow-sm p-6 mb-26 md:mb-2">
                     <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
                         <div className="w-1 h-6 bg-primary rounded-full"></div>
                         Comments ({project.comments?.length || 0})
@@ -553,6 +554,14 @@ const ProjectDetails = () => {
                     isLoading={loading}
                 />
             </div>
+            {project && (
+                <ShareModal
+                    isOpen={isShareModalOpen}
+                    onClose={() => setIsShareModalOpen(false)}
+                    shareUrl={window.location.href}
+                    title={`Check out ${project.title} on ShowYourBuild`}
+                />
+            )}
         </div >
     );
 };

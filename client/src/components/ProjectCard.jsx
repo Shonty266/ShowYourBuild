@@ -80,7 +80,7 @@ const ProjectCard = ({ project, showAuthor = true }) => {
 
                 {/* Floating Badge (Project Type) */}
                 {project.type && (
-                    <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-bold text-gray-900 shadow-sm border border-gray-100 z-10">
+                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm z-10">
                         {project.type}
                     </div>
                 )}
@@ -127,27 +127,42 @@ const ProjectCard = ({ project, showAuthor = true }) => {
                 </p>
 
                 {/* Tags & Skills */}
-                <div className="mt-auto space-y-3 mb-6">
-                    {/* Skills */}
+                <div className="mt-auto mb-5 space-y-2.5">
+                    {/* Tech Stack / Skills */}
                     {project.skills && project.skills.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                            {project.skills.slice(0, 3).map((skill, index) => (
-                                <span key={`skill-${index}`} className="px-2.5 py-1 bg-blue-50 text-blue-600 text-xs font-medium rounded-full border border-blue-100 flex items-center gap-1">
-                                    <div className="w-1 h-1 rounded-full bg-blue-500"></div>
-                                    {skill}
-                                </span>
-                            ))}
+                        <div className="flex items-start gap-2">
+                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tech Stack</span>
+                            <div className="flex flex-wrap gap-1.5">
+                                {project.skills.slice(0, 4).map((skill, i) => (
+                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded">
+                                        {skill}
+                                    </span>
+                                ))}
+                                {project.skills.length > 4 && (
+                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded">
+                                        +{project.skills.length - 4}
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     )}
 
                     {/* Tags */}
                     {project.tags && project.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                            {project.tags.slice(0, 3).map((tag, index) => (
-                                <span key={`tag-${index}`} className="px-2.5 py-1 bg-gray-50 text-gray-500 text-xs font-medium rounded-lg border border-gray-100">
-                                    #{tag}
-                                </span>
-                            ))}
+                        <div className="flex items-start gap-2">
+                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tags</span>
+                            <div className="flex flex-wrap gap-1.5">
+                                {project.tags.slice(0, 4).map((tag, i) => (
+                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+                                        #{tag}
+                                    </span>
+                                ))}
+                                {project.tags.length > 4 && (
+                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">
+                                        +{project.tags.length - 4}
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     )}
                 </div>

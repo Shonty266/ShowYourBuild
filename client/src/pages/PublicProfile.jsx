@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import { FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiLayers, FiMapPin, FiCalendar, FiBriefcase } from 'react-icons/fi';
+import { FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiLayers, FiMapPin, FiCalendar, FiBriefcase, FiShare2 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
 import ProjectBar from '../components/ProjectBar';
 import PageHeader from '../components/PageHeader';
+import ShareModal from '../components/ShareModal';
 
 const PublicProfile = () => {
     const { id } = useParams();
@@ -13,6 +14,7 @@ const PublicProfile = () => {
     const [loading, setLoading] = useState(true);
     const [projects, setProjects] = useState([]);
     const [projectsLoading, setProjectsLoading] = useState(true);
+    const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
     useEffect(() => {
         const fetchUserData = async () => {
@@ -45,6 +47,10 @@ const PublicProfile = () => {
         }
     };
 
+    const handleShare = () => {
+        setIsShareModalOpen(true);
+    };
+
     if (loading) {
         return <Loader />;
     }
@@ -67,7 +73,7 @@ const PublicProfile = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-20">
+        <div className="min-h-screen bg-gray-50 pb-30 md:pb-18">
             {/* Hero / Banner Section */}
             <div className="h-48 md:h-64 bg-primary/90 relative mb-4">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
@@ -76,11 +82,20 @@ const PublicProfile = () => {
                         subtitle="View user portfolio and projects."
                         titleClassName="text-white"
                         subtitleClassName="text-gray-100"
+                        action={
+                            <button
+                                onClick={handleShare}
+                                className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/20 rounded-lg font-medium transition-all"
+                            >
+                                <FiShare2 size={18} />
+                                <span>Share</span>
+                            </button>
+                        }
                     />
                 </div>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative z-10 ">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
                     {/* Left Column: Profile Card */}
@@ -89,11 +104,11 @@ const PublicProfile = () => {
                             <div className="p-6 text-center border-b border-gray-100">
                                 <div className="relative inline-block mb-4">
                                     <img
-                                        src={user.avatar?.startsWith('http') ? user.avatar : `http://localhost:5000${user.avatar}`}
+                                        src={user.avatar || `https://ui-avatars.com/api/?name=${user.username}&background=random`}
                                         alt={user.username}
                                         className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-md mx-auto bg-white"
                                     />
-                                    <div className="absolute bottom-2 right-2 w-5 h-5 bg-green-500 border-2 border-white rounded-full" title="Online"></div>
+
                                 </div>
 
                                 <h1 className="text-2xl font-bold text-gray-900 mb-1">{user.username}</h1>
@@ -159,10 +174,9 @@ const PublicProfile = () => {
                         {/* Projects Header */}
                         <div className="flex items-center justify-between">
                             <div>
-                                <h2 className="text-2xl font-bold text-white">Projects</h2>
-                                <p className="text-gray-100 text-sm mt-1">Showcasing {user.username}'s build journey.</p>
+                                <h2 className="text-2xl font-bold lg:text-white text-gray-900">Projects</h2>
+                                <p className="text-gray-600 lg:text-gray-100 text-sm">Showcasing {user.username}'s build journey.</p>
                             </div>
-                            {/* Filter or Sort could go here */}
                         </div>
 
                         {/* Projects List */}
@@ -191,6 +205,14 @@ const PublicProfile = () => {
                     </div>
                 </div>
             </div>
+            {user && (
+                <ShareModal
+                    isOpen={isShareModalOpen}
+                    onClose={() => setIsShareModalOpen(false)}
+                    shareUrl={window.location.href}
+                    title={`Check out ${user.username}'s profile on ShowYourBuild`}
+                />
+            )}
         </div>
     );
 };

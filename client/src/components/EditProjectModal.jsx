@@ -7,6 +7,7 @@ import CustomSelect from './CustomSelect';
 
 const EditProjectModal = ({ project, onClose, onUpdate }) => {
     const [loading, setLoading] = useState(false);
+    const [isClosing, setIsClosing] = useState(false);
     const [formData, setFormData] = useState({
         title: project.title || '',
         description: project.description || '',
@@ -20,6 +21,9 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
     const [existingImages, setExistingImages] = useState(project.images || []);
     const [tagInput, setTagInput] = useState('');
     const [skillInput, setSkillInput] = useState('');
+    const [errors, setErrors] = useState({});
+    const [touched, setTouched] = useState({});
+    const [wasValidated, setWasValidated] = useState(false);
 
     const onDrop = (acceptedFiles) => {
         setFiles(prev => [...prev, ...acceptedFiles]);
@@ -41,8 +45,51 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
         setExistingImages(prev => prev.filter((_, i) => i !== index));
     };
 
+    const handleCloseModal = () => {
+        setIsClosing(true);
+        setTimeout(() => {
+            onClose();
+        }, 200); // Match animation duration
+    };
+
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+        const { name, value } = e.target;
+        setFormData({ ...formData, [name]: value });
+
+        // Clear error when user starts typing
+        if (errors[name]) {
+            setErrors(prev => ({ ...prev, [name]: '' }));
+        }
+    };
+
+    const validateField = (name, value) => {
+        let error = '';
+
+        switch (name) {
+            case 'title':
+                if (!value.trim()) error = 'Title is required';
+                break;
+            case 'description':
+                if (!value.trim()) error = 'Description is required';
+                break;
+            case 'type':
+                if (!value) error = 'Project sector is required';
+                break;
+            default:
+                break;
+        }
+
+        return error;
+    };
+
+    const handleBlur = (e) => {
+        const { name, value } = e.target;
+        setTouched(prev => ({ ...prev, [name]: true }));
+
+        const error = validateField(name, value);
+        if (error) {
+            setErrors(prev => ({ ...prev, [name]: error }));
+        }
     };
 
     const handleTagKeyDown = (e) => {
@@ -83,6 +130,45 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setWasValidated(true);
+
+        // Validation
+        const newErrors = {};
+        const newTouched = {};
+
+        if (!formData.title.trim()) {
+            newErrors.title = 'Title is required';
+            newTouched.title = true;
+        }
+
+        if (!formData.description.trim()) {
+            newErrors.description = 'Description is required';
+            newTouched.description = true;
+        }
+
+        if (formData.tags.length === 0) {
+            newErrors.tags = 'At least one tag is required';
+            newTouched.tags = true;
+        }
+
+        if (!formData.type || formData.type === '') {
+            newErrors.type = 'Project sector is required';
+            newTouched.type = true;
+        }
+
+        // Check if at least one image exists (either existing or new)
+        if (existingImages.length === 0 && files.length === 0) {
+            newErrors.images = 'At least one image is required';
+            toast.error('Please upload at least one image');
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            setTouched(newTouched);
+            return;
+        }
+
+        setErrors({});
         setLoading(true);
 
         const data = new FormData();
@@ -120,63 +206,86 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
     };
 
     return (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in-95 duration-200 custom-scrollbar">
+        <div className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 ${isClosing ? 'animate-out fade-out' : 'animate-in fade-in'}`}>
+            <div className={`bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar ${isClosing ? 'animate-out zoom-out-95' : 'animate-in zoom-in-95'}`}>
                 <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex justify-between items-center z-10">
                     <h2 className="text-xl font-bold">Edit Project</h2>
                     <button
-                        onClick={onClose}
+                        onClick={handleCloseModal}
                         className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                     >
                         <FiX size={20} />
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                <form onSubmit={handleSubmit} className={`p-6 space-y-6 ${wasValidated ? 'was-validated' : ''}`} noValidate>
                     {/* ... Basic Info & Sector remain unchanged ... */}
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Project Title</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Project Title <span className="text-red-500">*</span>
+                            </label>
                             <input
                                 type="text"
                                 name="title"
                                 value={formData.title}
                                 onChange={handleChange}
+                                onBlur={handleBlur}
                                 required
-                                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-black focus:border-transparent outline-none"
+                                className={`w-full px-4 py-2 rounded-lg border bg-white focus:ring-2 outline-none transition-all ${touched.title && errors.title ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : touched.title && !errors.title ? 'border-green-500 focus:border-green-500 focus:ring-green-200' : 'border-gray-300 focus:border-primary focus:ring-primary/20'}`}
+                                placeholder="Enter project title"
                             />
+                            {touched.title && errors.title && <p className="text-red-500 text-xs mt-1">{errors.title}</p>}
+                            {touched.title && !errors.title && formData.title && <p className="text-green-500 text-xs mt-1">Looks good!</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Description <span className="text-red-500">*</span>
+                            </label>
                             <textarea
                                 name="description"
                                 value={formData.description}
                                 onChange={handleChange}
+                                onBlur={handleBlur}
                                 required
                                 rows="4"
-                                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-black focus:border-transparent outline-none resize-none"
+                                className={`w-full px-4 py-2 rounded-lg border bg-white focus:ring-2 outline-none transition-all resize-none ${touched.description && errors.description ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : touched.description && !errors.description ? 'border-green-500 focus:border-green-500 focus:ring-green-200' : 'border-gray-300 focus:border-primary focus:ring-primary/20'}`}
+                                placeholder="Describe your project..."
                             />
+                            {touched.description && errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
+                            {touched.description && !errors.description && formData.description && <p className="text-green-500 text-xs mt-1">Looks good!</p>}
                         </div>
                     </div>
 
-                    <CustomSelect
-                        label="Project Sector"
-                        name="type"
-                        value={formData.type}
-                        options={['Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Other']}
-                        onChange={handleChange}
-                    />
+                    <div>
+                        <CustomSelect
+                            label="Project Sector"
+                            name="type"
+                            value={formData.type}
+                            options={['Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Other']}
+                            onChange={(e) => {
+                                handleChange(e);
+                                setTouched(prev => ({ ...prev, type: true }));
+                            }}
+                            required
+                            error={touched.type && errors.type}
+                        />
+                        {touched.type && errors.type && <p className="text-red-500 text-xs mt-1">{errors.type}</p>}
+                        {touched.type && !errors.type && formData.type && <p className="text-green-500 text-xs mt-1">Looks good!</p>}
+                    </div>
 
                     {/* Tags & Skills */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Tags</label>
-                            <div className="w-full px-3 py-2 rounded-lg border border-gray-300 focus-within:ring-2 focus-within:ring-black focus-within:border-transparent transition-all bg-white min-h-[42px] flex flex-wrap gap-2">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Tags <span className="text-red-500">*</span>
+                            </label>
+                            <div className={`w-full px-3 py-2 rounded-lg border focus-within:ring-2 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 ${touched.tags && errors.tags ? 'border-red-500 focus-within:border-red-500 focus-within:ring-red-200' : touched.tags && formData.tags.length > 0 ? 'border-green-500 focus-within:border-green-500 focus-within:ring-green-200' : 'border-gray-300 focus-within:border-primary focus-within:ring-primary/20'}`}>
                                 {formData.tags.map((tag, index) => (
-                                    <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-sm rounded-md">
+                                    <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-700 text-sm rounded-md">
                                         {tag}
-                                        <button type="button" onClick={() => removeTag(tag)} className="hover:text-red-500">
+                                        <button type="button" onClick={() => removeTag(tag)} className="hover:text-red-500 transition-colors">
                                             <FiX size={14} />
                                         </button>
                                     </span>
@@ -186,18 +295,21 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                     value={tagInput}
                                     onChange={(e) => setTagInput(e.target.value)}
                                     onKeyDown={handleTagKeyDown}
+                                    onBlur={() => setTouched(prev => ({ ...prev, tags: true }))}
                                     className="flex-1 bg-transparent outline-none min-w-[80px] text-sm"
                                     placeholder={formData.tags.length === 0 ? "Type and press Enter..." : ""}
                                 />
                             </div>
+                            {touched.tags && errors.tags && <p className="text-red-500 text-xs mt-1">{errors.tags}</p>}
+                            {touched.tags && !errors.tags && formData.tags.length > 0 && <p className="text-green-500 text-xs mt-1">Looks good!</p>}
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Skills</label>
-                            <div className="w-full px-3 py-2 rounded-lg border border-gray-300 focus-within:ring-2 focus-within:ring-black focus-within:border-transparent transition-all bg-white min-h-[42px] flex flex-wrap gap-2">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Skills / Tech Stack</label>
+                            <div className="w-full px-3 py-2 rounded-lg border border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all bg-white min-h-[42px] flex flex-wrap gap-2">
                                 {formData.skills.map((skill, index) => (
-                                    <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-700 text-sm rounded-md border border-gray-200">
+                                    <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-primary text-white text-sm rounded-md">
                                         {skill}
-                                        <button type="button" onClick={() => removeSkill(skill)} className="text-gray-400 hover:text-red-500 transition-colors">
+                                        <button type="button" onClick={() => removeSkill(skill)} className="text-white hover:text-white/80 transition-colors">
                                             <FiX size={14} />
                                         </button>
                                     </span>
@@ -224,7 +336,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 value={formData.liveLink}
                                 onChange={handleChange}
                                 placeholder="https://..."
-                                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-black focus:border-transparent outline-none"
+                                className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                             />
                         </div>
                         <div>
@@ -235,7 +347,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 value={formData.githubLink}
                                 onChange={handleChange}
                                 placeholder="https://github.com/..."
-                                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-black focus:border-transparent outline-none"
+                                className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                             />
                         </div>
                     </div>
@@ -249,7 +361,11 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                             <div className="flex gap-2 mb-4 overflow-x-auto pb-2">
                                 {existingImages.map((img, i) => (
                                     <div key={i} className="relative w-20 h-20 shrink-0 group">
-                                        <img src={`http://localhost:5000${img}`} alt="Existing" className="w-full h-full object-cover rounded-lg border border-gray-200" />
+                                        <img
+                                            src={img}
+                                            alt="Existing"
+                                            className="w-full h-full object-cover rounded-lg border border-gray-200"
+                                        />
                                         <button
                                             type="button"
                                             onClick={() => removeExistingImage(i)}
@@ -303,7 +419,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                     <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                         <button
                             type="button"
-                            onClick={onClose}
+                            onClick={handleCloseModal}
                             className="px-6 py-2 rounded-lg font-medium text-gray-600 hover:bg-gray-100 transition-colors"
                         >
                             Cancel
@@ -317,8 +433,8 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                         </button>
                     </div>
                 </form>
-            </div>
-        </div>
+            </div >
+        </div >
     );
 };
 

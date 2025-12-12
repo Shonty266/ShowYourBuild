@@ -1,46 +1,46 @@
+const cloudinary = require('cloudinary').v2;
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
 
-// Configure Multer for local storage with organized folder structure
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        let uploadPath = 'uploads/';
+// Configure Cloudinary
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
 
-        // Ensure base uploads directory exists
-        if (!fs.existsSync(uploadPath)) {
-            fs.mkdirSync(uploadPath);
+
+
+// Configure Cloudinary Storage for Multer
+const storage = new CloudinaryStorage({
+    cloudinary: cloudinary,
+    params: async (req, file) => {
+        try {
+            // Determine folder based on field name and user ID
+            let folder = 'showyourbuild';
+
+            if (req.user && req.user._id) {
+                const userId = req.user._id.toString();
+
+                if (file.fieldname === 'avatar') {
+                    folder = `showyourbuild/${userId}/profile`;
+                } else if (file.fieldname === 'images') {
+                    folder = `showyourbuild/${userId}/projects`;
+                }
+            }
+
+            return {
+                folder: folder,
+                allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'],
+                transformation: [
+                    { width: 1920, height: 1080, crop: 'limit' }, // Limit max dimensions
+                    { quality: 'auto' } // Auto quality optimization
+                ]
+            };
+        } catch (error) {
+            console.error('Error in Cloudinary storage params:', error);
+            throw error;
         }
-
-        // Structure: uploads/{userId}/{type}
-        if (req.user && req.user._id) {
-            const userId = req.user._id.toString();
-            uploadPath = path.join(uploadPath, userId);
-
-            if (!fs.existsSync(uploadPath)) {
-                fs.mkdirSync(uploadPath);
-            }
-
-            // Determine subfolder based on field name or route
-            // 'avatar' -> profile
-            // 'images' -> projects
-            if (file.fieldname === 'avatar') {
-                uploadPath = path.join(uploadPath, 'profile');
-            } else if (file.fieldname === 'images') {
-                uploadPath = path.join(uploadPath, 'projects');
-            }
-
-            if (!fs.existsSync(uploadPath)) {
-                fs.mkdirSync(uploadPath);
-            }
-        }
-
-        cb(null, uploadPath);
-    },
-    filename: function (req, file, cb) {
-        // Clean filename and add timestamp
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, uniqueSuffix + path.extname(file.originalname));
     }
 });
 

@@ -26,4 +26,20 @@ const protect = async (req, res, next) => {
     }
 };
 
-module.exports = { protect };
+const checkAuth = async (req, res, next) => {
+    let token;
+
+    if (req.cookies.token) {
+        try {
+            token = req.cookies.token;
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            req.user = await User.findById(decoded.id).select('-password');
+        } catch (error) {
+            // Token failed, just leave req.user as null/undefined
+            console.error('Check auth token failed:', error.message);
+        }
+    }
+    next();
+};
+
+module.exports = { protect, checkAuth };

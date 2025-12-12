@@ -1,25 +1,173 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { FiHeart, FiMessageSquare } from 'react-icons/fi';
+import { FiHeart, FiMessageSquare, FiSearch, FiFilter, FiX, FiClock, FiTrendingUp, FiGrid, FiList, FiGithub, FiExternalLink, FiCode } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
+import CustomSelect from '../components/CustomSelect';
 import PageHeader from '../components/PageHeader';
+import ProjectBar from '../components/ProjectBar';
 
-// ProjectCard component with like functionality
-const ProjectCard = ({ project, apiUrl }) => {
+const Explore = () => {
     const { user } = useAuth();
-    const [likes, setLikes] = useState(project.likes || []);
-    const [isLiked, setIsLiked] = useState(false);
+    const [projects, setProjects] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedSector, setSelectedSector] = useState('All');
+    const [selectedSort, setSelectedSort] = useState('Latest');
+    const [viewMode, setViewMode] = useState('list');
+    const [showFilters, setShowFilters] = useState(false);
+
+    // Advanced search states
+    const [showSuggestions, setShowSuggestions] = useState(false);
+    const [searchHistory, setSearchHistory] = useState([]);
+
+    const searchInputRef = useRef(null);
+    const suggestionsRef = useRef(null);
+
+    const sectors = ['All', 'Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Other'];
+    const sortOptions = ['Latest', 'Trending', 'Most Liked', 'Oldest'];
+
+    // Load search history from localStorage on mount
+    useEffect(() => {
+        const savedHistory = localStorage.getItem('searchHistory');
+        if (savedHistory) {
+            setSearchHistory(JSON.parse(savedHistory));
+        }
+    }, []);
+
+    // Close suggestions when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (
+                searchInputRef.current &&
+                !searchInputRef.current.contains(event.target) &&
+                suggestionsRef.current &&
+                !suggestionsRef.current.contains(event.target)
+            ) {
+                setShowSuggestions(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    // Extract all unique tech stack from projects
+    const allTechStack = useMemo(() => {
+        const techs = new Set();
+        projects.forEach(project => {
+            project.skills?.forEach(skill => techs.add(skill));
+        });
+        return Array.from(techs).sort();
+    }, [projects]);
+
+    // Extract all unique tags from projects
+    const allTags = useMemo(() => {
+        const tags = new Set();
+        projects.forEach(project => {
+            project.tags?.forEach(tag => tags.add(tag));
+        });
+        return Array.from(tags).sort();
+    }, [projects]);
+
+    // Get popular tags/skills based on frequency
+    const popularItems = useMemo(() => {
+        const frequency = {};
+        projects.forEach(project => {
+            project.tags?.forEach(tag => {
+                frequency[tag] = (frequency[tag] || 0) + 1;
+            });
+            project.skills?.forEach(skill => {
+                frequency[skill] = (frequency[skill] || 0) + 1;
+            });
+        });
+        return Object.entries(frequency)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 10)
+            .map(([item]) => item);
+    }, [projects]);
+
+    // Get search suggestions based on query
+    const searchSuggestions = useMemo(() => {
+        if (!searchQuery.trim()) return [];
+
+        const query = searchQuery.toLowerCase();
+        const suggestions = new Set();
+
+        // Add matching tags
+        allTags.forEach(tag => {
+            if (tag.toLowerCase().includes(query)) {
+                suggestions.add({ type: 'tag', value: tag });
+            }
+        });
+
+        // Add matching tech stack
+        allTechStack.forEach(tech => {
+            if (tech.toLowerCase().includes(query)) {
+                suggestions.add({ type: 'tech', value: tech });
+            }
+        });
+
+        // Add matching project titles
+        projects.forEach(project => {
+            if (project.title.toLowerCase().includes(query)) {
+                suggestions.add({ type: 'project', value: project.title });
+            }
+        });
+
+        return Array.from(suggestions).slice(0, 8);
+    }, [searchQuery, allTags, allTechStack, projects]);
+
+    // Add to search history
+    const addToSearchHistory = (query) => {
+        if (!query.trim()) return;
+
+        const newHistory = [query, ...searchHistory.filter(q => q !== query)].slice(0, 5);
+        setSearchHistory(newHistory);
+        localStorage.setItem('searchHistory', JSON.stringify(newHistory));
+    };
+
+    // Handle search input change with debouncing
+    const handleSearchChange = (e) => {
+        const value = e.target.value;
+        setSearchQuery(value);
+        setShowSuggestions(true);
+    };
+
+    // Handle search submission
+    const handleSearchSubmit = (query) => {
+        setSearchQuery(query);
+        addToSearchHistory(query);
+        setShowSuggestions(false);
+    };
+
+    // Clear search history
+    const clearSearchHistory = () => {
+        setSearchHistory([]);
+        localStorage.removeItem('searchHistory');
+    };
+
+
 
     useEffect(() => {
-        if (user && project.likes) {
-            setIsLiked(project.likes.includes(user._id));
-        }
-    }, [user, project.likes]);
+        fetchProjects();
+    }, []);
 
-    const handleLike = async (e) => {
+    const fetchProjects = async () => {
+        try {
+            const { data } = await axios.get('/api/projects');
+            setProjects(data);
+        } catch (error) {
+            console.error('Error fetching projects:', error);
+            toast.error('Failed to load projects');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleLike = async (e, projectId) => {
         e.preventDefault();
         e.stopPropagation();
 
@@ -28,23 +176,22 @@ const ProjectCard = ({ project, apiUrl }) => {
             return;
         }
 
-        const previousLikes = [...likes];
-        const previousIsLiked = isLiked;
-
-        if (isLiked) {
-            setLikes(likes.filter(id => id !== user._id));
-            setIsLiked(false);
-        } else {
-            setLikes([...likes, user._id]);
-            setIsLiked(true);
-            toast.success('Project liked!');
-        }
-
         try {
-            await axios.put(`/api/projects/${project._id}/like`);
+            await axios.put(`/api/projects/${projectId}/like`);
+            // Update local state
+            setProjects(prev => prev.map(p => {
+                if (p._id === projectId) {
+                    const isLiked = p.likes.includes(user._id);
+                    return {
+                        ...p,
+                        likes: isLiked
+                            ? p.likes.filter(id => id !== user._id)
+                            : [...p.likes, user._id]
+                    };
+                }
+                return p;
+            }));
         } catch (error) {
-            setLikes(previousLikes);
-            setIsLiked(previousIsLiked);
             toast.error('Failed to like project');
         }
     };
@@ -61,189 +208,466 @@ const ProjectCard = ({ project, apiUrl }) => {
         return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     };
 
-    return (
-        <div className="block break-inside-avoid mb-4 group relative">
-            <Link to={`/explore/${project._id}`} className="block">
-                <div className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-                    {/* Project Image */}
-                    <div className="relative overflow-hidden">
-                        {project.images && project.images.length > 0 ? (
-                            <>
-                                <img
-                                    src={`${apiUrl}${project.images[0]}`}
-                                    alt={project.title}
-                                    className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-300"
-                                />
-                                {/* Type Badge */}
-                                {project.type && (
-                                    <div className="absolute top-3 left-3 bg-white backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-lg z-10">
-                                        {project.type}
-                                    </div>
-                                )}
-                            </>
-                        ) : (
-                            <div className="w-full aspect-[4/3] bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 flex items-center justify-center">
-                                <span className="text-4xl font-bold text-gray-300">
-                                    {project.title.charAt(0).toUpperCase()}
-                                </span>
-                            </div>
-                        )}
-                        {/* Overlay on hover */}
+    // Filter and sort projects
+    const filteredProjects = projects
+        .filter(project => {
+            const matchesSearch = project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                project.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
+                project.skills?.some(skill => skill.toLowerCase().includes(searchQuery.toLowerCase()));
 
-
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-4">
-                        {/* User and Time */}
-                        <div className="flex items-center gap-2 mb-2">
-                            <div className="flex items-center gap-1.5">
-                                <img
-                                    src={project.user.avatar}
-                                    alt={project.user.username}
-                                    className="w-5 h-5 rounded-full object-cover ring-1 ring-gray-100"
-                                />
-                                <span className="font-medium text-xs text-gray-900">{project.user.username}</span>
-                            </div>
-                            <span className="text-xs text-gray-400">•</span>
-                            <span className="text-xs text-gray-400">
-                                {formatTimeAgo(project.createdAt)}
-                            </span>
-                        </div>
-
-                        <h3 className="font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-primary transition-colors">
-                            {project.title}
-                        </h3>
-                        <p className="text-sm text-gray-600 line-clamp-2 mb-3">
-                            {project.description}
-                        </p>
-
-                        {/* Tags */}
-                        {project.tags && project.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mb-3">
-                                {project.tags.slice(0, 3).map((tags, index) => (
-                                    <span
-                                        key={index}
-                                        className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-semibold"
-                                    >
-                                        {tags}
-                                    </span>
-                                ))}
-                                {project.tags.length > 3 && (
-                                    <span className="px-2 py-0.5 text-gray-400 text-[10px] font-medium">
-                                        +{project.tags.length - 3}
-                                    </span>
-                                )}
-                            </div>
-                        )}
-
-                        {/* Stats */}
-                        <div className="flex items-center gap-4 text-xs text-gray-500">
-                            <button
-                                onClick={handleLike}
-                                className={`flex items-center gap-1 transition-colors ${isLiked ? 'text-red-500' : 'hover:text-red-500'
-                                    }`}
-                            >
-                                <FiHeart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
-                                {likes.length}
-                            </button>
-                            <span className="flex items-center gap-1">
-                                <FiMessageSquare className="w-3.5 h-3.5" />
-                                {project.comments?.length || 0}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </Link>
-        </div>
-    );
-};
-
-const Explore = () => {
-    const [projects, setProjects] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        const fetchProjects = async () => {
-            try {
-                const { data } = await axios.get('/api/projects');
-                setProjects(data);
-            } catch (error) {
-                console.error('Error fetching projects:', error);
-            } finally {
-                setLoading(false);
+            const matchesSector = selectedSector === 'All' || project.type === selectedSector;
+            return matchesSearch && matchesSector;
+        })
+        .sort((a, b) => {
+            switch (selectedSort) {
+                case 'Trending':
+                case 'Most Liked':
+                    return (b.likes?.length || 0) - (a.likes?.length || 0);
+                case 'Oldest':
+                    return new Date(a.createdAt) - new Date(b.createdAt);
+                case 'Latest':
+                default:
+                    return new Date(b.createdAt) - new Date(a.createdAt);
             }
-        };
-
-        fetchProjects();
-    }, []);
-
-    const [filter, setFilter] = useState('All');
-    const filters = ['All', 'New', 'Trending'];
-
-    const filteredProjects = [...projects].sort((a, b) => {
-        if (filter === 'Trending') {
-            const likesA = a.likes ? a.likes.length : 0;
-            const likesB = b.likes ? b.likes.length : 0;
-            return likesB - likesA;
-        }
-
-        if (filter === 'New' || filter === 'All') {
-            return new Date(b.createdAt) - new Date(a.createdAt);
-        }
-
-        return 0;
-    });
-
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-
-    // Debug: Log the first project to see image path structure
-    if (filteredProjects.length > 0) {
-        console.log('First project:', filteredProjects[0]);
-        console.log('API URL:', apiUrl);
-        if (filteredProjects[0].image) {
-            console.log('Full image URL:', `${apiUrl}${filteredProjects[0].image}`);
-        }
-    }
+        });
 
     if (loading) return <Loader />;
 
     return (
         <div className="min-h-screen bg-gray-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                {/* Header */}
                 <PageHeader
                     title="Explore Projects"
-                    subtitle="Discover amazing builds from the community."
-                    action={
-                        <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 w-full md:w-auto no-scrollbar">
-                            {filters.map(option => (
-                                <button
-                                    key={option}
-                                    onClick={() => setFilter(option)}
-                                    className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap ${filter === option
-                                        ? 'bg-primary text-white shadow-md'
-                                        : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
-                                        }`}
-                                >
-                                    {option}
-                                </button>
-                            ))}
-                        </div>
-                    }
+                    subtitle="Discover amazing builds from the community"
+
                 />
 
-                {/* Masonry Grid Layout */}
-                {filteredProjects.length > 0 ? (
-                    <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
-                        {filteredProjects.map((project) => (
-                            <ProjectCard key={project._id} project={project} apiUrl={apiUrl} />
-                        ))}
+
+                {/* Advanced Search and Filters Bar */}
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 ">
+                    <div className="flex flex-col lg:flex-row  gap-4">
+                        {/* Advanced Search with Autocomplete */}
+                        <div className="flex-1 relative" ref={searchInputRef}>
+                            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10" size={20} />
+                            <input
+                                type="text"
+                                placeholder="Search projects, tags, tech stack, or keywords..."
+                                value={searchQuery}
+                                onChange={handleSearchChange}
+                                onFocus={() => setShowSuggestions(true)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        handleSearchSubmit(searchQuery);
+                                    }
+                                }}
+                                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                            />
+                            {searchQuery && (
+                                <button
+                                    onClick={() => {
+                                        setSearchQuery('');
+                                        setShowSuggestions(false);
+                                    }}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 z-10"
+                                >
+                                    <FiX size={18} />
+                                </button>
+                            )}
+
+                            {/* Search Suggestions Dropdown */}
+                            {showSuggestions && (searchSuggestions.length > 0 || searchHistory.length > 0 || (!searchQuery && popularItems.length > 0)) && (
+                                <div
+                                    ref={suggestionsRef}
+                                    className="absolute top-full left-0 right-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-96 overflow-y-auto"
+                                >
+                                    {/* Search History */}
+                                    {!searchQuery && searchHistory.length > 0 && (
+                                        <div className="p-2 border-b border-gray-100">
+                                            <div className="flex items-center justify-between px-2 py-1 mb-1">
+                                                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Recent Searches</span>
+                                                <button
+                                                    onClick={clearSearchHistory}
+                                                    className="text-xs text-gray-400 hover:text-red-500 transition-colors"
+                                                >
+                                                    Clear
+                                                </button>
+                                            </div>
+                                            {searchHistory.map((query, index) => (
+                                                <button
+                                                    key={index}
+                                                    onClick={() => handleSearchSubmit(query)}
+                                                    className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded-md transition-colors text-left"
+                                                >
+                                                    <FiClock size={14} className="text-gray-400" />
+                                                    <span className="text-sm text-gray-700">{query}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* Suggestions */}
+                                    {searchSuggestions.length > 0 && (
+                                        <div className="p-2 border-b border-gray-100">
+                                            <div className="px-2 py-1 mb-1">
+                                                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Suggestions</span>
+                                            </div>
+                                            {searchSuggestions.map((suggestion, index) => (
+                                                <button
+                                                    key={index}
+                                                    onClick={() => handleSearchSubmit(suggestion.value)}
+                                                    className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded-md transition-colors text-left"
+                                                >
+                                                    {suggestion.type === 'tag' && <span className="text-primary">#</span>}
+                                                    {suggestion.type === 'tech' && <FiCode size={14} className="text-primary" />}
+                                                    {suggestion.type === 'project' && <FiSearch size={14} className="text-gray-400" />}
+                                                    <span className="text-sm text-gray-700">{suggestion.value}</span>
+                                                    <span className="ml-auto text-xs text-gray-400 capitalize">{suggestion.type}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* Popular Tags */}
+                                    {!searchQuery && popularItems.length > 0 && (
+                                        <div className="p-3">
+                                            <div className="px-2 py-1 mb-2 flex items-center gap-2">
+                                                <FiTrendingUp size={14} className="text-gray-400" />
+                                                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Popular Tags</span>
+                                            </div>
+                                            <div className="flex flex-wrap gap-2">
+                                                {popularItems.map((item, index) => (
+                                                    <button
+                                                        key={index}
+                                                        onClick={() => handleSearchSubmit(item)}
+                                                        className="px-3 py-1.5 bg-primary/10 text-primary text-xs font-medium rounded-full hover:from-primary/20 hover:to-purple-500/20 transition-all"
+                                                    >
+                                                        {item}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Category Dropdown */}
+                        <div className="lg:w-48 w-full">
+                            <CustomSelect
+                                label=""
+                                name="category"
+                                value={selectedSector}
+                                options={sectors}
+                                onChange={(e) => setSelectedSector(e.target.value)}
+                            />
+                        </div>
+
+                        {/* Sort Dropdown */}
+                        <div className="lg:w-48 w-full">
+                            <CustomSelect
+                                label=""
+                                name="sort"
+                                value={selectedSort}
+                                options={sortOptions}
+                                onChange={(e) => setSelectedSort(e.target.value)}
+                            />
+                        </div>
+
+                        {/* View Mode Toggle */}
+                        <div className="flex gap-2 bg-gray-100 p-1 rounded-lg hidden lg:flex">
+                            <button
+                                onClick={() => setViewMode('grid')}
+                                className={`p-2 rounded transition-colors ${viewMode === 'grid' ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                                title="Grid View"
+                            >
+                                <FiGrid size={18} />
+                            </button>
+                            <button
+                                onClick={() => setViewMode('list')}
+                                className={`p-2 rounded transition-colors ${viewMode === 'list' ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                                title="List View"
+                            >
+                                <FiList size={18} />
+                            </button>
+                        </div>
+
+
+
+
                     </div>
-                ) : (
-                    <div className="text-center py-20">
-                        <p className="text-gray-500 text-lg">No projects found in this category.</p>
+
+
+
+
+
+                    {/* Active Filters Summary */}
+                    {(searchQuery || selectedSector !== 'All') && (
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                            <div className="flex items-center gap-2 mb-2">
+                                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Active Filters:</span>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {searchQuery && (
+                                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 text-primary border border-primary/10 rounded-full text-sm font-medium">
+                                        <FiSearch size={12} />
+                                        <span>"{searchQuery}"</span>
+                                        <button
+                                            onClick={() => setSearchQuery('')}
+                                            className="hover:text-primary/80 transition-colors ml-1"
+                                        >
+                                            <FiX size={14} />
+                                        </button>
+                                    </div>
+                                )}
+                                {selectedSector !== 'All' && (
+                                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 text-primary border border-primary/10 rounded-full text-sm font-medium">
+                                        <FiFilter size={12} />
+                                        <span>{selectedSector}</span>
+                                        <button
+                                            onClick={() => setSelectedSector('All')}
+                                            className="hover:text-primary/80 transition-colors ml-1"
+                                        >
+                                            <FiX size={14} />
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+
+                {/* Unified Results Container */}
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-26 md:mb-0">
+                    {/* Results Count Heading */}
+                    <div className="flex items-center justify-between mb-2">
+                        <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
+                            Projects <span className="text-gray-400 font-normal text-lg">({filteredProjects.length})</span>
+                        </h2>
+
+                        {(searchQuery || selectedSector !== 'All') && (
+                            <button
+                                onClick={() => {
+                                    setSearchQuery('');
+                                    setSelectedSector('All');
+                                }}
+                                className="text-sm text-primary hover:text-primary/80 font-medium bg-gray-50 px-4 py-2 rounded-lg border border-gray-200 hover:border-gray-300 transition-all"
+                            >
+                                Clear filters
+                            </button>
+                        )}
                     </div>
-                )}
+
+                    {/* Projects Grid/List */}
+                    {
+                        filteredProjects.length > 0 ? (
+                            viewMode === 'list' ? (
+                                <div className="flex flex-col gap-4 w-full">
+                                    {filteredProjects.map((project) => (
+                                        <ProjectBar
+                                            key={project._id}
+                                            project={project}
+                                            showAuthor={true}
+                                            allowEdit={false}
+                                        />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {filteredProjects.map((project) => {
+                                        const isLiked = user && project.likes?.includes(user._id);
+
+                                        return (
+                                            <Link
+                                                key={project._id}
+                                                to={`/explore/${project._id}`}
+                                                className="group bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-lg transition-all duration-300 flex flex-col"
+                                            >
+                                                {/* Image */}
+                                                <div className="relative overflow-hidden bg-gray-100 w-full aspect-video">
+                                                    {project.images && project.images.length > 0 ? (
+                                                        <img
+                                                            src={project.images[0]}
+                                                            alt={project.title}
+                                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-full h-full bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 flex items-center justify-center">
+                                                            <span className="text-4xl font-bold text-gray-300">
+                                                                {project.title.charAt(0).toUpperCase()}
+                                                            </span>
+                                                        </div>
+                                                    )}
+
+                                                    {/* Type Badge */}
+                                                    {project.type && (
+                                                        <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-lg">
+                                                            {project.type}
+                                                        </div>
+                                                    )}
+
+                                                    {/* Like Button Overlay */}
+                                                    <button
+                                                        onClick={(e) => handleLike(e, project._id)}
+                                                        className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all ${isLiked
+                                                            ? 'bg-red-500 text-white'
+                                                            : 'bg-white/90 text-gray-600 hover:bg-white'
+                                                            }`}
+                                                    >
+                                                        <FiHeart size={16} className={isLiked ? 'fill-current' : ''} />
+                                                    </button>
+                                                </div>
+
+                                                {/* Content */}
+                                                <div className="p-4 flex-1 flex flex-col">
+                                                    {/* Author and Time */}
+                                                    <div className="flex items-center gap-2 mb-2">
+                                                        <img
+                                                            src={project.user?.avatar}
+                                                            alt={project.user?.username}
+                                                            className="w-6 h-6 rounded-full object-cover ring-1 ring-gray-100"
+                                                        />
+                                                        <span className="font-medium text-sm text-gray-900">{project.user?.username}</span>
+                                                        <span className="text-xs text-gray-400">•</span>
+                                                        <span className="text-xs text-gray-400 flex items-center gap-1">
+                                                            <FiClock size={12} />
+                                                            {formatTimeAgo(project.createdAt)}
+                                                        </span>
+                                                    </div>
+
+                                                    {/* Title */}
+                                                    <h3 className="font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                                                        {project.title}
+                                                    </h3>
+
+                                                    {/* Description */}
+                                                    <p className="text-sm text-gray-600 line-clamp-2 mb-4 flex-1">
+                                                        {project.description}
+                                                    </p>
+
+                                                    {/* Tech Stack & Tags - Compact */}
+                                                    <div className="mt-auto mb-5 space-y-2.5">
+                                                        {/* Tech Stack / Skills */}
+                                                        {project.skills && project.skills.length > 0 && (
+                                                            <div className="flex items-start gap-2">
+                                                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tech Stack</span>
+                                                                <div className="flex flex-wrap gap-1.5">
+                                                                    {project.skills.slice(0, 4).map((skill, i) => (
+                                                                        <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded">
+                                                                            {skill}
+                                                                        </span>
+                                                                    ))}
+                                                                    {project.skills.length > 4 && (
+                                                                        <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded">
+                                                                            +{project.skills.length - 4}
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+                                                        {/* Tags */}
+                                                        {project.tags && project.tags.length > 0 && (
+                                                            <div className="flex items-start gap-2">
+                                                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tags</span>
+                                                                <div className="flex flex-wrap gap-1.5">
+                                                                    {project.tags.slice(0, 4).map((tag, i) => (
+                                                                        <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+                                                                            #{tag}
+                                                                        </span>
+                                                                    ))}
+                                                                    {project.tags.length > 4 && (
+                                                                        <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">
+                                                                            +{project.tags.length - 4}
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Footer Stats */}
+                                                    <div className="flex items-center gap-4 pt-3 border-t border-gray-100">
+                                                        {/* Links */}
+                                                        <div className="flex items-center gap-2">
+                                                            {project.githubLink && (
+                                                                <a
+                                                                    href={project.githubLink}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                    className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all"
+                                                                    title="View Code"
+                                                                >
+                                                                    <FiGithub size={16} />
+                                                                </a>
+                                                            )}
+                                                            {project.liveLink && (
+                                                                <a
+                                                                    href={project.liveLink}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                    className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all"
+                                                                    title="Live Demo"
+                                                                >
+                                                                    <FiExternalLink size={16} />
+                                                                </a>
+                                                            )}
+                                                        </div>
+
+                                                        {/* Stats */}
+                                                        <div className="flex items-center gap-4 ml-auto">
+                                                            <div className={`flex items-center gap-1.5 ${isLiked ? 'text-red-500' : 'text-gray-400'}`}>
+                                                                <FiHeart size={16} className={isLiked ? 'fill-current' : ''} />
+                                                                <span className="text-sm font-medium">{project.likes?.length || 0}</span>
+                                                            </div>
+                                                            <Link
+                                                                to={`/explore/${project._id}`}
+                                                                onClick={(e) => e.stopPropagation()}
+                                                                className="flex items-center gap-1.5 text-gray-400 hover:text-primary transition-colors"
+                                                            >
+                                                                <FiMessageSquare size={16} />
+                                                                <span className="text-sm font-medium">0</span>
+                                                            </Link>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            )
+                        ) : (
+                            <div className="text-center py-20">
+                                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <FiSearch size={32} className="text-gray-400" />
+                                </div>
+                                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                                    {searchQuery || selectedSector !== 'All' ? 'No matching projects' : 'No projects yet'}
+                                </h3>
+                                <p className="text-gray-500 mb-6 max-w-sm mx-auto">
+                                    {searchQuery || selectedSector !== 'All'
+                                        ? 'Try adjusting your filters or search query to find more projects'
+                                        : 'Be the first to share your amazing project with the community'}
+                                </p>
+                                {(searchQuery || selectedSector !== 'All') && (
+                                    <button
+                                        onClick={() => {
+                                            setSearchQuery('');
+                                            setSelectedSector('All');
+                                        }}
+                                        className="inline-flex items-center gap-2 bg-primary text-white px-6 py-2.5 rounded-lg font-medium hover:opacity-90 transition-all shadow-lg shadow-primary/20"
+                                    >
+                                        Clear all filters
+                                    </button>
+                                )}
+                            </div>
+                        )
+                    }
+                </div>
             </div>
         </div>
     );

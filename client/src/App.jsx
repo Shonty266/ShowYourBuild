@@ -21,6 +21,8 @@ import './App.css'
 
 import Breadcrumbs from './components/Breadcrumbs'
 import ProjectDetails from './pages/ProjectDetails'
+import BottomBar from './components/BottomBar'
+import MobileNavbar from './components/MobileNavbar'
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -88,6 +90,8 @@ function App() {
             />
             <Route path="/verify-email" element={<VerifyEmail />} />
           </Routes>
+          <BottomBar />
+          <MobileNavbar />
         </div>
       </Router>
     </AuthProvider>

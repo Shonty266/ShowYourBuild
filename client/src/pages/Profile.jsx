@@ -2,26 +2,38 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { FiEdit2, FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiX, FiLayers, FiPlus, FiBriefcase, FiCalendar, FiUploadCloud } from 'react-icons/fi';
+import { FiEdit2, FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiX, FiLayers, FiPlus, FiBriefcase, FiCalendar, FiUploadCloud, FiShare2 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
 import ProjectBar from '../components/ProjectBar';
 import PageHeader from '../components/PageHeader';
 import { useDropzone } from 'react-dropzone';
 import CustomSelect from '../components/CustomSelect';
+import ConfirmationModal from '../components/ConfirmationModal';
+import EditProjectModal from '../components/EditProjectModal';
+import ShareModal from '../components/ShareModal';
 
 const Profile = () => {
     const { user } = useAuth();
     const [isEditing, setIsEditing] = useState(false);
+    const [isClosing, setIsClosing] = useState(false);
     const [loading, setLoading] = useState(false);
     const [projects, setProjects] = useState([]);
     const [projectsLoading, setProjectsLoading] = useState(true);
     const [avatarFile, setAvatarFile] = useState(null);
+    const [touched, setTouched] = useState({});
+    const [errors, setErrors] = useState({});
+    const [wasValidated, setWasValidated] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [projectToDelete, setProjectToDelete] = useState(null);
+    const [isEditingProject, setIsEditingProject] = useState(false);
+    const [projectToEdit, setProjectToEdit] = useState(null);
+    const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
     const getImageUrl = (path) => {
         if (!path) return `https://ui-avatars.com/api/?name=${user?.username || 'User'}&background=random`;
-        if (path.startsWith('http') || path.startsWith('blob:')) return path;
-        return `http://localhost:5000${path}`;
+        // Cloudinary URLs are already absolute, just return them
+        return path;
     };
 
     const PROFESSION_OPTIONS = ['Full Stack Developer', 'Frontend Developer', 'Backend Developer', 'Mobile Developer', 'UI/UX Designer', 'Product Manager', 'DevOps Engineer', 'Student', 'Other'];
@@ -90,6 +102,14 @@ const Profile = () => {
         return <Loader />;
     }
 
+    const handleCloseModal = () => {
+        setIsClosing(true);
+        setTimeout(() => {
+            setIsEditing(false);
+            setIsClosing(false);
+        }, 200); // Match animation duration
+    };
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         if (name.startsWith('social-')) {
@@ -107,10 +127,65 @@ const Profile = () => {
                 [name]: value
             }));
         }
+
+        // Clear error when user starts typing
+        if (errors[name]) {
+            setErrors(prev => ({ ...prev, [name]: '' }));
+        }
+    };
+
+    const validateField = (name, value) => {
+        let error = '';
+
+        switch (name) {
+            case 'username':
+                if (!value.trim()) error = 'Username is required';
+                break;
+            case 'profession':
+                if (!value) error = 'Profession is required';
+                break;
+            default:
+                break;
+        }
+
+        return error;
+    };
+
+    const handleBlur = (e) => {
+        const { name, value } = e.target;
+        setTouched(prev => ({ ...prev, [name]: true }));
+
+        const error = validateField(name, value);
+        if (error) {
+            setErrors(prev => ({ ...prev, [name]: error }));
+        }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setWasValidated(true);
+
+        // Validation
+        const newErrors = {};
+        const newTouched = {};
+
+        if (!formData.username.trim()) {
+            newErrors.username = 'Username is required';
+            newTouched.username = true;
+        }
+
+        if (!formData.profession) {
+            newErrors.profession = 'Profession is required';
+            newTouched.profession = true;
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            setTouched(newTouched);
+            setLoading(false);
+            return;
+        }
+
         setLoading(true);
 
         try {
@@ -120,11 +195,11 @@ const Profile = () => {
             data.append('profession', formData.profession);
             data.append('socialLinks', JSON.stringify(formData.socialLinks));
 
+            // Only append avatar if a new file was selected
             if (avatarFile) {
                 data.append('avatar', avatarFile);
-            } else {
-                data.append('avatar', formData.avatar);
             }
+            // If no new file, don't send avatar at all - backend will keep existing one
 
             await axios.put('/auth/profile', data, {
                 headers: { 'Content-Type': 'multipart/form-data' }
@@ -143,8 +218,46 @@ const Profile = () => {
         }
     };
 
+    const handleDeleteProject = async () => {
+        if (!projectToDelete) return;
+
+        try {
+            await axios.delete(`/api/projects/${projectToDelete}`);
+            toast.success('Project deleted successfully');
+            // Refresh projects list
+            setProjects(prev => prev.filter(p => p._id !== projectToDelete));
+            setIsDeleteModalOpen(false);
+            setProjectToDelete(null);
+        } catch (error) {
+            console.error('Error deleting project:', error);
+            toast.error(error.response?.data?.message || 'Failed to delete project');
+        }
+    };
+
+    const openDeleteModal = (projectId) => {
+        setProjectToDelete(projectId);
+        setIsDeleteModalOpen(true);
+    };
+
+    const openEditModal = (project) => {
+        setProjectToEdit(project);
+        setIsEditingProject(true);
+    };
+
+    const handleProjectUpdate = (updatedProject) => {
+        // Update the project in the list
+        setProjects(prev => prev.map(p => p._id === updatedProject._id ? updatedProject : p));
+        setIsEditingProject(false);
+        setProjectToEdit(null);
+    };
+
+    const handleShare = () => {
+        setIsShareModalOpen(true);
+    };
+
+
     return (
-        <div className="min-h-screen bg-gray-50 pb-20">
+        <div className="min-h-screen bg-gray-50 pb-30 md:pb-18">
             {/* Banner Section */}
             <div className="h-48 md:h-64 bg-primary/90 relative mb-4">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
@@ -217,12 +330,21 @@ const Profile = () => {
                                     )}
                                 </div>
 
-                                <button
-                                    onClick={() => setIsEditing(true)}
-                                    className="w-full py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
-                                >
-                                    <FiEdit2 size={16} /> Edit Profile
-                                </button>
+                                <div className="flex items-center gap-3">
+                                    <button
+                                        onClick={() => setIsEditing(true)}
+                                        className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
+                                    >
+                                        <FiEdit2 size={16} /> Edit Profile
+                                    </button>
+                                    <button
+                                        onClick={handleShare}
+                                        className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors flex items-center justify-center gap-2"
+                                        title="Share Profile"
+                                    >
+                                        <FiShare2 size={18} />
+                                    </button>
+                                </div>
                             </div>
 
                             {/* Profile Stats */}
@@ -245,8 +367,8 @@ const Profile = () => {
                     <div className="lg:col-span-8 space-y-6 pt-0 lg:pt-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <h2 className="text-2xl font-bold text-white">My Projects</h2>
-                                <p className="text-gray-100 text-sm mt-1">Manage and showcase your work.</p>
+                                <h2 className="text-2xl font-bold lg:text-white text-gray-900">My Projects</h2>
+                                <p className="text-gray-600 lg:text-gray-100 text-sm mt-1">Manage and showcase your work.</p>
                             </div>
                             <Link
                                 to="/create-project"
@@ -264,7 +386,14 @@ const Profile = () => {
                         ) : projects.length > 0 ? (
                             <div className="flex flex-col gap-4">
                                 {projects.map((project) => (
-                                    <ProjectBar key={project._id} project={project} showAuthor={false} allowEdit={true} />
+                                    <ProjectBar
+                                        key={project._id}
+                                        project={project}
+                                        showAuthor={false}
+                                        allowEdit={true}
+                                        onDelete={openDeleteModal}
+                                        onEdit={openEditModal} // Passed onEdit to ProjectBar
+                                    />
                                 ))}
                             </div>
                         ) : (
@@ -287,19 +416,19 @@ const Profile = () => {
 
             {/* Edit Profile Modal */}
             {isEditing && (
-                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in-95 duration-200 custom-scrollbar">
+                <div className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 ${isClosing ? 'animate-out fade-out' : 'animate-in fade-in'}`}>
+                    <div className={`bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar ${isClosing ? 'animate-out zoom-out-95' : 'animate-in zoom-in-95'}`}>
                         <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex justify-between items-center z-10">
                             <h2 className="text-xl font-bold">Edit Profile</h2>
                             <button
-                                onClick={() => setIsEditing(false)}
+                                onClick={handleCloseModal}
                                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                             >
                                 <FiX size={20} />
                             </button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                        <form onSubmit={handleSubmit} className={`p-6 space-y-6 ${wasValidated ? 'was-validated' : ''}`} noValidate>
 
                             {/* Profile Image Dropzone */}
                             <div>
@@ -308,7 +437,7 @@ const Profile = () => {
                                     <img
                                         src={getImageUrl(formData.avatar)}
                                         alt="Preview"
-                                        className="w-24 h-24 rounded-full object-cover border-2 border-gray-100 shadow-sm flex-shrink-0 bg-gray-50"
+                                        className="w-26 h-26 rounded-full object-cover border-2 border-gray-100 shadow-sm flex-shrink-0 bg-gray-50"
                                     />
                                     <div
                                         {...getRootProps()}
@@ -328,25 +457,52 @@ const Profile = () => {
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Username <span className="text-red-500">*</span>
+                                    </label>
                                     <input
                                         type="text"
                                         name="username"
                                         value={formData.username}
                                         onChange={handleChange}
-                                        className="w-full px-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+                                        onBlur={handleBlur}
+                                        required
+                                        className={`w-full px-4 py-2.5 rounded-lg border ${touched.username && errors.username ? 'border-red-500' : touched.username && !errors.username ? 'border-green-500' : 'border-gray-300'} bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all`}
+                                        placeholder="Enter your username"
                                     />
+                                    {touched.username && errors.username && <p className="text-red-500 text-xs mt-1">{errors.username}</p>}
+                                    {touched.username && !errors.username}
                                 </div>
                                 <div>
-                                    <CustomSelect
-                                        label="Profession"
-                                        name="profession"
-                                        value={formData.profession}
-                                        options={PROFESSION_OPTIONS}
-                                        onChange={handleChange}
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Email <span className="text-gray-400 text-xs">(cannot be changed)</span>
+                                    </label>
+                                    <input
+                                        type="email"
+                                        value={user?.email || ''}
+                                        disabled
+                                        className="w-full px-4 py-2.5 rounded-lg border border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed outline-none transition-all"
                                     />
                                 </div>
+                            </div>
+
+                            <div>
+                                <CustomSelect
+                                    label="Profession"
+                                    name="profession"
+                                    value={formData.profession}
+                                    options={PROFESSION_OPTIONS}
+                                    onChange={(e) => {
+                                        handleChange(e);
+                                        setTouched(prev => ({ ...prev, profession: true }));
+                                    }}
+                                    required
+                                    error={touched.profession && errors.profession}
+                                />
+                                {touched.profession && errors.profession && <p className="text-red-500 text-xs mt-1">{errors.profession}</p>}
+                                {touched.profession && !errors.profession}
                             </div>
 
                             <div>
@@ -424,7 +580,7 @@ const Profile = () => {
                             <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                                 <button
                                     type="button"
-                                    onClick={() => setIsEditing(false)}
+                                    onClick={handleCloseModal}
                                     className="px-6 py-2.5 rounded-lg font-medium text-gray-600 hover:bg-gray-100 transition-colors"
                                 >
                                     Cancel
@@ -441,6 +597,39 @@ const Profile = () => {
                     </div>
                 </div>
             )}
+
+            {/* Delete Confirmation Modal */}
+            <ConfirmationModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => {
+                    setIsDeleteModalOpen(false);
+                    setProjectToDelete(null);
+                }}
+                onConfirm={handleDeleteProject}
+                title="Delete Project?"
+                message="Are you sure you want to delete this project? This action cannot be undone."
+                isLoading={loading}
+            />
+
+            {/* Edit Project Modal */}
+            {isEditingProject && projectToEdit && (
+                <EditProjectModal
+                    project={projectToEdit}
+                    onClose={() => {
+                        setIsEditingProject(false);
+                        setProjectToEdit(null);
+                    }}
+                    onUpdate={handleProjectUpdate}
+                />
+            )}
+
+            {/* Share Modal */}
+            <ShareModal
+                isOpen={isShareModalOpen}
+                onClose={() => setIsShareModalOpen(false)}
+                shareUrl={`${window.location.origin}/profile/${user._id}`}
+                title={`Check out ${user.username}'s profile on ShowYourBuild`}
+            />
         </div>
     );
 };

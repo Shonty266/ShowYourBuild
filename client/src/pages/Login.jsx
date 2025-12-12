@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
-import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import { FaGithub } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 
@@ -99,59 +99,55 @@ const Login = () => {
             }
             const url = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=user:email`;
             window.location.href = url;
-        } else if (provider === 'linkedin') {
-            const clientId = import.meta.env.VITE_LINKEDIN_CLIENT_ID;
-            if (!clientId || clientId === 'your_linkedin_client_id') {
-                toast.error('LinkedIn Login not configured');
-                return;
-            }
-            const url = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=r_liteprofile r_emailaddress`;
-            window.location.href = url;
         }
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-8">
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md">
-                <div className="text-center mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-1">Login to ShowYourBuild</h2>
-                    <p className="text-gray-500 text-sm">Welcome back! Please enter your details.</p>
+        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-6">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md">
+                <div className="mb-3">
+                    <Link to="/" className="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-primary transition-colors">
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Back to Home
+                    </Link>
+                </div>
+                <div className="text-center mb-4">
+                    <h2 className="text-xl font-bold text-gray-900 mb-0.5">Login to ShowYourBuild</h2>
+                    <p className="text-gray-500 text-xs">Welcome back! Please enter your details.</p>
                 </div>
 
                 {/* Social Login Icons */}
-                <div className="flex justify-center gap-3 mb-5">
+                <div className="flex gap-2 mb-3">
                     <button
                         onClick={() => handleSocialLogin('google')}
-                        className="p-3 rounded-full border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
+                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
                         aria-label="Continue with Google"
                     >
-                        <FcGoogle size={24} />
+                        <FcGoogle size={18} />
+                        <span className="text-xs font-medium text-gray-700">Google</span>
                     </button>
                     <button
                         onClick={() => handleSocialLogin('github')}
-                        className="p-3 rounded-full border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
+                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
                         aria-label="Continue with GitHub"
                     >
-                        <FaGithub size={24} className="text-gray-900" />
+                        <FaGithub size={18} className="text-gray-900" />
+                        <span className="text-xs font-medium text-gray-700">GitHub</span>
                     </button>
-                    <button
-                        onClick={() => handleSocialLogin('linkedin')}
-                        className="p-3 rounded-full border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
-                        aria-label="Continue with LinkedIn"
-                    >
-                        <FaLinkedin size={24} className="text-[#0077B5]" />
-                    </button>
+
                 </div>
 
-                <div className="flex items-center my-5">
+                <div className="flex items-center my-3">
                     <div className="flex-1 border-t border-gray-200"></div>
-                    <span className="px-4 text-xs text-gray-400 font-medium uppercase">or</span>
+                    <span className="px-3 text-xs text-gray-400 font-medium uppercase">or</span>
                     <div className="flex-1 border-t border-gray-200"></div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-3" noValidate>
+                <form onSubmit={handleSubmit} className="space-y-2.5" noValidate>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Email</label>
                         <input
                             type="email"
                             name="email"
@@ -159,7 +155,7 @@ const Login = () => {
                             onChange={handleChange}
                             onBlur={handleBlur}
                             placeholder="Enter your email"
-                            className={`w-full px-4 py-2.5 rounded-lg border ${touched.email && errors.email
+                            className={`w-full px-3 py-2 rounded-lg border ${touched.email && errors.email
                                 ? 'border-red-500 focus:ring-red-500'
                                 : touched.email && !errors.email
                                     ? 'border-green-500 focus:ring-green-500'
@@ -167,11 +163,11 @@ const Login = () => {
                                 } focus:ring-2 focus:border-transparent outline-none transition-all text-sm`}
                         />
                         {touched.email && errors.email && (
-                            <p className="mt-1 text-xs text-red-500">{errors.email}</p>
+                            <p className="mt-0.5 text-xs text-red-500">{errors.email}</p>
                         )}
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Password</label>
                         <input
                             type="password"
                             name="password"
@@ -179,7 +175,7 @@ const Login = () => {
                             onChange={handleChange}
                             onBlur={handleBlur}
                             placeholder="Enter your password"
-                            className={`w-full px-4 py-2.5 rounded-lg border ${touched.password && errors.password
+                            className={`w-full px-3 py-2 rounded-lg border ${touched.password && errors.password
                                 ? 'border-red-500 focus:ring-red-500'
                                 : touched.password && !errors.password
                                     ? 'border-green-500 focus:ring-green-500'
@@ -187,19 +183,19 @@ const Login = () => {
                                 } focus:ring-2 focus:border-transparent outline-none transition-all text-sm`}
                         />
                         {touched.password && errors.password && (
-                            <p className="mt-1 text-xs text-red-500">{errors.password}</p>
+                            <p className="mt-0.5 text-xs text-red-500">{errors.password}</p>
                         )}
                     </div>
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-primary text-white py-2.5 rounded-lg font-medium hover:opacity-90 transition-all mt-4 disabled:opacity-50"
+                        className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:opacity-90 transition-all mt-3 disabled:opacity-50 text-sm"
                     >
                         {loading ? 'Logging in...' : 'Login'}
                     </button>
                 </form>
 
-                <div className="mt-6 text-center text-sm text-gray-500">
+                <div className="mt-4 text-center text-xs text-gray-500">
                     <p>Don't have an account? <Link to="/sign-up" className="text-primary font-semibold hover:underline">Sign up</Link></p>
                 </div>
             </div>

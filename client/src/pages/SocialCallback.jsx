@@ -23,13 +23,13 @@ const SocialCallback = () => {
 
             if (error) {
                 toast.error('Social login failed');
-                navigate('/sign-in');
+                navigate('/login');
                 return;
             }
 
             if (!code) {
                 toast.error('No authorization code found');
-                navigate('/sign-in');
+                navigate('/login');
                 return;
             }
 
@@ -56,7 +56,7 @@ const SocialCallback = () => {
                 console.error('Social login error:', err);
                 const msg = err.response?.data?.message || 'Social login failed';
                 toast.error(msg);
-                navigate('/sign-in');
+                navigate('/login');
             }
         };
 

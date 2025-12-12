@@ -67,18 +67,22 @@ const CreateProject = () => {
         validateField(name, formData[name]);
     };
 
+    const addTag = () => {
+        const tag = tagInput.trim();
+        if (tag && !formData.tags.includes(tag)) {
+            const newTags = [...formData.tags, tag];
+            setFormData(prev => ({ ...prev, tags: newTags }));
+            setTagInput('');
+            if (newTags.length >= 2) {
+                setErrors(prev => ({ ...prev, tags: null }));
+            }
+        }
+    };
+
     const handleTagKeyDown = (e) => {
         if (e.key === 'Enter' || e.key === ',') {
             e.preventDefault();
-            const tag = tagInput.trim();
-            if (tag && !formData.tags.includes(tag)) {
-                const newTags = [...formData.tags, tag];
-                setFormData(prev => ({ ...prev, tags: newTags }));
-                setTagInput('');
-                if (newTags.length >= 2) {
-                    setErrors(prev => ({ ...prev, tags: null }));
-                }
-            }
+            addTag();
         }
     };
 
@@ -90,14 +94,18 @@ const CreateProject = () => {
         }
     };
 
+    const addSkill = () => {
+        const skill = skillInput.trim();
+        if (skill && !formData.skills.includes(skill)) {
+            setFormData(prev => ({ ...prev, skills: [...prev.skills, skill] }));
+            setSkillInput('');
+        }
+    };
+
     const handleSkillKeyDown = (e) => {
         if (e.key === 'Enter' || e.key === ',') {
             e.preventDefault();
-            const skill = skillInput.trim();
-            if (skill && !formData.skills.includes(skill)) {
-                setFormData(prev => ({ ...prev, skills: [...prev.skills, skill] }));
-                setSkillInput('');
-            }
+            addSkill();
         }
     };
 
@@ -169,7 +177,6 @@ const CreateProject = () => {
                 });
 
                 toast.success('Project created successfully!');
-                console.log('Project created:', response.data);
                 navigate('/profile');
             } catch (error) {
                 console.error('Error creating project:', error);
@@ -183,7 +190,7 @@ const CreateProject = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-12">
+        <div className="min-h-screen bg-gray-50 pb-26 md:pb-12">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 {loading && <Loader />}
                 <PageHeader
@@ -358,9 +365,17 @@ const CreateProject = () => {
                                         onChange={(e) => setTagInput(e.target.value)}
                                         onKeyDown={handleTagKeyDown}
                                         onBlur={() => setTouched(prev => ({ ...prev, tags: true }))}
+                                        enterKeyHint="enter"
                                         className="flex-1 bg-transparent outline-none min-w-[80px] text-sm"
                                         placeholder={formData.tags.length === 0 ? "Type and Enter..." : ""}
                                     />
+                                    <button
+                                        type="button"
+                                        onClick={addTag}
+                                        className="p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
+                                    >
+                                        <FiPlus size={18} />
+                                    </button>
                                 </div>
                                 {errors.tags && (
                                     <p className="mt-1 text-sm text-red-500">{errors.tags}</p>
@@ -385,9 +400,17 @@ const CreateProject = () => {
                                         value={skillInput}
                                         onChange={(e) => setSkillInput(e.target.value)}
                                         onKeyDown={handleSkillKeyDown}
+                                        enterKeyHint="enter"
                                         className="flex-1 bg-transparent outline-none min-w-[80px] text-sm"
                                         placeholder={formData.skills.length === 0 ? "e.g. React..." : ""}
                                     />
+                                    <button
+                                        type="button"
+                                        onClick={addSkill}
+                                        className="p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
+                                    >
+                                        <FiPlus size={18} />
+                                    </button>
                                 </div>
                             </div>
                         </div>

@@ -33,7 +33,7 @@ const createProject = async (req, res) => {
             return res.status(400).json({ message: 'Please upload at least one image' });
         }
 
-        const images = req.files.map(file => '/' + file.path.replace(/\\/g, '/'));
+        const images = req.files.map(file => file.path); // Cloudinary URLs
 
         const project = await Project.create({
             user: req.user._id,
@@ -88,13 +88,10 @@ const getUserProjects = async (req, res) => {
 // @access  Private
 const toggleLike = async (req, res) => {
     try {
-        console.log('Toggle like request for project:', req.params.id);
-        console.log('User:', req.user ? req.user._id : 'No user');
 
         const project = await Project.findById(req.params.id);
 
         if (!project) {
-            console.log('Project not found');
             return res.status(404).json({ message: 'Project not found' });
         }
 
@@ -107,15 +104,12 @@ const toggleLike = async (req, res) => {
         project.likes = project.likes.filter(id => id);
 
         if (!req.user || !req.user._id) {
-            console.log('User not found in request');
             return res.status(401).json({ message: 'User not authenticated' });
         }
 
         const userIdStr = req.user._id.toString();
         const isLiked = project.likes.some(id => id && id.toString() === userIdStr);
 
-        console.log('Current likes:', project.likes);
-        console.log('Is liked:', isLiked);
 
         if (isLiked) {
             // Unlike
@@ -131,7 +125,6 @@ const toggleLike = async (req, res) => {
         }
 
         await project.save();
-        console.log('Project saved. New likes count:', project.likes.length);
 
         res.json(project.likes);
     } catch (error) {
@@ -206,7 +199,7 @@ const updateProject = async (req, res) => {
 
         // Add new files
         if (req.files && req.files.length > 0) {
-            const newImages = req.files.map(file => '/' + file.path.replace(/\\/g, '/'));
+            const newImages = req.files.map(file => file.path); // Cloudinary URLs
             finalImages = [...finalImages, ...newImages];
         }
 

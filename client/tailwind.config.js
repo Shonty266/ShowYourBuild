@@ -8,7 +8,11 @@ export default {
         extend: {
             colors: {
                 primary: '#03045e',
-            }
+            },
+            fontFamily: {
+                sans: ['Inter', 'sans-serif'],
+                heading: ['DM Sans', 'sans-serif'],
+            },
         },
     },
     plugins: [],

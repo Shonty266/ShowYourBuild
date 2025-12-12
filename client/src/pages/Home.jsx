@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { FiGithub, FiExternalLink } from 'react-icons/fi';
 import Loader from '../components/Loader';
-import PageHeader from '../components/PageHeader';
-import ProjectBar from '../components/ProjectBar';
+
 import Footer from '../components/Footer';
 
 const Home = () => {
@@ -89,7 +87,7 @@ const Home = () => {
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
                             </span>
-                            <span className="text-sm font-semibold text-primary">🚀 The community for students and developers</span>
+                            <span className="text-sm font-semibold text-primary">The community for students and developers</span>
                         </div>
 
                         {/* Main Heading */}
@@ -109,7 +107,7 @@ const Home = () => {
                         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-10">
                             <a
                                 href="/explore"
-                                className="group px-8 py-4 bg-primary text-white rounded-full font-bold text-lg hover:opacity-90 transition-all shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 inline-flex items-center gap-2"
+                                className="group px-8 py-4 bg-primary text-white rounded-full font-semibold text-lg hover:opacity-90 transition-all shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 inline-flex items-center gap-2"
                             >
                                 Explore Projects
                                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -118,7 +116,7 @@ const Home = () => {
                             </a>
                             <a
                                 href="/create-project"
-                                className="px-8 py-4 bg-white text-gray-900 border-2 border-gray-200 rounded-full font-bold text-lg hover:border-primary/30 hover:bg-gray-50 transition-all shadow-sm hover:shadow-md inline-flex items-center gap-2"
+                                className="px-8 py-4 bg-white text-gray-900 border-2 border-gray-200 rounded-full font-semibold text-lg hover:border-primary/30 hover:bg-gray-50 transition-all shadow-sm hover:shadow-md inline-flex items-center gap-2"
                             >
                                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -250,7 +248,7 @@ const Home = () => {
                 <div className="max-w-3xl mx-auto px-6">
                     <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to share your work?</h2>
                     <p className="text-blue-100/80 text-lg mb-8">Join thousands of students and developers building, sharing, and learning together. It's free and takes less than a minute.</p>
-                    <a href="/sign-up" className="inline-block px-10 py-4 bg-white text-primary rounded-full font-bold text-lg hover:bg-blue-50 transition-all transform hover:-translate-y-1">
+                    <a href="/sign-up" className="inline-block px-10 py-4 bg-white text-primary rounded-full font-semibold text-lg hover:bg-blue-50 transition-all transform hover:-translate-y-1">
                         Sign Up for Free
                     </a>
                 </div>
@@ -259,7 +257,7 @@ const Home = () => {
             {/* Scroll to Top Button */}
             <button
                 onClick={scrollToTop}
-                className={`fixed bottom-8 right-8 z-50 p-4 bg-primary text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 ${showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-16 pointer-events-none'
+                className={`fixed md:bottom-8 bottom-30 right-8 z-50 p-4 bg-primary text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 ${showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-16 pointer-events-none'
                     }`}
                 aria-label="Scroll to top"
             >

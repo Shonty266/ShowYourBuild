@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import AnimatedDropdown from '../components/AnimatedDropdown';
-import { FiBriefcase, FiTarget, FiActivity, FiUser, FiCode, FiPenTool, FiCpu, FiTrendingUp } from 'react-icons/fi';
+import { FiBriefcase, FiTarget, FiActivity, FiUser, FiCode, FiPenTool, FiCpu, FiTrendingUp, FiZap, FiUsers, FiFolder, FiMoreHorizontal } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 
@@ -34,9 +34,10 @@ const Onboarding = () => {
 
     const goalOptions = [
         { label: 'Build Portfolio', value: 'Build Portfolio', icon: <FiTrendingUp className="w-4 h-4" /> },
-        { label: 'Hire Developers', value: 'Hire Developers', icon: <FiTarget className="w-4 h-4" /> },
-        { label: 'Find Inspiration', value: 'Find Inspiration', icon: <FiTarget className="w-4 h-4" /> },
-        { label: 'Networking', value: 'Networking', icon: <FiTarget className="w-4 h-4" /> },
+        { label: 'Find Inspiration', value: 'Find Inspiration', icon: <FiZap className="w-4 h-4" /> },
+        { label: 'Networking', value: 'Networking', icon: <FiUsers className="w-4 h-4" /> },
+        { label: 'Find Projects', value: 'Find Projects', icon: <FiFolder className="w-4 h-4" /> },
+        { label: 'Other', value: 'Other', icon: <FiMoreHorizontal className="w-4 h-4" /> },
     ];
 
     const handleSubmit = async (e) => {
@@ -64,7 +65,7 @@ const Onboarding = () => {
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-8">
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative overflow-hidden">
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative">
                 <div className="text-center mb-8 mt-2">
                     <h2 className="text-2xl font-bold text-gray-900 mb-1">
                         Tell us about yourself
@@ -75,7 +76,7 @@ const Onboarding = () => {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="space-y-4 animate-fadeIn">
+                    <div className="space-y-4 animate-in fade-in">
                         <AnimatedDropdown
                             label="Profession"
                             options={professionOptions}

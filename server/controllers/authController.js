@@ -268,7 +268,8 @@ const getMe = async (req, res) => {
     if (req.user) {
         res.status(200).json(req.user);
     } else {
-        res.status(401).json({ message: 'Not authorized' });
+        // Return 200 to avoid console 401 errors for unauthenticated users
+        res.status(200).json(null);
     }
 };
 
@@ -514,7 +515,8 @@ const updateProfile = async (req, res) => {
             user.goal = req.body.goal || user.goal;
 
             if (req.file) {
-                user.avatar = '/' + req.file.path.replace(/\\/g, '/');
+                // Cloudinary returns the URL in req.file.path
+                user.avatar = req.file.path;
             } else if (req.body.avatar) {
                 // If avatar is passed as string (url) and no file uploaded
                 user.avatar = req.body.avatar;
@@ -554,6 +556,8 @@ const updateProfile = async (req, res) => {
             res.status(404).json({ message: 'User not found' });
         }
     } catch (error) {
+        console.error('Error updating profile:', error);
+        console.error('Error message:', error.message);
         res.status(400).json({ message: error.message });
     }
 };

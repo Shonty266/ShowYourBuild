@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FiChevronDown, FiCheck } from 'react-icons/fi';
 
-const CustomSelect = ({ label, name, value, options, onChange, error }) => {
+const CustomSelect = ({ label, name, value, options, onChange, error, required }) => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
 
@@ -26,8 +26,8 @@ const CustomSelect = ({ label, name, value, options, onChange, error }) => {
 
     return (
         <div className="relative" ref={dropdownRef}>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-                {label} <span className="text-red-500">*</span>
+            <label className="block text-sm font-medium text-gray-700">
+                {label} {required && <span className="text-red-500">*</span>}
             </label>
 
             <button
@@ -49,7 +49,7 @@ const CustomSelect = ({ label, name, value, options, onChange, error }) => {
 
             {/* Dropdown Menu */}
             <div
-                className={`absolute z-20 w-full mt-1 bg-white rounded-lg shadow-lg border border-gray-100 py-1 transition-all duration-200 origin-top ${isOpen
+                className={`absolute z-20 w-full mt-1 bg-white rounded-lg shadow-lg border border-gray-100 py-1 transition-all duration-200 h-[200px] overflow-y-auto custom-scrollbar origin-top ${isOpen
                     ? 'opacity-100 transform scale-100 translate-y-0 visible'
                     : 'opacity-0 transform scale-95 -translate-y-2 invisible'
                     }`}

@@ -6,11 +6,10 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import EditProjectModal from './EditProjectModal';
 
-const ProjectBar = ({ project, showAuthor = true, allowEdit = false }) => {
+const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, onEdit }) => {
     const { user } = useAuth();
     const [likes, setLikes] = useState(project.likes || []);
     const [isLiked, setIsLiked] = useState(false);
-    const [isEditing, setIsEditing] = useState(false);
 
     useEffect(() => {
         if (user && project.likes) {
@@ -71,7 +70,7 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false }) => {
             {/* Image Section */}
             <div className="relative w-full sm:w-80 h-56 sm:h-64 shrink-0 bg-gray-200 overflow-hidden">
                 <img
-                    src={`http://localhost:5000${project.images[0]}`}
+                    src={project.images[0]}
                     alt={project.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -94,7 +93,7 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false }) => {
                             {showAuthor && project.user && (
                                 <div className="flex items-center gap-1.5">
                                     <img
-                                        src={project.user.avatar?.startsWith('http') ? project.user.avatar : `http://localhost:5000${project.user.avatar}`}
+                                        src={project.user.avatar}
                                         alt={project.user.username}
                                         className="w-5 h-5 rounded-full object-cover ring-1 ring-gray-100"
                                     />
@@ -142,32 +141,47 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false }) => {
                     </div>
                 </div>
 
-                <p className="text-gray-600 text-sm leading-relaxed mb-5 line-clamp-2">
+                <p className="text-gray-600 text-sm leading-relaxed mb-4 line-clamp-2">
                     {project.description}
                 </p>
 
-                {/* Tags & Skills */}
-                <div className="mt-auto mb-6 space-y-3">
-                    {/* Skills */}
+                {/* Tech Stack & Tags - Compact */}
+                <div className="mt-auto mb-5 space-y-2.5">
+                    {/* Tech Stack / Skills */}
                     {project.skills && project.skills.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                            {project.skills.slice(0, 3).map((skill, i) => (
-                                <span key={i} className="px-2.5 py-1 bg-blue-50 text-blue-600 text-xs font-medium rounded-full border border-blue-100 flex items-center gap-1">
-                                    <div className="w-1 h-1 rounded-full bg-blue-500"></div>
-                                    {skill}
-                                </span>
-                            ))}
+                        <div className="flex items-start gap-2">
+                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tech Stack</span>
+                            <div className="flex flex-wrap gap-1.5">
+                                {project.skills.slice(0, 4).map((skill, i) => (
+                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded">
+                                        {skill}
+                                    </span>
+                                ))}
+                                {project.skills.length > 4 && (
+                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded">
+                                        +{project.skills.length - 4}
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     )}
 
                     {/* Tags */}
                     {project.tags && project.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                            {project.tags.slice(0, 3).map((tag, i) => (
-                                <span key={i} className="px-2.5 py-1 bg-gray-50 text-gray-500 text-xs font-medium rounded-lg border border-gray-100">
-                                    #{tag}
-                                </span>
-                            ))}
+                        <div className="flex items-start gap-2">
+                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tags</span>
+                            <div className="flex flex-wrap gap-1.5">
+                                {project.tags.slice(0, 4).map((tag, i) => (
+                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+                                        #{tag}
+                                    </span>
+                                ))}
+                                {project.tags.length > 4 && (
+                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">
+                                        +{project.tags.length - 4}
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     )}
                 </div>
@@ -186,25 +200,20 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false }) => {
                                         onClick={(e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
-                                            setIsEditing(true);
+                                            if (onEdit) {
+                                                onEdit(project);
+                                            }
                                         }}
                                         className="text-xs font-medium text-gray-500 hover:text-black transition-colors underline"
                                     >
                                         Edit
                                     </button>
                                     <button
-                                        onClick={async (e) => {
+                                        onClick={(e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
-                                            if (window.confirm('Are you sure you want to delete this project?')) {
-                                                try {
-                                                    await axios.delete(`/api/projects/${project._id}`);
-                                                    toast.success('Project deleted');
-                                                    window.location.reload();
-                                                } catch (error) {
-                                                    console.error(error);
-                                                    toast.error('Failed to delete project');
-                                                }
+                                            if (onDelete) {
+                                                onDelete(project._id);
                                             }
                                         }}
                                         className="text-xs font-medium text-red-400 hover:text-red-600 transition-colors"
@@ -227,23 +236,17 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false }) => {
                             <span className="text-sm font-medium">{likes.length}</span>
                         </button>
 
-                        <div className="flex items-center gap-1.5 text-gray-400">
+                        <Link
+                            to={`/explore/${project._id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="flex items-center gap-1.5 text-gray-400 hover:text-primary transition-colors"
+                        >
                             <FiMessageSquare size={18} />
                             <span className="text-sm font-medium">0</span>
-                        </div>
+                        </Link>
                     </div>
                 </div>
             </div>
-
-            {isEditing && (
-                <EditProjectModal
-                    project={project}
-                    onClose={() => setIsEditing(false)}
-                    onUpdate={(updatedProject) => {
-                        window.location.reload();
-                    }}
-                />
-            )}
         </div>
     );
 };
