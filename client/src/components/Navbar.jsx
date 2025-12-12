@@ -89,7 +89,7 @@ const Navbar = () => {
     };
 
     return (
-        <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-blue-100 px-8 py-3 flex items-center justify-center md:justify-between transition-all duration-300 relative">
+        <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-blue-100 px-8 py-3 flex items-center md:justify-between transition-all duration-300 relative">
             <div className="flex items-center gap-8">
                 <Link to="/" className="text-xl font-bold tracking-tight text-gray-900 no-underline flex items-center gap-2">
                     <img src={logo} alt="ShowYourBuild Logo" className="h-12 md:h-12 rounded-lg object-contain mix-blend-multiply" />
@@ -102,7 +102,7 @@ const Navbar = () => {
                 </nav>
             </div>
 
-            <div className="flex items-center gap-4 ml-auto md:ml-0 hidden md:flex">
+            <div className="flex items-center gap-4 ml-auto md:ml-0 ">
                 {user ? (
                     <>
                         <Link to="/create-project" className="hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50 transition-colors">
@@ -111,7 +111,7 @@ const Navbar = () => {
                         </Link>
 
                         {/* Notifications */}
-                        <div className="relative hidden md:block" ref={notificationRef}>
+                        <div className="relative " ref={notificationRef}>
                             <button
                                 onClick={() => setIsNotificationOpen(!isNotificationOpen)}
                                 className="flex items-center justify-center relative hover:bg-blue-50 p-2 rounded-full transition-colors border border-transparent hover:border-blue-100 text-gray-600"
