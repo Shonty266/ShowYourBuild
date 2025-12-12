@@ -107,7 +107,7 @@ const Home = () => {
                         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-10">
                             <a
                                 href="/explore"
-                                className="group px-8 py-4 bg-primary text-white rounded-full font-semibold text-lg hover:opacity-90 transition-all shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 inline-flex items-center gap-2"
+                                className="group px-8 py-4 bg-primary text-white rounded-lg font-semibold text-lg hover:opacity-90 transition-all shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 inline-flex items-center gap-2"
                             >
                                 Explore Projects
                                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -116,7 +116,7 @@ const Home = () => {
                             </a>
                             <a
                                 href="/create-project"
-                                className="px-8 py-4 bg-white text-gray-900 border-2 border-gray-200 rounded-full font-semibold text-lg hover:border-primary/30 hover:bg-gray-50 transition-all shadow-sm hover:shadow-md inline-flex items-center gap-2"
+                                className="px-8 py-4 bg-white text-gray-900 border-2 border-gray-200 rounded-lg font-semibold text-lg hover:border-primary/30 hover:bg-gray-50 transition-all shadow-sm hover:shadow-md inline-flex items-center gap-2"
                             >
                                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />

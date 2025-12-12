@@ -109,7 +109,7 @@ const Navbar = () => {
                     <div className="flex items-center gap-3">
                         <Link to="/explore" className="md:hidden text-sm font-medium text-gray-600 hover:text-black transition-colors">Explore</Link>
                         <Link to="/login" className="text-sm font-medium text-gray-600 hover:text-black transition-colors">Login</Link>
-                        <Link to="/sign-up" className="bg-primary text-white px-5 py-2 rounded-full text-sm font-medium hover:scale-105 active:scale-95 transition-transform shadow-md hover:shadow-lg">Sign Up</Link>
+                        <Link to="/sign-up" className="bg-primary text-white px-5 py-2 rounded-lg text-sm font-medium hover:scale-105 active:scale-95 transition-transform shadow-md hover:shadow-lg">Sign Up</Link>
                     </div>
                 )}
             </div>
