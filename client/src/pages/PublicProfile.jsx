@@ -1,15 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiLayers, FiMapPin, FiCalendar, FiBriefcase, FiShare2 } from 'react-icons/fi';
+import { FiTwitter, FiLinkedin, FiGithub, FiUser, FiGlobe, FiLayers, FiMapPin, FiCalendar, FiBriefcase, FiShare2, FiEdit2 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
 import ProjectBar from '../components/ProjectBar';
 import PageHeader from '../components/PageHeader';
 import ShareModal from '../components/ShareModal';
+import SEO from '../components/SEO';
+import NotFound from './NotFound';
+
+import { useAuth } from '../context/AuthContext';
 
 const PublicProfile = () => {
     const { id } = useParams();
+    const { user: currentUser } = useAuth(); // rename to currentUser to avoid collision with profile user state
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [projects, setProjects] = useState([]);
@@ -24,7 +29,6 @@ const PublicProfile = () => {
                 fetchUserProjects(data._id);
             } catch (error) {
                 console.error('Error fetching user:', error);
-                toast.error('Failed to load user profile');
                 setLoading(false);
             }
         };
@@ -56,20 +60,7 @@ const PublicProfile = () => {
     }
 
     if (!user) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-                <div className="text-center max-w-md w-full bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <FiUser className="w-8 h-8 text-gray-400" />
-                    </div>
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">User Not Found</h2>
-                    <p className="text-gray-500">The profile you are looking for doesn't exist or has been removed.</p>
-                    <a href="/" className="inline-block mt-6 px-6 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors">
-                        Go Home
-                    </a>
-                </div>
-            </div>
-        );
+        return <NotFound />;
     }
 
     return (
@@ -83,19 +74,37 @@ const PublicProfile = () => {
                         titleClassName="text-white"
                         subtitleClassName="text-gray-100"
                         action={
-                            <button
-                                onClick={handleShare}
-                                className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/20 rounded-lg font-medium transition-all"
-                            >
-                                <FiShare2 size={18} />
-                                <span>Share</span>
-                            </button>
+                            <div className="flex gap-2">
+                                {currentUser && user && currentUser._id === user._id && (
+                                    <Link
+                                        to="/profile"
+                                        className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/20 rounded-lg font-medium transition-all"
+                                    >
+                                        <FiEdit2 size={18} />
+                                        <span>Manage Profile</span>
+                                    </Link>
+                                )}
+                                <button
+                                    onClick={handleShare}
+                                    className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/20 rounded-lg font-medium transition-all"
+                                >
+                                    <FiShare2 size={18} />
+                                    <span>Share</span>
+                                </button>
+                            </div>
                         }
                     />
                 </div>
             </div>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative z-10 ">
+                {user && (
+                    <SEO
+                        title={`${user.username}'s Profile`}
+                        description={user.bio || `Check out ${user.username}'s projects on ShowYourBuild!`}
+                        image={user.avatar || `https://ui-avatars.com/api/?name=${user.username}&background=random`}
+                    />
+                )}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
                     {/* Left Column: Profile Card */}

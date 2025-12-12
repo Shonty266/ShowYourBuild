@@ -9,6 +9,7 @@ import ConfirmationModal from '../components/ConfirmationModal';
 import { useAuth } from '../context/AuthContext';
 import PageHeader from '../components/PageHeader';
 import ShareModal from '../components/ShareModal';
+import SEO from '../components/SEO';
 
 const ProjectDetails = () => {
     const { id } = useParams();
@@ -34,6 +35,7 @@ const ProjectDetails = () => {
             try {
                 const { data } = await axios.get(`/api/projects/${id}`);
                 setProject(data);
+                // document.title set via SEO component
                 setLikesCount(data.likes?.length || 0);
                 if (user && data.likes?.includes(user._id)) {
                     setLiked(true);
@@ -157,6 +159,14 @@ const ProjectDetails = () => {
                     subtitle="View and manage your project details here."
 
                 />
+
+                {project && (
+                    <SEO
+                        title={project.title}
+                        description={project.description}
+                        image={project.images && project.images.length > 0 ? getImageUrl(project.images[0]) : null}
+                    />
+                )}
 
                 {/* Compact Header with Actions */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-4">

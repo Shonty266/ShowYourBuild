@@ -40,10 +40,82 @@ const ProtectedRoute = ({ children }) => {
 
 
 
+import NotFound from './pages/NotFound'
+import SEO from './components/SEO'
+
+// Default SEO Wrapper to handle route changes
+const DefaultSEO = () => {
+  const location = useLocation();
+  const path = location.pathname;
+
+  let title = 'ShowYourBuild';
+  let description = 'Showcase your projects and connect with other builders.';
+
+  if (path === '/') {
+    title = 'Home - ShowYourBuild';
+  } else if (path === '/explore') {
+    title = 'Explore Projects - ShowYourBuild';
+    description = 'Discover amazing projects built by the community.';
+  } else if (path === '/login') {
+    title = 'Login - ShowYourBuild';
+  } else if (path === '/sign-up') {
+    title = 'Sign Up - ShowYourBuild';
+  } else if (path === '/create-project') {
+    title = 'Create Project - ShowYourBuild';
+  } else if (path === '/profile') {
+    title = 'My Profile - ShowYourBuild';
+  } else if (path === '/projects') {
+    title = 'My Projects - ShowYourBuild';
+  }
+
+  // Only render SEO for known static routes or generic fallback
+  // Dynamic routes (ProjectDetails, PublicProfile) will render their own SEO component
+  if (!path.match(/^\/explore\/[^/]+$/) && !path.match(/^\/profile\/[^/]+$/)) {
+    return <SEO title={title} description={description} />;
+  }
+  return null;
+};
+
+const GuestRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <Loader />;
+  }
+
+  if (user) {
+    return <Navigate to="/" />;
+  }
+
+  return children;
+};
+
+const OnboardingRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <Loader />;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" />;
+  }
+
+  // If user already has a profession (proxy for being onboarded), redirect to home
+  if (user.profession) {
+    return <Navigate to="/" />;
+  }
+
+  return children;
+};
+
+
+
 function App() {
   return (
     <AuthProvider>
       <Router>
+        <DefaultSEO />
         <div className="min-h-screen bg-white text-black font-sans">
           <Toast />
           <Navbar />
@@ -51,8 +123,24 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/explore" element={<Explore />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/sign-up" element={<Signup />} />
+
+            <Route
+              path="/login"
+              element={
+                <GuestRoute>
+                  <Login />
+                </GuestRoute>
+              }
+            />
+            <Route
+              path="/sign-up"
+              element={
+                <GuestRoute>
+                  <Signup />
+                </GuestRoute>
+              }
+            />
+
             <Route path="/explore/:id" element={<ProjectDetails />} />
             <Route
               path="/create-project"
@@ -83,12 +171,20 @@ function App() {
             <Route
               path="/onboarding"
               element={
-                <ProtectedRoute>
+                <OnboardingRoute>
                   <Onboarding />
-                </ProtectedRoute>
+                </OnboardingRoute>
               }
             />
-            <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route
+              path="/verify-email"
+              element={
+                <GuestRoute>
+                  <VerifyEmail />
+                </GuestRoute>
+              }
+            />
+            <Route path="*" element={<NotFound />} />
           </Routes>
           <BottomBar />
           <MobileNavbar />

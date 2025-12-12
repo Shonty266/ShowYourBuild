@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { FiEdit2, FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiX, FiLayers, FiPlus, FiBriefcase, FiCalendar, FiUploadCloud, FiShare2 } from 'react-icons/fi';
+import { FiEdit2, FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiX, FiLayers, FiPlus, FiBriefcase, FiCalendar, FiUploadCloud, FiShare2, FiUser } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
 import ProjectBar from '../components/ProjectBar';
@@ -266,6 +266,14 @@ const Profile = () => {
                         subtitle="Manage your personal information and portfolio."
                         titleClassName="text-white"
                         subtitleClassName="text-gray-100"
+                        action={
+                            <Link
+                                to={`/profile/${user._id}`}
+                                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/20 px-4 py-2 rounded-lg font-medium transition-all"
+                            >
+                                <FiUser size={18} /> <span className="hidden sm:inline">View Public Profile</span>
+                            </Link>
+                        }
                     />
                 </div>
             </div>
@@ -433,15 +441,15 @@ const Profile = () => {
                             {/* Profile Image Dropzone */}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Profile Image</label>
-                                <div className="flex gap-6 items-start">
+                                <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
                                     <img
                                         src={getImageUrl(formData.avatar)}
                                         alt="Preview"
-                                        className="w-26 h-26 rounded-full object-cover border-2 border-gray-100 shadow-sm flex-shrink-0 bg-gray-50"
+                                        className="w-24 h-24 rounded-full object-cover border-2 border-gray-100 shadow-sm flex-shrink-0 bg-gray-50"
                                     />
                                     <div
                                         {...getRootProps()}
-                                        className={`flex-1 border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
+                                        className={`w-full sm:flex-1 border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
                                             }`}
                                     >
                                         <input {...getInputProps()} />
