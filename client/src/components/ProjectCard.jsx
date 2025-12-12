@@ -70,7 +70,7 @@ const ProjectCard = ({ project, showAuthor = true }) => {
             {/* Image Section */}
             <div className="relative aspect-[4/3] bg-gray-50 overflow-hidden border-b border-gray-100">
                 <img
-                    src={`http://localhost:5000${project.images[0]}`}
+                    src={`https://show-your-build.onrender.com${project.images[0]}`}
                     alt={project.title}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />

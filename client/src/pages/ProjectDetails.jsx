@@ -135,7 +135,7 @@ const ProjectDetails = () => {
     if (loading) return <Loader />;
     if (!project) return <div className="text-center py-20 text-gray-500">Project not found</div>;
 
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const apiUrl = import.meta.env.VITE_API_URL || 'https://show-your-build.onrender.com';
 
     const getAvatarUrl = (avatar) => {
         if (!avatar) return null;

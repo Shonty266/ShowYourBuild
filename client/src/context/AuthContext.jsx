@@ -12,7 +12,7 @@ export const AuthProvider = ({ children }) => {
 
     // Configure axios defaults
     axios.defaults.withCredentials = true;
-    axios.defaults.baseURL = 'http://localhost:5000';
+    axios.defaults.baseURL = 'https://show-your-build.onrender.com';
 
     useEffect(() => {
         checkUserStatus();
