@@ -14,8 +14,10 @@ connectDB();
 
 // Middleware
 app.use(cors({
-    origin: ['http://localhost:5173', 'http://localhost:5174', 'https://share-your-build.netlify.app/'],
-    credentials: true // Allow cookies
+    origin: ['http://localhost:5173', 'http://localhost:5174', 'https://share-your-build.netlify.app'],
+    credentials: true, // Allow cookies
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json());
 
