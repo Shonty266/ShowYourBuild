@@ -115,6 +115,10 @@ const Explore = () => {
             if (project.title.toLowerCase().includes(query)) {
                 suggestions.add({ type: 'project', value: project.title });
             }
+            // Add matching usernames
+            if (project.user?.username.toLowerCase().includes(query)) {
+                suggestions.add({ type: 'user', value: project.user.username });
+            }
         });
 
         return Array.from(suggestions).slice(0, 8);
@@ -213,6 +217,7 @@ const Explore = () => {
         .filter(project => {
             const matchesSearch = project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                project.user?.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 project.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
                 project.skills?.some(skill => skill.toLowerCase().includes(searchQuery.toLowerCase()));
 
@@ -322,6 +327,7 @@ const Explore = () => {
                                                     {suggestion.type === 'tag' && <span className="text-primary">#</span>}
                                                     {suggestion.type === 'tech' && <FiCode size={14} className="text-primary" />}
                                                     {suggestion.type === 'project' && <FiSearch size={14} className="text-gray-400" />}
+                                                    {suggestion.type === 'user' && <span className="text-gray-400">@</span>}
                                                     <span className="text-sm text-gray-700">{suggestion.value}</span>
                                                     <span className="ml-auto text-xs text-gray-400 capitalize">{suggestion.type}</span>
                                                 </button>

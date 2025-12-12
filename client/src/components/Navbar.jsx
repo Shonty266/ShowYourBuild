@@ -151,19 +151,26 @@ const Navbar = () => {
                                                     className={`px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0 relative ${!notification.read ? 'bg-blue-50/30' : ''}`}
                                                 >
                                                     <div className="flex gap-3">
-                                                        <img
-                                                            src={notification.sender?.avatar || `https://ui-avatars.com/api/?name=${notification.sender?.username || 'User'}`}
-                                                            alt="sender"
-                                                            className="w-10 h-10 rounded-full object-cover border border-gray-100 flex-shrink-0"
-                                                        />
+                                                        <Link to={`/profile/${notification.sender?._id}`}>
+                                                            <img
+                                                                src={notification.sender?.avatar || `https://ui-avatars.com/api/?name=${notification.sender?.username || 'User'}`}
+                                                                alt="sender"
+                                                                className="w-10 h-10 rounded-full object-cover border border-gray-100 flex-shrink-0 hover:opacity-80 transition-opacity"
+                                                            />
+                                                        </Link>
                                                         <div className="flex-1 min-w-0">
                                                             <p className="text-sm text-gray-800">
-                                                                <span className="font-semibold">{notification.sender?.username}</span>
+                                                                <Link to={`/profile/${notification.sender?._id}`} className="font-semibold hover:underline decoration-primary underline-offset-2">
+                                                                    {notification.sender?.username}
+                                                                </Link>
                                                                 {notification.type === 'like' && ' liked your project '}
                                                                 {notification.type === 'comment' && ' commented on your project '}
-                                                                <span className="font-medium text-primary truncate block sm:inline">
-                                                                    {notification.project?.title}
-                                                                </span>
+                                                                {notification.type === 'signup' && ' joined the platform'}
+                                                                {notification.project && (
+                                                                    <span className="font-medium text-primary truncate block sm:inline">
+                                                                        {notification.project.title}
+                                                                    </span>
+                                                                )}
                                                             </p>
                                                             <p className="text-xs text-gray-400 mt-1">{timeAgo(notification.createdAt)}</p>
                                                         </div>

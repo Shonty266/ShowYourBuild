@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const Notification = require('../models/Notification');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const axios = require('axios');
@@ -17,6 +18,23 @@ const transporter = nodemailer.createTransport({
         pass: process.env.EMAIL_PASS
     }
 });
+
+const notifyAdminsOfSignup = async (newUser) => {
+    try {
+        const admins = await User.find({ isAdmin: true });
+        if (admins.length > 0) {
+            const notifications = admins.map(admin => ({
+                recipient: admin._id,
+                sender: newUser._id,
+                type: 'signup',
+                read: false
+            }));
+            await Notification.insertMany(notifications);
+        }
+    } catch (error) {
+        console.error('Failed to notify admins of signup:', error);
+    }
+};
 
 const sendOtpEmail = async (email, otp) => {
     const htmlContent = `
@@ -184,6 +202,9 @@ const verifyOtp = async (req, res) => {
     user.otpExpires = undefined;
     await user.save();
 
+    // Notify Admins of new signup
+    await notifyAdminsOfSignup(user);
+
     // Send Welcome Email
     try {
         await sendWelcomeEmail(user.email, user.username);
@@ -337,6 +358,7 @@ const googleLogin = async (req, res) => {
                     provider: 'google',
                     isVerified: true
                 });
+                await notifyAdminsOfSignup(user);
             }
         }
 
@@ -409,6 +431,7 @@ const githubLogin = async (req, res) => {
                     provider: 'github',
                     isVerified: true
                 });
+                await notifyAdminsOfSignup(user);
             }
         }
 

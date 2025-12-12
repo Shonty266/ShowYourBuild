@@ -81,7 +81,6 @@ const AdminBreadcrumbs = () => {
 };
 
 const AdminLayout = () => {
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
     const location = useLocation();
 
@@ -93,11 +92,10 @@ const AdminLayout = () => {
 
     return (
         <div className="flex min-h-screen bg-gray-50">
-            {/* Sidebar */}
-            <div className={`fixed inset-y-0 left-0 z-10 bg-white border-r border-gray-100 transform transition-all duration-300 ease-in-out 
-                ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} 
+            {/* Sidebar - Hidden on Mobile */}
+            <div className={`hidden md:block fixed inset-y-0 left-0 z-10 bg-white border-r border-gray-100 transform transition-all duration-300 ease-in-out 
                 ${isDesktopCollapsed ? 'md:w-20 overflow-visible' : 'md:w-64 overflow-y-auto overflow-x-hidden'}
-                w-64 md:fixed md:top-16 md:h-screen md:translate-x-0`}
+                md:fixed md:top-16 md:h-screen md:translate-x-0`}
             >
                 <div className="flex flex-col min-h-full pt-4">
                     {/* Collapse Toggle for Desktop */}
@@ -149,14 +147,6 @@ const AdminLayout = () => {
 
             {/* Main Content */}
             <div className={`flex-1 w-full transition-all duration-300 ${isDesktopCollapsed ? 'md:ml-20' : 'md:ml-64'}`}>
-                {/* Mobile toggle */}
-                <button
-                    className="md:hidden fixed bottom-6 right-6 z-50 p-4 bg-primary text-white rounded-full shadow-xl"
-                    onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                >
-                    <FiMenu size={24} />
-                </button>
-
                 <div className="w-full">
                     <AdminBreadcrumbs />
                     <Outlet />

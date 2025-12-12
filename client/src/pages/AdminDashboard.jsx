@@ -3,9 +3,10 @@ import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-    AreaChart, Area, PieChart, Pie, Cell, Legend
+    AreaChart, Area, PieChart, Pie, Cell, Legend,
+    Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis
 } from 'recharts';
-import { FiUsers, FiLayout, FiTrendingUp, FiActivity, FiExternalLink, FiArrowRight } from 'react-icons/fi';
+import { FiUsers, FiLayout, FiTrendingUp, FiActivity, FiExternalLink, FiArrowRight, FiEye } from 'react-icons/fi';
 import Loader from '../components/Loader';
 import SEO from '../components/SEO';
 import PageHeader from '../components/PageHeader';
@@ -43,7 +44,8 @@ const AdminDashboard = () => {
         professionDistribution: [],
         goalDistribution: [],
         verifiedCount: 0,
-        adminCount: 0
+        adminCount: 0,
+        typeDistribution: []
     });
 
     useEffect(() => {
@@ -109,6 +111,7 @@ const AdminDashboard = () => {
                 topProjects,
                 professionDistribution: getDistribution(users, 'profession'),
                 goalDistribution: getDistribution(users, 'goal'),
+                typeDistribution: getDistribution(projects, 'type'),
                 verifiedCount: users.filter(u => u.isVerified).length,
                 adminCount: users.filter(u => u.isAdmin).length
             });
@@ -320,52 +323,32 @@ const AdminDashboard = () => {
                     </div>
                 </div>
 
-                {/* Platform Insights (New Card) - Spans 1 Column */}
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <h3 className="text-lg font-bold text-gray-900">Platform Insights</h3>
-                        <p className="text-sm text-gray-500 mb-6">Key system metrics</p>
-
-                        {/* Verified Users Metric */}
-                        <div className="mb-6">
-                            <div className="flex justify-between items-end mb-2">
-                                <span className="text-sm font-medium text-gray-500">Verified Users</span>
-                                <span className="text-sm font-bold text-gray-900">
-                                    {stats.totalUsers > 0 ? Math.round((stats.verifiedCount / stats.totalUsers) * 100) : 0}%
-                                </span>
-                            </div>
-                            <div className="w-full bg-gray-100 rounded-full h-2">
-                                <div
-                                    className="bg-emerald-400 h-2 rounded-full"
-                                    style={{ width: `${stats.totalUsers > 0 ? (stats.verifiedCount / stats.totalUsers) * 100 : 0}%` }}
-                                ></div>
-                            </div>
-                        </div>
-
-                        {/* Admin Ratio Metric */}
-                        <div className="mb-6">
-                            <div className="flex justify-between items-end mb-2">
-                                <span className="text-sm font-medium text-gray-500">Admin Access</span>
-                                <span className="text-sm font-bold text-gray-900">{stats.adminCount} Users</span>
-                            </div>
-                            <div className="w-full bg-gray-100 rounded-full h-2">
-                                <div
-                                    className="bg-purple-400 h-2 rounded-full"
-                                    style={{ width: `${stats.totalUsers > 0 ? (stats.adminCount / stats.totalUsers) * 100 : 0}%` }}
-                                ></div>
-                            </div>
-                        </div>
+                {/* Project Types (Radar Chart) - Spans 1 Column */}
+                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col">
+                    <div className="mb-6">
+                        <h3 className="text-lg font-bold text-gray-900">Project Types</h3>
+                        <p className="text-sm text-gray-500">Distribution of project categories</p>
                     </div>
-
-                    {/* Engagement Metric */}
-                    <div className="p-4 bg-indigo-50 rounded-xl border border-indigo-100">
-                        <p className="text-xs font-semibold text-indigo-500 uppercase tracking-wider mb-1">Engagement</p>
-                        <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold text-indigo-900">
-                                {stats.totalUsers > 0 ? (stats.totalProjects / stats.totalUsers).toFixed(1) : 0}
-                            </span>
-                            <span className="text-sm text-indigo-700">projects / user</span>
-                        </div>
+                    <div className="flex-1 min-h-[250px] flex items-center justify-center">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <RadarChart cx="50%" cy="50%" outerRadius="70%" data={stats.typeDistribution}>
+                                <PolarGrid stroke="#e5e7eb" />
+                                <PolarAngleAxis
+                                    dataKey="name"
+                                    tick={{ fill: '#6b7280', fontSize: 11 }}
+                                />
+                                <PolarRadiusAxis angle={30} domain={[0, 'auto']} tick={false} axisLine={false} />
+                                <Radar
+                                    name="Projects"
+                                    dataKey="value"
+                                    stroke="#8884d8"
+                                    strokeWidth={2}
+                                    fill="#8884d8"
+                                    fillOpacity={0.4}
+                                />
+                                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                            </RadarChart>
+                        </ResponsiveContainer>
                     </div>
                 </div>
             </div>
@@ -381,7 +364,7 @@ const AdminDashboard = () => {
                         </div>
                         <Link
                             to="/admin/users"
-                            className="flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                            className="flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors px-4 py-2 bg-primary/5 rounded-lg"
                         >
                             View All <FiArrowRight />
                         </Link>
@@ -402,7 +385,7 @@ const AdminDashboard = () => {
                                         <p className="text-xs text-gray-500">{user.email}</p>
                                     </div>
                                 </div>
-                                <span className="text-xs font-semibold bg-green-50 text-green-700 px-2.5 py-1 rounded-full border border-green-100">
+                                <span className="text-xs font-semibold bg-green-50 text-green-700 px-2.5 py-1 rounded-md border border-green-100">
                                     New
                                 </span>
                             </div>
@@ -422,7 +405,7 @@ const AdminDashboard = () => {
                         </div>
                         <Link
                             to="/admin/projects"
-                            className="flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                            className="flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors px-4 py-2 bg-primary/5 rounded-lg"
                         >
                             View All <FiArrowRight />
                         </Link>
@@ -448,15 +431,13 @@ const AdminDashboard = () => {
                                         <p className="text-xs font-bold text-gray-900">{project.views || 0} views</p>
                                         <p className="text-xs text-gray-500">{project.likes?.length || 0} likes</p>
                                     </div>
-                                    {project.liveLink && (
-                                        <a
-                                            href={project.liveLink}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                                    {project._id && (
+                                        <Link
+                                            to={`/explore/${project._id}`}
+                                            className="p-2 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
                                         >
-                                            <FiExternalLink size={16} />
-                                        </a>
+                                            <FiEye size={16} />
+                                        </Link>
                                     )}
                                 </div>
                             </div>
