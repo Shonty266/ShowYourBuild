@@ -21,8 +21,15 @@ const transporter = nodemailer.createTransport({
 const sendOtpEmail = async (email, otp) => {
     const htmlContent = `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden;">
-        <div style="background-color: #2563EB; padding: 24px; text-align: center;">
-            <h1 style="color: #ffffff; margin: 0; font-size: 24px;">ShowYourBuild</h1>
+        <div style="background: linear-gradient(135deg, #2563EB 0%, #1e40af 100%); padding: 32px 24px; text-align: center;">
+            <div style="background-color: white; width: 60px; height: 60px; border-radius: 12px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#2563EB"/>
+                    <path d="M2 17L12 22L22 17" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700;">ShowYourBuild</h1>
         </div>
         <div style="padding: 32px 24px;">
             <h2 style="color: #1a1a1a; margin-top: 0; margin-bottom: 16px; font-size: 20px;">Verify your email address</h2>
@@ -57,8 +64,15 @@ const sendWelcomeEmail = async (email, username) => {
 
     const htmlContent = `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden;">
-        <div style="background-color: #2563EB; padding: 24px; text-align: center;">
-            <h1 style="color: #ffffff; margin: 0; font-size: 24px;">ShowYourBuild</h1>
+        <div style="background: linear-gradient(135deg, #2563EB 0%, #1e40af 100%); padding: 32px 24px; text-align: center;">
+            <div style="background-color: white; width: 60px; height: 60px; border-radius: 12px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#2563EB"/>
+                    <path d="M2 17L12 22L22 17" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700;">ShowYourBuild</h1>
         </div>
         <div style="padding: 32px 24px;">
             <h2 style="color: #1a1a1a; margin-top: 0; margin-bottom: 16px; font-size: 20px;">Welcome, ${username}! 🚀</h2>

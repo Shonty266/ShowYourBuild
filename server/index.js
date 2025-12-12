@@ -38,9 +38,6 @@ app.use(cors({
     optionsSuccessStatus: 200
 }));
 
-// Handle preflight requests explicitly
-app.options('*', cors());
-
 app.use(express.json());
 
 // Request Logger
