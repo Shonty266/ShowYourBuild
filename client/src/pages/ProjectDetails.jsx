@@ -137,10 +137,15 @@ const ProjectDetails = () => {
 
     const apiUrl = import.meta.env.VITE_API_URL || 'https://show-your-build.onrender.com';
 
+    const getImageUrl = (path) => {
+        if (!path) return '';
+        if (path.startsWith('http')) return path;
+        return `${apiUrl}${path}`;
+    };
+
     const getAvatarUrl = (avatar) => {
         if (!avatar) return null;
-        // Cloudinary URLs are already absolute
-        return avatar;
+        return getImageUrl(avatar);
     };
 
     return (
@@ -216,7 +221,7 @@ const ProjectDetails = () => {
                         <div className="aspect-video bg-gray-100 relative group">
                             {project.images && project.images.length > 0 ? (
                                 <img
-                                    src={project.images[activeImage]}
+                                    src={getImageUrl(project.images[activeImage])}
                                     alt={project.title}
                                     className="w-full h-full object-cover transition-transform duration-500 "
                                 />
@@ -235,7 +240,7 @@ const ProjectDetails = () => {
                                             }`}
                                     >
                                         <img
-                                            src={img}
+                                            src={getImageUrl(img)}
                                             alt={`View ${idx + 1}`}
                                             className="w-full h-full object-cover"
                                         />

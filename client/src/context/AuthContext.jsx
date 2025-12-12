@@ -12,7 +12,7 @@ export const AuthProvider = ({ children }) => {
 
     // Configure axios defaults
     axios.defaults.withCredentials = true;
-    axios.defaults.baseURL = 'https://show-your-build.onrender.com';
+    axios.defaults.baseURL = import.meta.env.VITE_API_URL || 'https://show-your-build.onrender.com';
 
     useEffect(() => {
         checkUserStatus();
