@@ -13,7 +13,7 @@ const CreateProject = () => {
     const [formData, setFormData] = useState({
         title: '',
         description: '',
-        type: 'Other',
+        type: '', // Make empty to force selection
         liveLink: '',
         githubLink: '',
         tags: [],
@@ -125,6 +125,9 @@ const CreateProject = () => {
             case 'description':
                 if (!value.trim()) error = 'Description is required.';
                 break;
+            case 'type':
+                if (!value || value === 'Select Sector') error = 'Please select a project sector.';
+                break;
             default:
                 break;
         }
@@ -136,6 +139,7 @@ const CreateProject = () => {
         const newErrors = {};
         if (!formData.title.trim()) newErrors.title = 'Project title is required.';
         if (!formData.description.trim()) newErrors.description = 'Description is required.';
+        if (!formData.type) newErrors.type = 'Please select a project sector.';
         if (formData.tags.length < 2) newErrors.tags = 'At least two tags are required.';
         if (formData.images.length === 0) newErrors.images = 'At least one project image is required.';
 
@@ -143,6 +147,7 @@ const CreateProject = () => {
         setTouched({
             title: true,
             description: true,
+            type: true,
             tags: true,
             images: true
         });
@@ -282,8 +287,19 @@ const CreateProject = () => {
                                     name="type"
                                     value={formData.type}
                                     options={['Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Other']}
-                                    onChange={handleInputChange}
+                                    onChange={(e) => {
+                                        handleInputChange(e);
+                                        // Also trigger validation immediately or on blur logic if CustomSelect supports it
+                                        // Since CustomSelect usually just calls onChange, we can manually set touched here if needed,
+                                        // but usually we rely on blur. If CustomSelect doesn't emit blur, we can validate here.
+                                        setTouched(prev => ({ ...prev, type: true }));
+                                        validateField('type', e.target.value);
+                                    }}
+                                    error={touched.type && errors.type}
                                 />
+                                {touched.type && errors.type && (
+                                    <p className="mt-1 text-sm text-red-500">{errors.type}</p>
+                                )}
                             </div>
                         </div>
 

@@ -8,6 +8,7 @@ import {
     HiArrowRightOnRectangle, HiOutlineArrowRightOnRectangle,
     HiRectangleStack, HiOutlineRectangleStack
 } from 'react-icons/hi2';
+import { FiUser, FiLayout, FiLogOut } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-hot-toast';
 
@@ -104,41 +105,38 @@ const MobileNavbar = () => {
                             </button>
 
                             {isDropdownOpen && (
-                                <div className="absolute bottom-full right-0 mb-4 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-300 origin-bottom-right">
-                                    <div className="px-5 py-3 border-b border-gray-50 bg-gray-50/50">
-                                        <p className="text-sm font-semibold text-gray-900 truncate">{user.username}</p>
+                                <div className="absolute bottom-full right-0 mb-4 w-60 bg-white rounded-2xl shadow-xl shadow-blue-100/50 border border-blue-100 py-2 overflow-hidden animate-slide-in-up origin-bottom-right">
+                                    <div className="px-4 py-3 border-b border-blue-50 mb-1">
+                                        <p className="text-sm font-medium text-gray-900 truncate">{user.username}</p>
                                         <p className="text-xs text-gray-500 truncate">{user.email}</p>
                                     </div>
 
-                                    <div className="p-1.5 space-y-0.5">
-                                        <Link
-                                            to="/profile"
-                                            className="flex items-center gap-3 px-3 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-xl transition-all"
-                                            onClick={() => setIsDropdownOpen(false)}
-                                        >
-                                            <HiOutlineUser size={20} className="text-gray-400 group-hover:text-blue-500" />
-                                            My Profile
-                                        </Link>
+                                    <Link
+                                        to="/profile"
+                                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 transition-colors"
+                                        onClick={() => setIsDropdownOpen(false)}
+                                    >
+                                        <FiUser size={16} className="text-gray-600" />
+                                        Profile
+                                    </Link>
+                                    <Link
+                                        to="/projects"
+                                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 transition-colors"
+                                        onClick={() => setIsDropdownOpen(false)}
+                                    >
+                                        <FiLayout size={16} className="text-gray-600" />
+                                        My Projects
+                                    </Link>
 
-                                        <Link
-                                            to="/projects"
-                                            className="flex items-center gap-3 px-3 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-xl transition-all"
-                                            onClick={() => setIsDropdownOpen(false)}
-                                        >
-                                            <HiOutlineRectangleStack size={20} className="text-gray-400 group-hover:text-blue-500" />
-                                            My Projects
-                                        </Link>
+                                    <div className="border-t border-blue-50 my-1"></div>
 
-                                        <div className="border-t border-gray-100 my-1 mx-2"></div>
-
-                                        <button
-                                            onClick={handleLogout}
-                                            className="w-full flex w-full items-center gap-3 px-3 py-2.5 text-sm text-red-500 hover:bg-red-50 rounded-xl transition-all text-left"
-                                        >
-                                            <HiOutlineArrowRightOnRectangle size={20} />
-                                            Logout
-                                        </button>
-                                    </div>
+                                    <button
+                                        onClick={handleLogout}
+                                        className="w-full flex cursor-pointer items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors text-left"
+                                    >
+                                        <FiLogOut size={16} />
+                                        Logout
+                                    </button>
                                 </div>
                             )}
                         </div>
