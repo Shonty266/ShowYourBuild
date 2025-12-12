@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FiSearch, FiPlus, FiUser, FiLogOut, FiLayout, FiBell, FiCheck, FiShield } from 'react-icons/fi';
+import { FiSearch, FiPlus, FiUser, FiLogOut, FiLayout, FiBell, FiCheck, FiShield, FiGrid } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
@@ -105,7 +105,12 @@ const Navbar = () => {
             <div className="flex items-center gap-4 ml-auto md:ml-0 ">
                 {user ? (
                     <>
-                        {!user.isAdmin && (
+                        {user.isAdmin ? (
+                            <Link to="/admin" className="hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50 transition-colors">
+                                <FiGrid size={16} />
+                                <span>Dashboard</span>
+                            </Link>
+                        ) : (
                             <Link to="/create-project" className="hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50 transition-colors">
                                 <FiPlus size={16} />
                                 <span>Post</span>

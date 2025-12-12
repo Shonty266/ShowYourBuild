@@ -8,7 +8,7 @@ import {
     HiArrowRightOnRectangle, HiOutlineArrowRightOnRectangle,
     HiRectangleStack, HiOutlineRectangleStack
 } from 'react-icons/hi2';
-import { FiUser, FiLayout, FiLogOut, FiShield } from 'react-icons/fi';
+import { FiUser, FiLayout, FiLogOut, FiShield, FiGrid } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-hot-toast';
 
@@ -51,13 +51,20 @@ const MobileNavbar = () => {
             iconInactive: HiOutlineMagnifyingGlass,
             label: 'Explore'
         },
-        // Only show "Post" if NOT admin
-        ...(user && !user.isAdmin ? [{
-            path: '/create-project',
-            iconActive: HiPlusCircle,
-            iconInactive: HiOutlinePlusCircle,
-            label: 'Post'
-        }] : []),
+        // Post or Dashboard
+        ...(user ? (
+            user.isAdmin ? [{
+                path: '/admin',
+                iconActive: FiGrid,
+                iconInactive: FiGrid,
+                label: 'Dashboard'
+            }] : [{
+                path: '/create-project',
+                iconActive: HiPlusCircle,
+                iconInactive: HiOutlinePlusCircle,
+                label: 'Post'
+            }]
+        ) : []),
         user
             ? {
                 path: user.isAdmin ? '/admin/profile' : '/profile',

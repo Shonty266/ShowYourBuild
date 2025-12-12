@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
-import { FiUsers, FiLayout, FiUser, FiMenu, FiBarChart2, FiHome, FiChevronsLeft, FiChevronsRight, FiShield } from 'react-icons/fi';
+import { FiUsers, FiLayout, FiUser, FiMenu, FiGrid, FiHome, FiChevronsLeft, FiChevronsRight, FiShield } from 'react-icons/fi';
 import { useState } from 'react';
 
 const AdminBreadcrumbs = () => {
@@ -86,7 +86,7 @@ const AdminLayout = () => {
     const location = useLocation();
 
     const navItems = [
-        { path: '/admin', icon: FiBarChart2, label: 'Dashboard', end: true },
+        { path: '/admin', icon: FiGrid, label: 'Dashboard', end: true },
         { path: '/admin/users', icon: FiUsers, label: 'Users' },
         { path: '/admin/projects', icon: FiLayout, label: 'Projects' },
     ];

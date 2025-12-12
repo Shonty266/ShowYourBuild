@@ -244,7 +244,6 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 placeholder="Enter project title"
                             />
                             {touched.title && errors.title && <p className="text-red-500 text-xs mt-1">{errors.title}</p>}
-                            {touched.title && !errors.title && formData.title && <p className="text-green-500 text-xs mt-1">Looks good!</p>}
                         </div>
 
                         <div>
@@ -262,7 +261,6 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 placeholder="Describe your project..."
                             />
                             {touched.description && errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
-                            {touched.description && !errors.description && formData.description && <p className="text-green-500 text-xs mt-1">Looks good!</p>}
                         </div>
                     </div>
 
@@ -280,7 +278,6 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                             error={touched.type && errors.type}
                         />
                         {touched.type && errors.type && <p className="text-red-500 text-xs mt-1">{errors.type}</p>}
-                        {touched.type && !errors.type && formData.type && <p className="text-green-500 text-xs mt-1">Looks good!</p>}
                     </div>
 
                     {/* Tags & Skills */}
@@ -317,7 +314,6 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 </button>
                             </div>
                             {touched.tags && errors.tags && <p className="text-red-500 text-xs mt-1">{errors.tags}</p>}
-                            {touched.tags && !errors.tags && formData.tags.length > 0 && <p className="text-green-500 text-xs mt-1">Looks good!</p>}
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">Skills / Tech Stack</label>
