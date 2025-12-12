@@ -449,7 +449,7 @@ const Profile = () => {
                                     />
                                     <div
                                         {...getRootProps()}
-                                        className={`w-full sm:flex-1 border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
+                                        className={`hidden sm:block w-full sm:flex-1 border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
                                             }`}
                                     >
                                         <input {...getInputProps()} />
