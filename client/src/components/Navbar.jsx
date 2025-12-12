@@ -1,14 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FiSearch, FiPlus, FiUser, FiLogOut, FiLayout } from 'react-icons/fi';
+import { FiSearch, FiPlus, FiUser, FiLogOut, FiLayout, FiBell, FiCheck } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import axios from 'axios';
 import logo from '../assets/logo.png';
 
 const Navbar = () => {
     const { user, logout } = useAuth();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+    const [notifications, setNotifications] = useState([]);
+    const [unreadCount, setUnreadCount] = useState(0);
     const dropdownRef = useRef(null);
+    const notificationRef = useRef(null);
     const location = useLocation();
 
     useEffect(() => {
@@ -16,12 +21,45 @@ const Navbar = () => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 setIsDropdownOpen(false);
             }
+            if (notificationRef.current && !notificationRef.current.contains(event.target)) {
+                setIsNotificationOpen(false);
+            }
         }
         document.addEventListener("mousedown", handleClickOutside);
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
-    }, [dropdownRef]);
+    }, [dropdownRef, notificationRef]);
+
+    useEffect(() => {
+        if (user) {
+            fetchNotifications();
+            // Poll for notifications every 60 seconds
+            const interval = setInterval(fetchNotifications, 60000);
+            return () => clearInterval(interval);
+        }
+    }, [user]);
+
+    const fetchNotifications = async () => {
+        try {
+            const { data } = await axios.get('/api/notifications');
+            setNotifications(data);
+            setUnreadCount(data.filter(n => !n.read).length);
+        } catch (error) {
+            console.error('Error fetching notifications');
+        }
+    };
+
+    const handleMarkAllRead = async () => {
+        try {
+            await axios.put('/api/notifications/read-all');
+            setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+            setUnreadCount(0);
+            toast.success('All marked as read');
+        } catch (error) {
+            toast.error('Failed to mark read');
+        }
+    };
 
     const handleLogout = () => {
         logout();
@@ -33,6 +71,22 @@ const Navbar = () => {
     if (['/login', '/sign-up', '/verify-email', '/onboarding'].includes(location.pathname)) {
         return null;
     }
+
+    // Helper for time ago
+    const timeAgo = (date) => {
+        const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+        let interval = seconds / 31536000;
+        if (interval > 1) return Math.floor(interval) + "y ago";
+        interval = seconds / 2592000;
+        if (interval > 1) return Math.floor(interval) + "mo ago";
+        interval = seconds / 86400;
+        if (interval > 1) return Math.floor(interval) + "d ago";
+        interval = seconds / 3600;
+        if (interval > 1) return Math.floor(interval) + "h ago";
+        interval = seconds / 60;
+        if (interval > 1) return Math.floor(interval) + "m ago";
+        return "just now";
+    };
 
     return (
         <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-blue-100 px-8 py-3 flex items-center justify-center md:justify-between transition-all duration-300 relative">
@@ -55,6 +109,71 @@ const Navbar = () => {
                             <FiPlus size={16} />
                             <span>Post</span>
                         </Link>
+
+                        {/* Notifications */}
+                        <div className="relative hidden md:block" ref={notificationRef}>
+                            <button
+                                onClick={() => setIsNotificationOpen(!isNotificationOpen)}
+                                className="flex items-center justify-center relative hover:bg-blue-50 p-2 rounded-full transition-colors border border-transparent hover:border-blue-100 text-gray-600"
+                            >
+                                <FiBell size={20} />
+                                {unreadCount > 0 && (
+                                    <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+                                )}
+                            </button>
+
+                            {isNotificationOpen && (
+                                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl shadow-blue-100/50 border border-blue-100 py-2 overflow-hidden animate-in slide-in-from-top-2 fade-in duration-200 z-50">
+                                    <div className="px-4 py-3 border-b border-blue-50 mb-1 flex justify-between items-center bg-gray-50/50">
+                                        <p className="text-sm font-semibold text-gray-900">Notifications</p>
+                                        {unreadCount > 0 && (
+                                            <button
+                                                onClick={handleMarkAllRead}
+                                                className="text-xs text-primary hover:text-primary/80 font-medium flex items-center gap-1"
+                                            >
+                                                <FiCheck size={12} /> Mark all read
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    <div className="max-h-96 overflow-y-auto custom-scrollbar">
+                                        {notifications.length > 0 ? (
+                                            notifications.map((notification) => (
+                                                <div
+                                                    key={notification._id}
+                                                    className={`px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0 relative ${!notification.read ? 'bg-blue-50/30' : ''}`}
+                                                >
+                                                    <div className="flex gap-3">
+                                                        <img
+                                                            src={notification.sender?.avatar || `https://ui-avatars.com/api/?name=${notification.sender?.username || 'User'}`}
+                                                            alt="sender"
+                                                            className="w-10 h-10 rounded-full object-cover border border-gray-100 flex-shrink-0"
+                                                        />
+                                                        <div className="flex-1 min-w-0">
+                                                            <p className="text-sm text-gray-800">
+                                                                <span className="font-semibold">{notification.sender?.username}</span>
+                                                                {notification.type === 'like' && ' liked your project '}
+                                                                <span className="font-medium text-primary truncate block sm:inline">
+                                                                    {notification.project?.title}
+                                                                </span>
+                                                            </p>
+                                                            <p className="text-xs text-gray-400 mt-1">{timeAgo(notification.createdAt)}</p>
+                                                        </div>
+                                                        {!notification.read && (
+                                                            <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div className="px-4 py-8 text-center text-gray-400">
+                                                <p className="text-sm">No notifications yet</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
 
                         <div className="relative hidden md:block" ref={dropdownRef}>
                             <button

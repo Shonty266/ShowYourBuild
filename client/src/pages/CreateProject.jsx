@@ -13,7 +13,7 @@ const CreateProject = () => {
     const [formData, setFormData] = useState({
         title: '',
         description: '',
-        type: '', // Make empty to force selection
+        type: '',
         liveLink: '',
         githubLink: '',
         tags: [],

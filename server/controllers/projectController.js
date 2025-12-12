@@ -1,5 +1,6 @@
 const Project = require('../models/Project');
 const User = require('../models/User');
+const Notification = require('../models/Notification');
 
 // @desc    Create a new project
 // @route   POST /api/projects
@@ -121,6 +122,16 @@ const toggleLike = async (req, res) => {
             // Ensure we don't add duplicates
             if (!isLiked) {
                 project.likes.push(req.user._id);
+
+                // Create Notification if not self-liking
+                if (project.user.toString() !== req.user._id.toString()) {
+                    await Notification.create({
+                        recipient: project.user,
+                        sender: req.user._id,
+                        project: project._id,
+                        type: 'like'
+                    });
+                }
             }
         }
 
