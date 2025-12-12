@@ -194,8 +194,8 @@ const verifyOtp = async (req, res) => {
     const token = generateToken(user._id);
     res.cookie('token', token, {
         httpOnly: true,
-        secure: true,
-        sameSite: 'None',
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: process.env.NODE_ENV === 'production' ? 'None' : 'Lax',
         maxAge: 30 * 24 * 60 * 60 * 1000,
     });
 
@@ -259,8 +259,8 @@ const login = async (req, res) => {
         const token = generateToken(user._id);
         res.cookie('token', token, {
             httpOnly: true,
-            secure: true,
-            sameSite: 'None',
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: process.env.NODE_ENV === 'production' ? 'None' : 'Lax',
             maxAge: 30 * 24 * 60 * 60 * 1000,
         });
 
@@ -342,8 +342,8 @@ const googleLogin = async (req, res) => {
         // Set cookie
         res.cookie('token', token, {
             httpOnly: true,
-            secure: true,
-            sameSite: 'None',
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: process.env.NODE_ENV === 'production' ? 'None' : 'Lax',
             maxAge: 30 * 24 * 60 * 60 * 1000,
         });
 
@@ -411,8 +411,8 @@ const githubLogin = async (req, res) => {
         const token = generateToken(user._id);
         res.cookie('token', token, {
             httpOnly: true,
-            secure: true,
-            sameSite: 'None',
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: process.env.NODE_ENV === 'production' ? 'None' : 'Lax',
             maxAge: 30 * 24 * 60 * 60 * 1000,
         });
 
