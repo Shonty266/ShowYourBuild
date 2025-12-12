@@ -52,25 +52,25 @@ const VerifyEmail = () => {
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-8">
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative overflow-hidden">
-                <div className="text-center mb-8 mt-2">
-                    <div className="flex justify-center mb-4">
-                        <div className="bg-primary/10 p-4 rounded-full">
-                            <FiMail className="w-8 h-8 text-primary" />
+        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-6">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative overflow-hidden">
+                <div className="text-center mb-4 mt-1">
+                    <div className="flex justify-center mb-3">
+                        <div className="bg-primary/10 p-3 rounded-full">
+                            <FiMail className="w-6 h-6 text-primary" />
                         </div>
                     </div>
-                    <h2 className="text-2xl font-bold text-gray-900 mb-1">
+                    <h2 className="text-xl font-bold text-gray-900 mb-0.5">
                         Verify your email
                     </h2>
-                    <p className="text-gray-500 text-sm">
+                    <p className="text-gray-500 text-xs">
                         Enter the OTP sent to your email address.
                     </p>
                 </div>
 
-                <form onSubmit={handleVerify} className="space-y-6">
+                <form onSubmit={handleVerify} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Email Address</label>
                         <input
                             type="email"
                             value={email}
@@ -79,30 +79,30 @@ const VerifyEmail = () => {
                             // strictly speaking letting them edit it allows them to fix a typo if they got redirected here manually.
                             // But usually you can't verify an OTP for an email you didn't just register.
                             // However, since we support `resendOtp` taking an email, this works fine.
-                            className="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm"
+                            className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm"
                             placeholder="john@example.com"
                             required
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1 text-center">OTP Code</label>
+                        <label className="block text-xs font-medium text-gray-700 mb-1 text-center">OTP Code</label>
                         <input
                             type="text"
                             value={otp}
                             onChange={(e) => setOtp(e.target.value)}
-                            className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-center text-2xl tracking-[0.5em] font-mono"
+                            className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-center text-xl tracking-[0.5em] font-mono"
                             placeholder="••••••"
                             maxLength={6}
                             required
                         />
                     </div>
 
-                    <div className="flex flex-col gap-3">
+                    <div className="flex flex-col gap-2">
                         <button
                             type="submit"
                             disabled={loading || otp.length < 6}
-                            className="w-full bg-primary text-white py-3 rounded-lg font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                            className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
                         >
                             {loading ? 'Verifying...' : 'Verify Email'}
                         </button>
@@ -111,7 +111,7 @@ const VerifyEmail = () => {
                             type="button"
                             onClick={handleResendOtp}
                             disabled={resendLoading || !email}
-                            className="text-primary text-sm font-medium hover:underline text-center disabled:opacity-50 disabled:no-underline"
+                            className="text-primary text-xs font-medium hover:underline text-center disabled:opacity-50 disabled:no-underline py-1"
                         >
                             {resendLoading ? 'Sending...' : 'Resend OTP'}
                         </button>

@@ -64,19 +64,19 @@ const Onboarding = () => {
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-8">
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative">
-                <div className="text-center mb-8 mt-2">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-1">
+        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-6">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative">
+                <div className="text-center mb-4 mt-1">
+                    <h2 className="text-xl font-bold text-gray-900 mb-0.5">
                         Tell us about yourself
                     </h2>
-                    <p className="text-gray-500 text-sm">
+                    <p className="text-gray-500 text-xs">
                         Help us personalize your experience.
                     </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="space-y-4 animate-in fade-in">
+                <form onSubmit={handleSubmit} className="space-y-3">
+                    <div className="space-y-3 animate-in fade-in">
                         <AnimatedDropdown
                             label="Profession"
                             options={professionOptions}
@@ -104,7 +104,7 @@ const Onboarding = () => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full bg-primary text-white py-3 rounded-lg font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-6"
+                            className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-4 text-sm"
                         >
                             {loading ? 'Saving...' : 'Complete Profile'}
                         </button>
