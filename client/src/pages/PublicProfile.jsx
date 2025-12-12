@@ -81,7 +81,7 @@ const PublicProfile = () => {
                                         className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/20 rounded-lg font-medium transition-all"
                                     >
                                         <FiEdit2 size={18} />
-                                        <span>Manage Profile</span>
+                                        <span className="hidden sm:inline">Manage Profile</span>
                                     </Link>
                                 )}
                                 <button
@@ -89,7 +89,7 @@ const PublicProfile = () => {
                                     className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/20 rounded-lg font-medium transition-all"
                                 >
                                     <FiShare2 size={18} />
-                                    <span>Share</span>
+                                    <span className="hidden sm:inline">Share</span>
                                 </button>
                             </div>
                         }

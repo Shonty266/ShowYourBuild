@@ -104,7 +104,7 @@ const MobileNavbar = () => {
                             </button>
 
                             {isDropdownOpen && (
-                                <div className="absolute bottom-full right-0 mb-4 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-300 origin-bottom-right">
+                                <div className="absolute bottom-full right-0 mb-4 w-60 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-300 origin-bottom-right">
                                     <div className="px-5 py-3 border-b border-gray-50 bg-gray-50/50">
                                         <p className="text-sm font-semibold text-gray-900 truncate">{user.username}</p>
                                         <p className="text-xs text-gray-500 truncate">{user.email}</p>
