@@ -6,7 +6,7 @@ import Footer from '../components/Footer';
 
 const Home = () => {
     const [projects, setProjects] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [showScrollTop, setShowScrollTop] = useState(false);
 
     useEffect(() => {
