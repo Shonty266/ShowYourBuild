@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import axios from 'axios';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { FiHeart, FiMessageSquare, FiSearch, FiFilter, FiX, FiClock, FiTrendingUp, FiGrid, FiList, FiGithub, FiExternalLink, FiCode, FiEye } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
@@ -237,10 +238,30 @@ const Explore = () => {
             }
         });
 
+    const containerVariants = {
+        hidden: { opacity: 0 },
+        show: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.1
+            }
+        }
+    };
+
+    const itemVariants = {
+        hidden: { opacity: 0, y: 20 },
+        show: { opacity: 1, y: 0 }
+    };
+
     if (loading) return <Loader />;
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="min-h-screen bg-gray-50"
+        >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 {/* Header */}
                 <PageHeader
@@ -470,185 +491,210 @@ const Explore = () => {
                     {
                         filteredProjects.length > 0 ? (
                             viewMode === 'list' ? (
-                                <div className="flex flex-col gap-4 w-full">
-                                    {filteredProjects.map((project) => (
-                                        <ProjectBar
-                                            key={project._id}
-                                            project={project}
-                                            showAuthor={true}
-                                            allowEdit={false}
-                                        />
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    {filteredProjects.map((project) => {
-                                        const isLiked = user && project.likes?.includes(user._id);
-
-                                        return (
-                                            <Link
+                                <motion.div
+                                    className="flex flex-col gap-4 w-full"
+                                    variants={containerVariants}
+                                    initial="hidden"
+                                    animate="show"
+                                >
+                                    <AnimatePresence mode="popLayout">
+                                        {filteredProjects.map((project) => (
+                                            <motion.div
                                                 key={project._id}
-                                                to={`/explore/${project._id}`}
-                                                className="group bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-lg transition-all duration-300 flex flex-col"
+                                                layout
+                                                variants={itemVariants}
                                             >
-                                                {/* Image */}
-                                                <div className="relative overflow-hidden bg-gray-100 w-full aspect-video">
-                                                    {project.images && project.images.length > 0 ? (
-                                                        <img
-                                                            src={project.images[0]}
-                                                            alt={project.title}
-                                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                                        />
-                                                    ) : (
-                                                        <div className="w-full h-full bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 flex items-center justify-center">
-                                                            <span className="text-4xl font-bold text-gray-300">
-                                                                {project.title.charAt(0).toUpperCase()}
-                                                            </span>
-                                                        </div>
-                                                    )}
+                                                <ProjectBar
+                                                    project={project}
+                                                    showAuthor={true}
+                                                    allowEdit={false}
+                                                />
+                                            </motion.div>
+                                        ))}
+                                    </AnimatePresence>
+                                </motion.div>
+                            ) : (
+                                <motion.div
+                                    layout
+                                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+                                    variants={containerVariants}
+                                    initial="hidden"
+                                    animate="show"
+                                >
+                                    <AnimatePresence mode="popLayout">
+                                        {filteredProjects.map((project) => {
+                                            const isLiked = user && project.likes?.includes(user._id);
 
-                                                    {/* Type Badge */}
-                                                    {project.type && (
-                                                        <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-lg">
-                                                            {project.type}
-                                                        </div>
-                                                    )}
-
-                                                    {/* Like Button Overlay */}
-                                                    <button
-                                                        onClick={(e) => handleLike(e, project._id)}
-                                                        className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all ${isLiked
-                                                            ? 'bg-red-500 text-white'
-                                                            : 'bg-white/90 text-gray-600 hover:bg-white'
-                                                            }`}
+                                            return (
+                                                <motion.div
+                                                    layout
+                                                    key={project._id}
+                                                    variants={itemVariants}
+                                                >
+                                                    <Link
+                                                        to={`/explore/${project._id}`}
+                                                        className="group bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-lg transition-all duration-300 flex flex-col h-full"
                                                     >
-                                                        <FiHeart size={16} className={isLiked ? 'fill-current' : ''} />
-                                                    </button>
-                                                </div>
-
-                                                {/* Content */}
-                                                <div className="p-4 flex-1 flex flex-col">
-                                                    {/* Author and Time */}
-                                                    <div className="flex items-center gap-2 mb-2">
-                                                        <img
-                                                            src={project.user?.avatar}
-                                                            alt={project.user?.username}
-                                                            className="w-6 h-6 rounded-full object-cover ring-1 ring-gray-100"
-                                                        />
-                                                        <span className="font-medium text-sm text-gray-900">{project.user?.username}</span>
-                                                        <span className="text-xs text-gray-400">•</span>
-                                                        <span className="text-xs text-gray-400 flex items-center gap-1">
-                                                            <FiClock size={12} />
-                                                            {formatTimeAgo(project.createdAt)}
-                                                        </span>
-                                                    </div>
-
-                                                    {/* Title */}
-                                                    <h3 className="font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-primary transition-colors">
-                                                        {project.title}
-                                                    </h3>
-
-                                                    {/* Description */}
-                                                    <p className="text-sm text-gray-600 line-clamp-2 mb-4 flex-1">
-                                                        {project.description}
-                                                    </p>
-
-                                                    {/* Tech Stack & Tags - Compact */}
-                                                    <div className="mt-auto mb-5 space-y-2.5">
-                                                        {/* Tech Stack / Skills */}
-                                                        {project.skills && project.skills.length > 0 && (
-                                                            <div className="flex items-start gap-2">
-                                                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tech Stack</span>
-                                                                <div className="flex flex-wrap gap-1.5">
-                                                                    {project.skills.slice(0, 4).map((skill, i) => (
-                                                                        <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded">
-                                                                            {skill}
-                                                                        </span>
-                                                                    ))}
-                                                                    {project.skills.length > 4 && (
-                                                                        <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded">
-                                                                            +{project.skills.length - 4}
-                                                                        </span>
-                                                                    )}
+                                                        {/* Image */}
+                                                        <div className="relative overflow-hidden bg-gray-100 w-full aspect-video">
+                                                            {project.images && project.images.length > 0 ? (
+                                                                <img
+                                                                    src={project.images[0]}
+                                                                    alt={project.title}
+                                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                                />
+                                                            ) : (
+                                                                <div className="w-full h-full bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 flex items-center justify-center">
+                                                                    <span className="text-4xl font-bold text-gray-300">
+                                                                        {project.title.charAt(0).toUpperCase()}
+                                                                    </span>
                                                                 </div>
-                                                            </div>
-                                                        )}
+                                                            )}
 
-                                                        {/* Tags */}
-                                                        {project.tags && project.tags.length > 0 && (
-                                                            <div className="flex items-start gap-2">
-                                                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tags</span>
-                                                                <div className="flex flex-wrap gap-1.5">
-                                                                    {project.tags.slice(0, 4).map((tag, i) => (
-                                                                        <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
-                                                                            #{tag}
-                                                                        </span>
-                                                                    ))}
-                                                                    {project.tags.length > 4 && (
-                                                                        <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">
-                                                                            +{project.tags.length - 4}
-                                                                        </span>
-                                                                    )}
+                                                            {/* Type Badge */}
+                                                            {project.type && (
+                                                                <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-lg">
+                                                                    {project.type}
                                                                 </div>
-                                                            </div>
-                                                        )}
-                                                    </div>
-
-                                                    {/* Footer Stats */}
-                                                    <div className="flex items-center gap-4 pt-3 border-t border-gray-100">
-                                                        {/* Links */}
-                                                        <div className="flex items-center gap-2">
-                                                            {project.githubLink && (
-                                                                <a
-                                                                    href={project.githubLink}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    onClick={(e) => e.stopPropagation()}
-                                                                    className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all"
-                                                                    title="View Code"
-                                                                >
-                                                                    <FiGithub size={16} />
-                                                                </a>
                                                             )}
-                                                            {project.liveLink && (
-                                                                <a
-                                                                    href={project.liveLink}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    onClick={(e) => e.stopPropagation()}
-                                                                    className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all"
-                                                                    title="Live Demo"
-                                                                >
-                                                                    <FiExternalLink size={16} />
-                                                                </a>
-                                                            )}
-                                                        </div>
 
-                                                        {/* Stats */}
-                                                        <div className="flex items-center gap-4 ml-auto">
-                                                            <div className={`flex items-center gap-1.5 ${isLiked ? 'text-red-500' : 'text-gray-400'}`}>
-                                                                <FiHeart size={16} className={isLiked ? 'fill-current' : ''} />
-                                                                <span className="text-sm font-medium">{project.likes?.length || 0}</span>
-                                                            </div>
-                                                            <Link
-                                                                to={`/explore/${project._id}`}
-                                                                onClick={(e) => e.stopPropagation()}
-                                                                className="flex items-center gap-1.5 text-gray-400 hover:text-primary transition-colors"
+                                                            {/* Like Button Overlay */}
+                                                            <button
+                                                                onClick={(e) => handleLike(e, project._id)}
+                                                                className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all ${isLiked
+                                                                    ? 'bg-red-500 text-white'
+                                                                    : 'bg-white/90 text-gray-600 hover:bg-white'
+                                                                    }`}
                                                             >
-                                                                <FiMessageSquare size={16} />
-                                                                <span className="text-sm font-medium">0</span>
-                                                            </Link>
-                                                            <div className="flex items-center gap-1.5 text-gray-400">
-                                                                <FiEye size={16} />
-                                                                <span className="text-sm font-medium">{project.views || 0}</span>
+                                                                <FiHeart size={16} className={isLiked ? 'fill-current' : ''} />
+                                                            </button>
+                                                        </div>
+
+                                                        {/* Content */}
+                                                        <div className="p-4 flex-1 flex flex-col">
+                                                            {/* Author and Time */}
+                                                            <div className="flex items-center gap-2 mb-2">
+                                                                <img
+                                                                    src={project.user?.avatar}
+                                                                    alt={project.user?.username}
+                                                                    className="w-6 h-6 rounded-full object-cover ring-1 ring-gray-100"
+                                                                />
+                                                                <span className="font-medium text-sm text-gray-900">{project.user?.username}</span>
+                                                                <span className="text-xs text-gray-400">•</span>
+                                                                <span className="text-xs text-gray-400 flex items-center gap-1">
+                                                                    <FiClock size={12} />
+                                                                    {formatTimeAgo(project.createdAt)}
+                                                                </span>
+                                                            </div>
+
+                                                            {/* Title */}
+                                                            <h3 className="font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                                                                {project.title}
+                                                            </h3>
+
+                                                            {/* Description */}
+                                                            <p className="text-sm text-gray-600 line-clamp-2 mb-4 flex-1">
+                                                                {project.description}
+                                                            </p>
+
+                                                            {/* Tech Stack & Tags - Compact */}
+                                                            <div className="mt-auto mb-5 space-y-2.5">
+                                                                {/* Tech Stack / Skills */}
+                                                                {project.skills && project.skills.length > 0 && (
+                                                                    <div className="flex items-start gap-2">
+                                                                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tech Stack</span>
+                                                                        <div className="flex flex-wrap gap-1.5">
+                                                                            {project.skills.slice(0, 4).map((skill, i) => (
+                                                                                <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded">
+                                                                                    {skill}
+                                                                                </span>
+                                                                            ))}
+                                                                            {project.skills.length > 4 && (
+                                                                                <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded">
+                                                                                    +{project.skills.length - 4}
+                                                                                </span>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+
+                                                                {/* Tags */}
+                                                                {project.tags && project.tags.length > 0 && (
+                                                                    <div className="flex items-start gap-2">
+                                                                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tags</span>
+                                                                        <div className="flex flex-wrap gap-1.5">
+                                                                            {project.tags.slice(0, 4).map((tag, i) => (
+                                                                                <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+                                                                                    #{tag}
+                                                                                </span>
+                                                                            ))}
+                                                                            {project.tags.length > 4 && (
+                                                                                <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">
+                                                                                    +{project.tags.length - 4}
+                                                                                </span>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+
+                                                            {/* Footer Stats */}
+                                                            <div className="flex items-center gap-4 pt-3 border-t border-gray-100">
+                                                                {/* Links */}
+                                                                <div className="flex items-center gap-2">
+                                                                    {project.githubLink && (
+                                                                        <a
+                                                                            href={project.githubLink}
+                                                                            target="_blank"
+                                                                            rel="noopener noreferrer"
+                                                                            onClick={(e) => e.stopPropagation()}
+                                                                            className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all"
+                                                                            title="View Code"
+                                                                        >
+                                                                            <FiGithub size={16} />
+                                                                        </a>
+                                                                    )}
+                                                                    {project.liveLink && (
+                                                                        <a
+                                                                            href={project.liveLink}
+                                                                            target="_blank"
+                                                                            rel="noopener noreferrer"
+                                                                            onClick={(e) => e.stopPropagation()}
+                                                                            className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all"
+                                                                            title="Live Demo"
+                                                                        >
+                                                                            <FiExternalLink size={16} />
+                                                                        </a>
+                                                                    )}
+                                                                </div>
+
+                                                                {/* Stats */}
+                                                                <div className="flex items-center gap-4 ml-auto">
+                                                                    <div className={`flex items-center gap-1.5 ${isLiked ? 'text-red-500' : 'text-gray-400'}`}>
+                                                                        <FiHeart size={16} className={isLiked ? 'fill-current' : ''} />
+                                                                        <span className="text-sm font-medium">{project.likes?.length || 0}</span>
+                                                                    </div>
+                                                                    <Link
+                                                                        to={`/explore/${project._id}`}
+                                                                        onClick={(e) => e.stopPropagation()}
+                                                                        className="flex items-center gap-1.5 text-gray-400 hover:text-primary transition-colors"
+                                                                    >
+                                                                        <FiMessageSquare size={16} />
+                                                                        <span className="text-sm font-medium">0</span>
+                                                                    </Link>
+                                                                    <div className="flex items-center gap-1.5 text-gray-400">
+                                                                        <FiEye size={16} />
+                                                                        <span className="text-sm font-medium">{project.views || 0}</span>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                    </div>
-                                                </div>
-                                            </Link>
-                                        );
-                                    })}
-                                </div>
+                                                    </Link>
+                                                </motion.div>
+                                            );
+                                        })}
+                                    </AnimatePresence>
+                                </motion.div>
                             )
                         ) : (
                             <div className="text-center py-20">
@@ -679,7 +725,7 @@ const Explore = () => {
                     }
                 </div>
             </div>
-        </div>
+        </motion.div>
     );
 };
 

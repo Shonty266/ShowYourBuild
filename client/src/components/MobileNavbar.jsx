@@ -6,7 +6,8 @@ import {
     HiPlusCircle, HiOutlinePlusCircle,
     HiUser, HiOutlineUser,
     HiArrowRightOnRectangle, HiOutlineArrowRightOnRectangle,
-    HiRectangleStack, HiOutlineRectangleStack
+    HiRectangleStack, HiOutlineRectangleStack,
+    HiChartPie, HiOutlineChartPie
 } from 'react-icons/hi2';
 import { FiUser, FiLayout, FiLogOut, FiShield, FiGrid, FiUsers } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
@@ -45,20 +46,22 @@ const MobileNavbar = () => {
             iconInactive: HiOutlineHome,
             label: 'Home'
         },
+        ...(user && user.isAdmin ? (
+            [{
+                path: '/admin',
+                iconActive: HiChartPie,
+                iconInactive: HiOutlineChartPie,
+                label: 'Dashboard'
+            }]
+        ) : []),
         {
             path: '/explore',
             iconActive: HiMagnifyingGlass,
             iconInactive: HiOutlineMagnifyingGlass,
             label: 'Explore'
         },
-        // Post or Dashboard
-        ...(user ? (
-            user.isAdmin ? [{
-                path: '/admin',
-                iconActive: FiGrid,
-                iconInactive: FiGrid,
-                label: 'Dashboard'
-            }] : [{
+        ...(user && !user.isAdmin ? (
+            [{
                 path: '/create-project',
                 iconActive: HiPlusCircle,
                 iconInactive: HiOutlinePlusCircle,
@@ -127,26 +130,7 @@ const MobileNavbar = () => {
                                         <FiUser size={16} className="text-gray-600" />
                                         Profile
                                     </Link>
-                                    {user.isAdmin ? (
-                                        <>
-                                            <Link
-                                                to="/admin/users"
-                                                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 transition-colors"
-                                                onClick={() => setIsDropdownOpen(false)}
-                                            >
-                                                <FiUsers size={16} className="text-gray-600" />
-                                                Users
-                                            </Link>
-                                            <Link
-                                                to="/admin/projects"
-                                                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 transition-colors"
-                                                onClick={() => setIsDropdownOpen(false)}
-                                            >
-                                                <FiLayout size={16} className="text-gray-600" />
-                                                Projects
-                                            </Link>
-                                        </>
-                                    ) : (
+                                    {!user.isAdmin && (
                                         <Link
                                             to="/projects"
                                             className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 transition-colors"

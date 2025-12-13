@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import PageHeader from '../components/PageHeader';
 import ShareModal from '../components/ShareModal';
 import SEO from '../components/SEO';
+import { motion } from 'framer-motion';
 
 const ProjectDetails = () => {
     const { id } = useParams();
@@ -176,7 +177,12 @@ const ProjectDetails = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="min-h-screen bg-gray-50"
+        >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 {/* Header Section */}
                 <PageHeader
@@ -606,7 +612,7 @@ const ProjectDetails = () => {
                     title={`Check out ${project.title} on ShowYourBuild`}
                 />
             )}
-        </div >
+        </motion.div>
     );
 };
 

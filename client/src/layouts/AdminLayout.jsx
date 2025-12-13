@@ -80,6 +80,66 @@ const AdminBreadcrumbs = () => {
     );
 };
 
+const MobileAdminTabs = ({ navItems }) => {
+    const location = useLocation();
+    const [isVisible, setIsVisible] = useState(true);
+    const lastScrollY = useRef(0);
+
+    useEffect(() => {
+        let ticking = false;
+
+        const handleScroll = () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const currentScrollY = window.scrollY;
+                    const prevScrollY = lastScrollY.current;
+                    const threshold = 10; // Minimum scroll distance to trigger update
+
+                    if (Math.abs(currentScrollY - prevScrollY) > threshold) {
+                        if (currentScrollY < 50) {
+                            setIsVisible(true);
+                        } else if (currentScrollY > prevScrollY) {
+                            setIsVisible(false); // Scrolling DOWN
+                        } else {
+                            setIsVisible(true); // Scrolling UP
+                        }
+                        lastScrollY.current = currentScrollY;
+                    }
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    if (location.pathname === '/admin/profile') return null;
+
+    return (
+        <div className={`md:hidden sticky top-[50px] z-20 bg-gray-50/95 backdrop-blur-sm px-4 py-3 transition-transform duration-300 ease-in-out ${isVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
+            }`}>
+            <div className="flex p-1 bg-white border border-gray-200 rounded-xl shadow-sm">
+                {navItems.map((item) => (
+                    <NavLink
+                        key={item.path}
+                        to={item.path}
+                        end={item.end}
+                        className={({ isActive }) => `flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-bold rounded-lg transition-all duration-200 ${isActive
+                            ? 'bg-primary text-white shadow-md'
+                            : 'text-gray-500 hover:bg-gray-50'
+                            }`}
+                    >
+                        <item.icon size={16} />
+                        {item.label}
+                    </NavLink>
+                ))}
+            </div>
+        </div>
+    );
+};
+
 const AdminLayout = () => {
     const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
     const location = useLocation();
@@ -93,31 +153,35 @@ const AdminLayout = () => {
     return (
         <div className="flex min-h-screen bg-gray-50">
             {/* Sidebar - Hidden on Mobile */}
-            <div className={`hidden md:block fixed inset-y-0 left-0 z-10 bg-white border-r border-gray-100 transform transition-all duration-300 ease-in-out 
-                ${isDesktopCollapsed ? 'md:w-20 overflow-visible' : 'md:w-64 overflow-y-auto overflow-x-hidden'}
-                md:fixed md:top-16 md:h-screen md:translate-x-0`}
+            <div className={`hidden md:block fixed inset-y-0 left-0 z-10 bg-white border-r border-gray-100 transform transition-all duration-500 ease-in-out 
+                ${isDesktopCollapsed ? 'md:w-20' : 'md:w-64'}
+                md:fixed md:top-16 md:h-[calc(100vh-4rem)] md:translate-x-0 overflow-visible`}
             >
-                <div className="flex flex-col min-h-full pt-4">
+                <div className="flex flex-col h-full pt-4">
                     {/* Collapse Toggle for Desktop */}
 
 
-                    <div className={`px-6 pb-4 flex items-center ${isDesktopCollapsed ? 'justify-center' : 'justify-between'}`}>
+                    <div className={`px-6 pb-4 flex items-center ${isDesktopCollapsed ? 'justify-center' : 'justify-between'} flex-shrink-0`}>
                         <div className={`transition-all duration-200 overflow-hidden ${isDesktopCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'}`}>
                             <h2 className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">
                                 Admin Menu
                             </h2>
                         </div>
-                        <div className="hidden md:flex">
+                        <div className="hidden md:flex relative group">
                             <button
                                 onClick={() => setIsDesktopCollapsed(!isDesktopCollapsed)}
                                 className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
                             >
                                 {isDesktopCollapsed ? <FiChevronsRight size={20} /> : <FiChevronsLeft size={20} />}
                             </button>
+                            {/* Tooltip */}
+                            <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-800 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap pointer-events-none">
+                                {isDesktopCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+                            </div>
                         </div>
                     </div>
 
-                    <nav className="flex-1 px-4 space-y-2">
+                    <nav className="flex-1 px-4 space-y-2 overflow-y-auto overflow-x-hidden custom-scrollbar">
                         {navItems.map((item) => (
                             <NavLink
                                 key={item.path}
@@ -148,7 +212,12 @@ const AdminLayout = () => {
             {/* Main Content */}
             <div className={`flex-1 w-full transition-all duration-300 ${isDesktopCollapsed ? 'md:ml-20' : 'md:ml-64'}`}>
                 <div className="w-full">
-                    <AdminBreadcrumbs />
+                    {/* Mobile Admin Navigation Tabs */}
+                    <MobileAdminTabs navItems={navItems} />
+
+                    <div className="hidden md:block">
+                        <AdminBreadcrumbs />
+                    </div>
                     <Outlet />
                 </div>
             </div>

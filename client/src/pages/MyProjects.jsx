@@ -9,6 +9,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import ConfirmationModal from '../components/ConfirmationModal';
 import EditProjectModal from '../components/EditProjectModal';
+import { motion } from 'framer-motion';
 
 const MyProjects = () => {
     const { user } = useAuth();
@@ -76,7 +77,12 @@ const MyProjects = () => {
     if (loading) return <Loader />;
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-26 md:pb-4">
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="min-h-screen bg-gray-50 pb-26 md:pb-4"
+        >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 <PageHeader
                     title="My Projects"
@@ -151,7 +157,7 @@ const MyProjects = () => {
                     />
                 )}
             </div>
-        </div >
+        </motion.div>
     );
 };
 

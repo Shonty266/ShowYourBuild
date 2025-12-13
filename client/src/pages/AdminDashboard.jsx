@@ -4,13 +4,15 @@ import { toast } from 'react-hot-toast';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     AreaChart, Area, PieChart, Pie, Cell, Legend,
-    Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis
+    Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
+    LineChart, Line
 } from 'recharts';
 import { FiUsers, FiLayout, FiTrendingUp, FiActivity, FiExternalLink, FiArrowRight, FiEye } from 'react-icons/fi';
 import Loader from '../components/Loader';
 import SEO from '../components/SEO';
 import PageHeader from '../components/PageHeader';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 
 // --- Color Palettes ---
 
@@ -28,7 +30,6 @@ const TOOLTIP_STYLE = {
     boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
     padding: '8px 12px',
     fontWeight: '500',
-    color: '#1f2937',
     fontSize: '12px',
 };
 
@@ -45,7 +46,9 @@ const AdminDashboard = () => {
         goalDistribution: [],
         verifiedCount: 0,
         adminCount: 0,
-        typeDistribution: []
+        typeDistribution: [],
+        sourceDistribution: [],
+        growthRate: 0
     });
 
     useEffect(() => {
@@ -112,8 +115,22 @@ const AdminDashboard = () => {
                 professionDistribution: getDistribution(users, 'profession'),
                 goalDistribution: getDistribution(users, 'goal'),
                 typeDistribution: getDistribution(projects, 'type'),
+                sourceDistribution: getDistribution(users, 'provider').map(item => ({
+                    ...item,
+                    value: parseFloat(((item.value / users.length) * 100).toFixed(1)),
+                    count: item.value
+                })),
                 verifiedCount: users.filter(u => u.isVerified).length,
-                adminCount: users.filter(u => u.isAdmin).length
+                adminCount: users.filter(u => u.isAdmin).length,
+                growthRate: (() => {
+                    const now = new Date();
+                    const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                    const newUsersCount = users.filter(u => new Date(u.createdAt) > oneWeekAgo).length;
+                    const existingUsersCount = users.length - newUsersCount;
+                    return existingUsersCount === 0
+                        ? (newUsersCount > 0 ? 100 : 0)
+                        : ((newUsersCount / existingUsersCount) * 100).toFixed(1);
+                })()
             });
         } catch (error) {
             console.error(error);
@@ -126,7 +143,12 @@ const AdminDashboard = () => {
     if (loading) return <Loader />;
 
     return (
-        <div className="p-6 md:p-8 max-w-7xl mx-auto min-h-screen bg-gray-50/50">
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="p-4 md:p-6 w-full min-h-screen bg-gray-50/50"
+        >
             <SEO title="Admin Dashboard" description="Overview of platform performance" />
 
             <PageHeader
@@ -176,7 +198,9 @@ const AdminDashboard = () => {
                     </div>
                     <div>
                         <p className="text-sm font-medium text-gray-500">Growth Rate</p>
-                        <h3 className="text-2xl font-bold text-gray-900">+12%</h3>
+                        <h3 className="text-2xl font-bold text-gray-900">
+                            {Number(stats.growthRate) > 0 ? '+' : ''}{stats.growthRate}%
+                        </h3>
                     </div>
                 </div>
             </div>
@@ -186,7 +210,7 @@ const AdminDashboard = () => {
 
                 {/* User Growth (Area Chart) - Spans 2 Columns */}
                 <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-                    <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center justify-between mb-4">
                         <div>
                             <h3 className="text-lg font-bold text-gray-900">User Growth</h3>
                             <p className="text-sm text-gray-500">New signups over the last 7 days</p>
@@ -195,41 +219,160 @@ const AdminDashboard = () => {
                             +5% Increase
                         </span>
                     </div>
-                    <div className="h-72">
-                        <ResponsiveContainer width="100%" height="100%">
+                    <div className="h-64">
+                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
+                            <BarChart data={stats.userGrowth}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 12, dy: 10 }} />
+                                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 12 }} />
+                                <Tooltip cursor={{ fill: '#f9fafb' }} contentStyle={TOOLTIP_STYLE} />
+                                <Bar dataKey="users" fill="#93C5FD" radius={[6, 6, 0, 0]} barSize={32} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 className="text-lg font-bold text-gray-900">Signup Source</h3>
+                            <p className="text-sm text-gray-500">How users joined</p>
+                        </div>
+                    </div>
+                    <div className="h-64">
+                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
+                            <BarChart data={stats.sourceDistribution} layout="vertical">
+                                <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#f3f4f6" />
+                                <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 12 }} />
+                                <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#4b5563', fontSize: 12, fontWeight: 500 }} width={80} />
+                                <Tooltip cursor={{ fill: '#f9fafb' }} contentStyle={TOOLTIP_STYLE} formatter={(value) => `${value}%`} />
+                                <Bar dataKey="value" fill="#6EE7B7" radius={[0, 4, 4, 0]} barSize={28} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+
+
+            </div>
+
+            {/* Row 2: Secondary Charts (Activity & Goals) */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+
+                {/* Project Uploads (Bar Chart) */}
+                <div className="bg-white lg:col-span-2 p-6 rounded-2xl border border-gray-200 shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 className="text-lg font-bold text-gray-900">Projects</h3>
+                            <p className="text-sm text-gray-500">Uploads this week</p>
+                        </div>
+                    </div>
+                    <div className="h-64">
+                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
                             <AreaChart data={stats.userGrowth}>
                                 <defs>
-                                    <linearGradient id="colorUser" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.2} />
-                                        <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+                                    <linearGradient id="colorProjects" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor="#C4B5FD" stopOpacity={0.8} />
+                                        <stop offset="95%" stopColor="#C4B5FD" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
                                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 12, dy: 10 }} />
                                 <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 12 }} />
-                                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                                <Tooltip cursor={{ stroke: '#f3f4f6', strokeWidth: 2 }} contentStyle={TOOLTIP_STYLE} />
                                 <Area
                                     type="monotone"
-                                    dataKey="users"
-                                    stroke="#3B82F6"
+                                    dataKey="projects"
+                                    stroke="#8B5CF6"
                                     strokeWidth={3}
                                     fillOpacity={1}
-                                    fill="url(#colorUser)"
-                                    activeDot={{ r: 6, strokeWidth: 0 }}
+                                    fill="url(#colorProjects)"
                                 />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
                 </div>
 
+                <div className="bg-white lg:col-span-1 p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col">
+                    <div className=" mb-4">
+                        <h3 className="text-lg font-bold text-gray-900">Project Types</h3>
+                        <p className="text-sm text-gray-500">Distribution of project categories</p>
+                    </div>
+                    <div className="flex-1 h-64 flex items-center justify-center">
+                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
+                            <RadarChart cx="50%" cy="50%" outerRadius="70%" data={stats.typeDistribution}>
+                                <PolarGrid stroke="#e5e7eb" />
+                                <PolarAngleAxis
+                                    dataKey="name"
+                                    tick={{ fill: '#6b7280', fontSize: 11 }}
+                                />
+                                <PolarRadiusAxis angle={30} domain={[0, 'auto']} tick={false} axisLine={false} />
+                                <Radar
+                                    name="Projects"
+                                    dataKey="value"
+                                    stroke="#F9A8D4"
+                                    strokeWidth={2}
+                                    fill="#F9A8D4"
+                                    fillOpacity={0.5}
+                                />
+                                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                            </RadarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+
+                {/* Signup Source (Bar Chart) */}
+
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+
+                {/* User Goals (Donut Chart) - Spans 2 Columns */}
+                <div className="lg:col-span-1 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 className="text-lg font-bold text-gray-900">User Goals</h3>
+                            <p className="text-sm text-gray-500">What drives your users?</p>
+                        </div>
+                    </div>
+                    <div className="h-64 flex items-center justify-center">
+                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
+                            <PieChart>
+                                <Pie
+                                    data={stats.goalDistribution}
+                                    dataKey="value"
+                                    nameKey="name"
+                                    cx="50%"
+                                    cy="50%"
+                                    stroke="none"
+                                >
+                                    {stats.goalDistribution.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={COLORS_GOALS[index % COLORS_GOALS.length]} strokeWidth={0} />
+                                    ))}
+                                </Pie>
+                                <Tooltip contentStyle={TOOLTIP_STYLE} cursor={false} />
+                                <Legend
+                                    verticalAlign="bottom"
+                                    height={36}
+                                    iconType="circle"
+                                    wrapperStyle={{ fontSize: '12px', color: '#6b7280' }}
+                                    formatter={(value) => <span className="text-gray-600 font-medium ml-1">{value}</span>}
+                                />
+                            </PieChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+
+                {/* Project Types (Radar Chart) - Spans 1 Column */}
+
+
+
                 {/* Professions (Pie Chart) - Spans 1 Column */}
                 <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-                    <div className="mb-6">
+                    <div className="mb-4">
                         <h3 className="text-lg font-bold text-gray-900">Professions</h3>
                         <p className="text-sm text-gray-500">User roles distribution</p>
                     </div>
-                    <div className="h-72">
-                        <ResponsiveContainer width="100%" height="100%">
+                    <div className="h-64">
+                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
                             <PieChart>
                                 <Pie
                                     data={stats.professionDistribution}
@@ -239,12 +382,13 @@ const AdminDashboard = () => {
                                     outerRadius={90}
                                     paddingAngle={4}
                                     dataKey="value"
+                                    stroke="none"
                                 >
                                     {stats.professionDistribution.map((entry, index) => (
                                         <Cell key={`cell-${index}`} fill={COLORS_PROFESSION[index % COLORS_PROFESSION.length]} strokeWidth={0} />
                                     ))}
                                 </Pie>
-                                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                                <Tooltip contentStyle={TOOLTIP_STYLE} cursor={false} />
                                 <Legend
                                     verticalAlign="bottom"
                                     height={36}
@@ -257,103 +401,8 @@ const AdminDashboard = () => {
                     </div>
                 </div>
             </div>
-
-            {/* Row 2: Secondary Charts (Activity & Goals) */}
-            <div className="grid grid-cols-1 lg:grid-cols-1 gap-4 mb-6">
-
-                {/* Project Uploads (Bar Chart) */}
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-                    <div className="flex items-center justify-between mb-6">
-                        <div>
-                            <h3 className="text-lg font-bold text-gray-900">Projects</h3>
-                            <p className="text-sm text-gray-500">Uploads this week</p>
-                        </div>
-                    </div>
-                    <div className="h-64">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={stats.userGrowth}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 12, dy: 10 }} />
-                                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 12 }} />
-                                <Tooltip cursor={{ fill: '#f9fafb' }} contentStyle={TOOLTIP_STYLE} />
-                                <Bar dataKey="projects" fill="#A78BFA" radius={[6, 6, 0, 0]} barSize={28} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-
-                {/* User Goals (Donut Chart) - Spans 2 Columns */}
-                <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-                    <div className="flex items-center justify-between mb-6">
-                        <div>
-                            <h3 className="text-lg font-bold text-gray-900">User Goals</h3>
-                            <p className="text-sm text-gray-500">What drives your users?</p>
-                        </div>
-                    </div>
-                    <div className="h-64 flex items-center justify-center">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                                <Pie
-                                    data={stats.goalDistribution}
-                                    dataKey="value"
-                                    nameKey="name"
-                                    cx="50%"
-                                    cy="50%"
-                                >
-                                    {stats.goalDistribution.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={COLORS_GOALS[index % COLORS_GOALS.length]} strokeWidth={0} />
-                                    ))}
-                                </Pie>
-                                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                                <Legend
-                                    layout="vertical"
-                                    verticalAlign="middle"
-                                    align="right"
-                                    iconType="circle"
-                                    formatter={(value, entry) => (
-                                        <span className="text-gray-600 text-sm font-medium ml-2">
-                                            {value} <span className="text-gray-400">({entry.payload.value})</span>
-                                        </span>
-                                    )}
-                                />
-                            </PieChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
-
-                {/* Project Types (Radar Chart) - Spans 1 Column */}
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col">
-                    <div className="mb-6">
-                        <h3 className="text-lg font-bold text-gray-900">Project Types</h3>
-                        <p className="text-sm text-gray-500">Distribution of project categories</p>
-                    </div>
-                    <div className="flex-1 min-h-[250px] flex items-center justify-center">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <RadarChart cx="50%" cy="50%" outerRadius="70%" data={stats.typeDistribution}>
-                                <PolarGrid stroke="#e5e7eb" />
-                                <PolarAngleAxis
-                                    dataKey="name"
-                                    tick={{ fill: '#6b7280', fontSize: 11 }}
-                                />
-                                <PolarRadiusAxis angle={30} domain={[0, 'auto']} tick={false} axisLine={false} />
-                                <Radar
-                                    name="Projects"
-                                    dataKey="value"
-                                    stroke="#8884d8"
-                                    strokeWidth={2}
-                                    fill="#8884d8"
-                                    fillOpacity={0.4}
-                                />
-                                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                            </RadarChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
-            </div>
             {/* Row 3: Data Lists */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-26 lg:mb-6">
 
                 {/* Recent Signups List */}
                 <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
@@ -448,7 +497,7 @@ const AdminDashboard = () => {
                     </div>
                 </div>
             </div>
-        </div>
+        </motion.div>
     );
 };
 

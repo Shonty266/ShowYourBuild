@@ -8,6 +8,7 @@ import Loader from '../components/Loader';
 import PageHeader from '../components/PageHeader';
 import { useDropzone } from 'react-dropzone';
 import CustomSelect from '../components/CustomSelect';
+import { motion } from 'framer-motion';
 
 
 const AdminProfile = () => {
@@ -192,7 +193,12 @@ const AdminProfile = () => {
 
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-30 md:pb-18">
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="min-h-screen bg-gray-50 pb-30 md:pb-18 "
+        >
             {/* Banner Section */}
             <div className="h-48 md:h-64 bg-primary/90 relative mb-4">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
@@ -498,7 +504,7 @@ const AdminProfile = () => {
             )}
 
 
-        </div>
+        </motion.div>
     );
 };
 

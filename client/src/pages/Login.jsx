@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
 import { FaGithub } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
+import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 
 const Login = () => {
@@ -108,7 +109,12 @@ const Login = () => {
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-6">
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md">
+            <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3 }}
+                className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md"
+            >
                 <div className="mb-3">
                     <Link to="/" className="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-primary transition-colors">
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -202,7 +208,7 @@ const Login = () => {
                 <div className="mt-4 text-center text-xs text-gray-500">
                     <p>Don't have an account? <Link to="/sign-up" className="text-primary font-semibold hover:underline">Sign up</Link></p>
                 </div>
-            </div>
+            </motion.div>
         </div>
     );
 };

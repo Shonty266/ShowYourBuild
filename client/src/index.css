@@ -34,6 +34,7 @@ textarea {
   width: 4px;
 }
 
+
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
@@ -41,6 +42,20 @@ textarea {
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background-color: #023e8a;
   border-radius: 20px;
+}
+
+.custom-scrollbar-horizontal::-webkit-scrollbar {
+  height: 4px;
+}
+
+
+.custom-scrollbar-horizontal::-webkit-scrollbar-thumb {
+  background-color: #023e8a;
+  border-radius: 20px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 @theme {

@@ -12,6 +12,7 @@ import CustomSelect from '../components/CustomSelect';
 import ConfirmationModal from '../components/ConfirmationModal';
 import EditProjectModal from '../components/EditProjectModal';
 import ShareModal from '../components/ShareModal';
+import { motion } from 'framer-motion';
 
 const Profile = () => {
     const { user } = useAuth();
@@ -277,23 +278,20 @@ const Profile = () => {
 
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-30 md:pb-18">
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="min-h-screen bg-gray-50 pb-30 md:pb-18"
+        >
             {/* Banner Section */}
             <div className="h-48 md:h-64 bg-primary/90 relative mb-4">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+                <div className="max-w-7xl flex-col mx-auto px-4 sm:px-6 lg:px-8 pt-6">
                     <PageHeader
                         title="My Profile"
                         subtitle="Manage your personal information and portfolio."
                         titleClassName="text-white"
                         subtitleClassName="text-gray-100"
-                        action={
-                            <Link
-                                to={`/profile/${user._id}`}
-                                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/20 px-4 py-2 rounded-lg font-medium transition-all"
-                            >
-                                <FiUser size={18} /> <span className="hidden sm:inline">View Public Profile</span>
-                            </Link>
-                        }
                     />
                 </div>
             </div>
@@ -390,19 +388,27 @@ const Profile = () => {
                                     </a>
                                 </div>
 
-                                <div className="flex items-center gap-3">
+                                <div className="flex flex-col gap-3">
+                                    <div className="flex items-center gap-3">
+                                        <Link
+                                            to={`/profile/${user._id}`}
+                                            className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
+                                        >
+                                            <FiUser size={16} /> View Public Profile
+                                        </Link>
+                                        <button
+                                            onClick={handleShare}
+                                            className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-500 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
+                                            title="Share Profile"
+                                        >
+                                            <FiShare2 size={18} />
+                                        </button>
+                                    </div>
                                     <button
                                         onClick={() => setIsEditing(true)}
-                                        className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
+                                        className="w-full py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
                                     >
                                         <FiEdit2 size={16} /> Edit Profile
-                                    </button>
-                                    <button
-                                        onClick={handleShare}
-                                        className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors flex items-center justify-center gap-2"
-                                        title="Share Profile"
-                                    >
-                                        <FiShare2 size={18} />
                                     </button>
                                 </div>
                             </div>
@@ -428,13 +434,14 @@ const Profile = () => {
                         <div className="flex items-center justify-between">
                             <div>
                                 <h2 className="text-2xl font-bold lg:text-white text-gray-900">My Projects</h2>
-                                <p className="text-gray-600 lg:text-gray-100 text-sm mt-1">Manage and showcase your work.</p>
+                                <p className="text-gray-600 lg:text-gray-100 text-sm">Manage and showcase your work.</p>
                             </div>
                             <Link
                                 to="/create-project"
                                 className="inline-flex items-center gap-2 bg-white text-black px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors shadow-sm"
                             >
                                 <FiPlus size={18} /> <span className="hidden sm:inline">New Project</span>
+                                <span className="sm:hidden">New</span>
                             </Link>
                         </div>
 
@@ -457,7 +464,7 @@ const Profile = () => {
                                 ))}
                             </div>
                         ) : (
-                            <div className="bg-white rounded-2xl border border-gray-200 border-dashed p-16 text-center shadow-sm">
+                            <div className="bg-white rounded-2xl border border-gray-200 p-16 text-center shadow-sm">
                                 <div className="w-16 h-16 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
                                     <FiLayers size={32} />
                                 </div>
@@ -501,7 +508,7 @@ const Profile = () => {
                                     />
                                     <div
                                         {...getRootProps()}
-                                        className={`hidden sm:block w-full sm:flex-1 border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
+                                        className={`hidden sm:block w-full sm:flex-1 border-2 rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
                                             }`}
                                     >
                                         <input {...getInputProps()} />
@@ -690,7 +697,7 @@ const Profile = () => {
                 shareUrl={`${window.location.origin}/profile/${user._id}`}
                 title={`Check out ${user.username}'s profile on ShowYourBuild`}
             />
-        </div>
+        </motion.div>
     );
 };
 

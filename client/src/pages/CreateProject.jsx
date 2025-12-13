@@ -7,6 +7,7 @@ import Loader from '../components/Loader';
 import CustomSelect from '../components/CustomSelect';
 import axios from 'axios';
 import PageHeader from '../components/PageHeader';
+import { motion } from 'framer-motion';
 
 const CreateProject = () => {
     const navigate = useNavigate();
@@ -195,7 +196,12 @@ const CreateProject = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-26 md:pb-12">
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="min-h-screen bg-gray-50 pb-26 md:pb-12"
+        >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 {loading && <Loader />}
                 <PageHeader
@@ -450,7 +456,7 @@ const CreateProject = () => {
                     </div>
                 </form>
             </div>
-        </div>
+        </motion.div>
     );
 };
 

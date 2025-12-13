@@ -1,20 +1,37 @@
-import React, { useEffect } from 'react';
-import { FiX, FiCalendar, FiHeart, FiEye, FiExternalLink, FiUser, FiTag, FiGithub, FiTrash2, FiLayers, FiHash, FiGrid } from 'react-icons/fi';
+import React, { useEffect, useState } from 'react';
+import { FiX, FiCalendar, FiHeart, FiEye, FiExternalLink, FiUser, FiTag, FiGithub, FiTrash2, FiLayers, FiHash, FiGrid, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
 import { Link } from 'react-router-dom';
 
 const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
+    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
     // Prevent body scroll when modal is open
     useEffect(() => {
         if (isOpen) {
             document.body.style.overflow = 'hidden';
+            setCurrentImageIndex(0); // Reset image index when modal opens
         } else {
             document.body.style.overflow = 'unset';
         }
         return () => {
             document.body.style.overflow = 'unset';
         };
-    }, [isOpen]);
+    }, [isOpen, project]); // Reset when project changes
+
+    const nextImage = (e) => {
+        e.stopPropagation();
+        if (project.images && project.images.length > 1) {
+            setCurrentImageIndex((prev) => (prev + 1) % project.images.length);
+        }
+    };
+
+    const prevImage = (e) => {
+        e.stopPropagation();
+        if (project.images && project.images.length > 1) {
+            setCurrentImageIndex((prev) => (prev - 1 + project.images.length) % project.images.length);
+        }
+    };
 
     if (!isOpen || !project) return null;
 
@@ -49,12 +66,12 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
             />
 
             {/* Modal Container */}
-            <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-scale-in">
+            <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-scale-in overflow-y-auto custom-scrollbar">
 
                 {/* Close Button (Absolute) */}
                 <button
                     onClick={onClose}
-                    className="absolute top-4 right-4 z-10 p-2 bg-black/50 hover:bg-black/70 text-white rounded-full backdrop-blur-sm transition-all"
+                    className="absolute top-4 right-4 z-20 p-2 bg-black/50 hover:bg-black/70 text-white rounded-full backdrop-blur-sm transition-all"
                 >
                     <FiX className="w-5 h-5" />
                 </button>
@@ -73,24 +90,49 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
                 </div>
 
                 {/* Hero Image Section */}
-                <div className="relative h-64 bg-gray-100 flex-shrink-0">
-                    {project.images && project.images[0] ? (
-                        <img
-                            src={project.images[0]}
-                            alt={project.title}
-                            className="w-full h-full object-cover"
-                        />
+                <div className="relative h-64 bg-gray-100 flex-shrink-0 group">
+                    {project.images && project.images.length > 0 ? (
+                        <>
+                            <img
+                                src={project.images[currentImageIndex]}
+                                alt={project.title}
+                                className="w-full h-full object-cover transition-opacity duration-300"
+                            />
+
+                            {/* Navigation Arrows */}
+                            {project.images.length > 1 && (
+                                <>
+                                    <button
+                                        onClick={prevImage}
+                                        className="absolute left-2 top-1/2 -translate-y-1/2 p-2 bg-black/30 hover:bg-black/50 text-white rounded-full backdrop-blur-sm transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                                    >
+                                        <FiChevronLeft className="w-6 h-6" />
+                                    </button>
+                                    <button
+                                        onClick={nextImage}
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-black/30 hover:bg-black/50 text-white rounded-full backdrop-blur-sm transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                                    >
+                                        <FiChevronRight className="w-6 h-6" />
+                                    </button>
+
+                                    {/* Image Counter */}
+                                    <div className="absolute bottom-4 right-4 bg-black/50 backdrop-blur-sm px-2 py-1 rounded-md text-xs font-medium text-white">
+                                        {currentImageIndex + 1} / {project.images.length}
+                                    </div>
+                                </>
+                            )}
+                        </>
                     ) : (
                         <div className="w-full h-full flex items-center justify-center bg-gray-50 text-gray-300">
                             <FiLayers className="w-16 h-16 opacity-50" />
                         </div>
                     )}
                     {/* Gradient Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 pointer-events-none" />
                 </div>
 
                 {/* Content - Scrollable */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar">
+                <div className="flex-1 ">
                     <div className="p-8">
                         {/* Header: Title & Stats */}
                         <div className="mb-6">
@@ -192,19 +234,19 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
                         <div className="border-t border-gray-100 my-6" />
 
                         {/* Footer: System Info & Delete */}
-                        <div className="flex items-center justify-between">
-                            <div className="flex flex-col gap-1">
+                        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                            <div className="flex flex-col gap-1 w-full md:w-auto text-center md:text-left">
                                 <span className="text-[10px] text-gray-400 font-mono uppercase tracking-wider">Project ID: {project._id}</span>
                                 {user._id && (
                                     <span className="text-[10px] text-gray-400 font-mono uppercase tracking-wider">User ID: {user._id}</span>
                                 )}
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 w-full md:w-auto">
                                 <Link
                                     to={`/explore/${project._id}`}
                                     target="_blank"
-                                    className="flex items-center gap-2 text-gray-500 hover:text-primary hover:bg-primary/5 px-4 py-2 rounded-lg transition-colors text-sm font-medium"
+                                    className="flex items-center justify-center gap-2 text-gray-500 hover:text-primary hover:bg-primary/5 px-4 py-2 rounded-lg transition-colors text-sm font-medium w-full sm:w-auto"
                                     title="View Project Details Page"
                                 >
                                     <FiExternalLink className="w-4 h-4" />
@@ -213,7 +255,7 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
 
                                 <button
                                     onClick={() => onDelete(project)}
-                                    className="group flex items-center gap-2 text-red-500 hover:text-red-600 hover:bg-red-50 px-4 py-2 rounded-lg transition-colors text-sm font-medium"
+                                    className="group flex items-center justify-center gap-2 text-red-500 hover:text-red-600 hover:bg-red-50 px-4 py-2 rounded-lg transition-colors text-sm font-medium w-full sm:w-auto"
                                 >
                                     <FiTrash2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
                                     Delete Project

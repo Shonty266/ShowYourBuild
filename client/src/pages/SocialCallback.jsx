@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
+import { motion } from 'framer-motion';
 
 const SocialCallback = () => {
     const { provider } = useParams();
@@ -69,10 +70,15 @@ const SocialCallback = () => {
     }, [provider, location, navigate, checkUserStatus]);
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen">
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="flex flex-col items-center justify-center min-h-screen"
+        >
             <Loader />
             <p className="mt-4 text-gray-500">Completing login...</p>
-        </div>
+        </motion.div>
     );
 };
 

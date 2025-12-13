@@ -8,6 +8,7 @@ import PageHeader from '../components/PageHeader';
 import ConfirmationModal from '../components/ConfirmationModal';
 import ProjectDetailsModal from '../components/ProjectDetailsModal';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 
 const AdminProjects = () => {
     const [projects, setProjects] = useState([]);
@@ -156,7 +157,12 @@ const AdminProjects = () => {
     if (loading) return <Loader />;
 
     return (
-        <div className="p-6 md:p-8 max-w-7xl mx-auto min-h-screen bg-gray-50/50">
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="p-4 md:p-6 w-full min-h-screen bg-gray-50/50"
+        >
             <SEO title="Manage Projects - Admin" description="Admin project management" />
 
             <PageHeader
@@ -269,8 +275,8 @@ const AdminProjects = () => {
             </div>
 
             {/* Table */}
-            <div className="bg-white border border-gray-200 border-t-0 rounded-b-2xl overflow-hidden shadow-sm min-h-[400px] flex flex-col justify-between">
-                <div className="overflow-x-auto">
+            <div className="bg-white border border-gray-200 border-t-0 rounded-b-2xl overflow-hidden shadow-sm min-h-[400px] flex flex-col justify-between mb-26 md:mb-6">
+                <div className="overflow-x-auto custom-scrollbar-horizontal">
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-gray-50/50 border-b border-gray-100 text-xs uppercase tracking-wider text-gray-500 font-semibold">
@@ -339,15 +345,14 @@ const AdminProjects = () => {
                                         <td className="px-6 py-4 text-sm text-gray-500 font-medium">
                                             {new Date(p.createdAt).toLocaleDateString(undefined, {
                                                 year: 'numeric',
-                                                month: 'short',
-                                                day: 'numeric'
+                                                month: 'short'
                                             })}
                                         </td>
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex items-center justify-end gap-2">
                                                 <button
                                                     onClick={() => handleViewDetails(p)}
-                                                    className="p-2 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                                                    className="p-2 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
                                                     title="View Details"
                                                 >
                                                     <FiEye size={16} />
@@ -355,7 +360,7 @@ const AdminProjects = () => {
 
                                                 <button
                                                     onClick={() => handleDeleteClick(p)}
-                                                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                                                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
                                                     title="Delete Project"
                                                 >
                                                     <FiTrash2 size={16} />
@@ -439,7 +444,7 @@ const AdminProjects = () => {
                     handleDeleteClick(project);
                 }}
             />
-        </div>
+        </motion.div>
     );
 };
 

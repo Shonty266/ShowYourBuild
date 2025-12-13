@@ -82,17 +82,10 @@ const sendWelcomeEmail = async (email, username) => {
 
     const htmlContent = `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden;">
-        <div style="background: linear-gradient(135deg, #2563EB 0%, #1e40af 100%); padding: 32px 24px; text-align: center;">
-            <div style="background-color: white; width: 60px; height: 60px; border-radius: 12px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#2563EB"/>
-                    <path d="M2 17L12 22L22 17" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M2 12L12 17L22 12" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </div>
-            <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700;">ShowYourBuild</h1>
+        <div style="background: white; padding: 32px 24px; text-align: center;">
+            <img src="./uploads/logo.png" alt="Logo" style="width: 150px; height: 150px; object-fit: contain;">
         </div>
-        <div style="padding: 32px 24px;">
+        <div style="padding: 32px 24px; background: #F8FAFB;">
             <h2 style="color: #1a1a1a; margin-top: 0; margin-bottom: 16px; font-size: 20px;">Welcome, ${username}! 🚀</h2>
             <p style="color: #4a4a4a; font-size: 16px; line-height: 1.5; margin-bottom: 24px;">
                 We're verified and excited to have you on board! You are now part of a community of builders, developers, and designers sharing their journey.
@@ -101,10 +94,10 @@ const sendWelcomeEmail = async (email, username) => {
                 Start exploring amazing projects or share your own build with the world.
             </p>
             <div style="text-align: center; margin-bottom: 16px;">
-                <a href="${clientUrl}" style="background-color: #2563EB; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; display: inline-block;">Start Exploring</a>
+                <a href="${clientUrl}" style="background-color: #023e8a; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; display: inline-block;">Start Exploring</a>
             </div>
         </div>
-        <div style="background-color: #f9fafb; padding: 16px; text-align: center; border-top: 1px solid #e0e0e0;">
+        <div style="background-color: white; padding: 16px; text-align: center; border-top: 1px solid #e0e0e0;">
             <p style="color: #9ca3af; font-size: 12px; margin: 0;">&copy; ${new Date().getFullYear()} ShowYourBuild. All rights reserved.</p>
         </div>
     </div>

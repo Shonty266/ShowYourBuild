@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FiSearch, FiPlus, FiUser, FiLogOut, FiLayout, FiBell, FiCheck, FiShield, FiGrid } from 'react-icons/fi';
+import { FiSearch, FiPlus, FiUser, FiLogOut, FiLayout, FiBell, FiCheck, FiShield, FiGrid, FiMenu } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
@@ -89,29 +89,29 @@ const Navbar = () => {
     };
 
     return (
-        <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-blue-100 px-8 py-3 flex items-center md:justify-between transition-all duration-300 relative">
+        <header className={`sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-blue-100 px-8 py-3 flex items-center ${user ? 'justify-between' : 'justify-center'} md:justify-between transition-all duration-300 relative`}>
             <div className="flex items-center gap-8">
                 <Link to="/" className="text-xl font-bold tracking-tight text-gray-900 no-underline flex items-center gap-2">
                     <img src={logo} alt="ShowYourBuild Logo" className="h-12 md:h-12 rounded-lg object-contain mix-blend-multiply" />
                 </Link>
 
                 <nav className="items-center gap-6 hidden md:flex">
-                    <Link to="/explore" className={`text-sm font-medium text-gray-500 transition-colors hover:text-primary hover:bg-blue-50 px-4 py-2 rounded-md ${location.pathname === '/explore' ? 'text-primary' : 'text-gray-600'}`}>
+                    <Link to="/explore" className={`text-sm font-medium text-gray-500 transition-colors hover:text-primary hover:bg-primary/5 px-4 py-2 rounded-md ${location.pathname === '/explore' ? 'text-primary bg-primary/5' : 'text-gray-600'}`}>
                         Explore
                     </Link>
                 </nav>
             </div>
 
-            <div className="flex items-center gap-4 ml-auto md:ml-0 ">
+            <div className="flex items-center gap-4">
                 {user ? (
                     <>
                         {user.isAdmin ? (
-                            <Link to="/admin" className="hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50 transition-colors">
+                            <Link to="/admin" className="hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/5 hover:text-primary transition-colors">
                                 <FiGrid size={16} />
                                 <span>Dashboard</span>
                             </Link>
                         ) : (
-                            <Link to="/create-project" className="hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50 transition-colors">
+                            <Link to="/create-project" className={`hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/5 hover:text-primary transition-colors ${location.pathname === '/create-project' ? 'text-primary bg-primary/5' : 'text-gray-600'}`}>
                                 <FiPlus size={16} />
                                 <span>Post</span>
                             </Link>
@@ -244,7 +244,7 @@ const Navbar = () => {
                         </div>
                     </>
                 ) : (
-                    <div className="flex items-center gap-3">
+                    <div className="hidden md:flex items-center gap-3">
                         <Link to="/explore" className="md:hidden text-sm font-medium text-gray-600 hover:text-black transition-colors">Explore</Link>
                         <Link to="/login" className="text-sm font-medium text-gray-600 hover:text-black transition-colors">Login</Link>
                         <Link to="/sign-up" className="bg-primary text-white px-5 py-2 rounded-lg text-sm font-medium hover:scale-105 active:scale-95 transition-transform shadow-md hover:shadow-lg">Sign Up</Link>

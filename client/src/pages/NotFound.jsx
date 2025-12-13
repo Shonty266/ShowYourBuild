@@ -2,10 +2,16 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FiAlertTriangle, FiHome } from 'react-icons/fi';
 import SEO from '../components/SEO';
+import { motion } from 'framer-motion';
 
 const NotFound = () => {
     return (
-        <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 text-center">
+        <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-col items-center justify-center min-h-[70vh] px-4 text-center"
+        >
             <SEO title="Page Not Found" />
 
             <div className="w-24 h-24 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-6 shadow-sm">
@@ -26,7 +32,7 @@ const NotFound = () => {
                 <FiHome size={20} />
                 <span>Back to Home</span>
             </Link>
-        </div>
+        </motion.div>
     );
 };
 

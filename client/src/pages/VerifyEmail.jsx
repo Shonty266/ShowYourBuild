@@ -4,6 +4,7 @@ import axios from 'axios';
 import { FiMail } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import { motion } from 'framer-motion';
 
 const VerifyEmail = () => {
     const navigate = useNavigate();
@@ -57,7 +58,12 @@ const VerifyEmail = () => {
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-6">
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative overflow-hidden">
+            <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3 }}
+                className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative overflow-hidden"
+            >
                 <div className="text-center mb-4 mt-1">
                     <div className="flex justify-center mb-3">
                         <div className="bg-primary/10 p-3 rounded-full">
@@ -121,7 +127,7 @@ const VerifyEmail = () => {
                         </button>
                     </div>
                 </form>
-            </div>
+            </motion.div>
         </div>
     );
 };

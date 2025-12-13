@@ -126,7 +126,7 @@ const UserDetailsModal = ({ isOpen, onClose, user, onDelete }) => {
                             </div>
 
                             {/* Stats / Details Grid */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div className="grid grid-cols-2 md:grid-cols-2 gap-4 mb-6">
                                 <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100 flex flex-col items-center text-center">
                                     <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-2">
                                         <FiBriefcase className="w-4 h-4" />
@@ -147,7 +147,7 @@ const UserDetailsModal = ({ isOpen, onClose, user, onDelete }) => {
                             {user.socialLinks && (
                                 <>
                                     <h4 className="text-sm font-bold text-gray-900 mb-3">Social Connections</h4>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                                    <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 mb-6">
                                         {['github', 'linkedin', 'twitter', 'website'].map((platform) => {
                                             const url = user.socialLinks[platform];
                                             const Icon = getSocialIcon(platform);
@@ -184,32 +184,32 @@ const UserDetailsModal = ({ isOpen, onClose, user, onDelete }) => {
                             )}
 
                             {/* Footer */}
-                            <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
-                                <div className="flex flex-col gap-1">
+                            <div className="flex flex-col md:flex-row items-center justify-between mt-auto  border-t border-gray-50 gap-4">
+                                <div className="flex flex-col gap-1 w-full md:w-auto text-center md:text-left">
                                     <span className="text-[10px] text-gray-400 font-mono uppercase tracking-wider">User ID: {user._id}</span>
                                     {user.provider && (
                                         <span className="text-[10px] text-gray-400 font-mono uppercase tracking-wider">Provider: {user.provider}</span>
                                     )}
                                 </div>
 
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 w-full md:w-auto">
                                     <Link
                                         to={`/profile/${user._id}`}
                                         target="_blank"
-                                        className="flex items-center gap-2 text-gray-500 hover:text-primary hover:bg-primary/5 px-4 py-2 rounded-lg transition-colors text-sm font-medium"
+                                        className="flex items-center justify-center gap-2 text-gray-500 hover:text-primary hover:bg-primary/5 px-4 py-2 rounded-lg transition-colors text-sm font-medium flex-1 sm:flex-none"
                                         title="View Public Profile"
                                     >
-                                        <FiExternalLink className="w-4 h-4" />
+                                        <FiExternalLink className="w-5 h-5 sm:w-4 sm:h-4" />
                                         <span>View Profile</span>
                                     </Link>
 
                                     {!user.isAdmin && (
                                         <button
                                             onClick={() => onDelete(user)}
-                                            className="group flex items-center gap-2 text-red-500 hover:text-red-600 hover:bg-red-50 px-4 py-2 rounded-lg transition-colors text-sm font-medium"
+                                            className="group flex items-center justify-center gap-2 text-red-500 hover:text-red-600 hover:bg-red-50 px-4 py-2 rounded-lg transition-colors text-sm font-medium flex-1 sm:flex-none"
                                         >
-                                            <FiTrash2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                                            Delete User
+                                            <FiTrash2 className="w-5 h-5 sm:w-4 sm:h-4 group-hover:scale-110 transition-transform" />
+                                            <span>Delete User</span>
                                         </button>
                                     )}
                                 </div>

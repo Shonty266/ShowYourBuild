@@ -9,6 +9,7 @@ import PageHeader from '../components/PageHeader';
 import ShareModal from '../components/ShareModal';
 import SEO from '../components/SEO';
 import NotFound from './NotFound';
+import { motion } from 'framer-motion';
 
 import { useAuth } from '../context/AuthContext';
 
@@ -64,7 +65,12 @@ const PublicProfile = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-30 md:pb-18">
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="min-h-screen bg-gray-50 pb-30 md:pb-18"
+        >
             {/* Hero / Banner Section */}
             <div className="h-48 md:h-64 bg-primary/90 relative mb-4">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
@@ -73,26 +79,7 @@ const PublicProfile = () => {
                         subtitle="View user portfolio and projects."
                         titleClassName="text-white"
                         subtitleClassName="text-gray-100"
-                        action={
-                            <div className="flex gap-2">
-                                {currentUser && user && currentUser._id === user._id && (
-                                    <Link
-                                        to="/profile"
-                                        className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/20 rounded-lg font-medium transition-all"
-                                    >
-                                        <FiEdit2 size={18} />
-                                        <span className="hidden sm:inline">Manage Profile</span>
-                                    </Link>
-                                )}
-                                <button
-                                    onClick={handleShare}
-                                    className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/20 rounded-lg font-medium transition-all"
-                                >
-                                    <FiShare2 size={18} />
-                                    <span className="hidden sm:inline">Share</span>
-                                </button>
-                            </div>
-                        }
+
                     />
                 </div>
             </div>
@@ -120,7 +107,8 @@ const PublicProfile = () => {
 
                                 </div>
 
-                                <h1 className="text-2xl font-bold text-gray-900 mb-1">{user.username}</h1>
+                                <h1 className="text-2xl font-bold text-gray-900 mb-0">{user.username}</h1>
+                                <p className="text-sm text-gray-500 mb-3">{user.email}</p>
 
                                 <div className="flex items-center justify-center gap-2 text-sm text-gray-500 mb-4">
                                     <span className="flex items-center gap-1">
@@ -132,33 +120,63 @@ const PublicProfile = () => {
                                     </span>
                                 </div>
 
-                                {user.bio && (
-                                    <p className="text-gray-600 text-sm leading-relaxed mb-6 px-2">
-                                        {user.bio}
-                                    </p>
-                                )}
+                                <p className={`text-sm leading-relaxed mb-6 px-2 ${user.bio ? 'text-gray-600' : 'text-gray-400 italic'}`}>
+                                    {user.bio || "No bio added yet."}
+                                </p>
 
+                                {/* Social Icons - Always Visible */}
                                 <div className="flex justify-center flex-wrap gap-3">
-                                    {user.socialLinks?.github && (
-                                        <a href={user.socialLinks.github} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent group">
-                                            <FiGithub className="w-5 h-5" />
-                                        </a>
+                                    {[
+                                        { key: 'github', icon: FiGithub, label: 'GitHub' },
+                                        { key: 'twitter', icon: FiTwitter, label: 'Twitter' },
+                                        { key: 'linkedin', icon: FiLinkedin, label: 'LinkedIn' },
+                                        { key: 'website', icon: FiGlobe, label: 'Website' }
+                                    ].map((platform) => {
+                                        const link = user.socialLinks?.[platform.key];
+                                        if (link) {
+                                            return (
+                                                <a
+                                                    key={platform.key}
+                                                    href={link}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent group"
+                                                    title={platform.label}
+                                                >
+                                                    <platform.icon className="w-5 h-5" />
+                                                </a>
+                                            );
+                                        } else {
+                                            return (
+                                                <div
+                                                    key={platform.key}
+                                                    className="p-2.5 text-gray-300 bg-gray-50/50 rounded-xl border border-gray-100 cursor-not-allowed"
+                                                    title={`${platform.label} (Not connected)`}
+                                                >
+                                                    <platform.icon className="w-5 h-5" />
+                                                </div>
+                                            );
+                                        }
+                                    })}
+                                </div>
+
+
+                                <div className="mt-6 pt-6 border-t border-gray-100 flex gap-3">
+                                    {currentUser && user && currentUser._id === user._id && (
+                                        <Link
+                                            to="/profile"
+                                            className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
+                                        >
+                                            <FiEdit2 size={16} /> Manage Profile
+                                        </Link>
                                     )}
-                                    {user.socialLinks?.twitter && (
-                                        <a href={user.socialLinks.twitter} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent group">
-                                            <FiTwitter className="w-5 h-5" />
-                                        </a>
-                                    )}
-                                    {user.socialLinks?.linkedin && (
-                                        <a href={user.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent group">
-                                            <FiLinkedin className="w-5 h-5" />
-                                        </a>
-                                    )}
-                                    {user.socialLinks?.website && (
-                                        <a href={user.socialLinks.website} target="_blank" rel="noopener noreferrer" className="p-2.5 text-gray-600 bg-gray-50 hover:bg-primary hover:text-white rounded-xl transition-all border border-gray-200 hover:border-transparent group">
-                                            <FiGlobe className="w-5 h-5" />
-                                        </a>
-                                    )}
+                                    <button
+                                        onClick={handleShare}
+                                        className={`${currentUser && user && currentUser._id === user._id ? 'px-4' : 'w-full'} py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2`}
+                                        title="Share Profile"
+                                    >
+                                        <FiShare2 size={18} /> {!(currentUser && user && currentUser._id === user._id) && 'Share Profile'}
+                                    </button>
                                 </div>
                             </div>
 
@@ -201,7 +219,7 @@ const PublicProfile = () => {
                                 ))}
                             </div>
                         ) : (
-                            <div className="bg-white rounded-2xl border border-gray-200 border-dashed p-16 text-center shadow-sm">
+                            <div className="bg-white rounded-2xl border border-gray-200 p-16 text-center shadow-sm">
                                 <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm transform -rotate-6">
                                     <FiLayers size={32} />
                                 </div>
@@ -214,15 +232,17 @@ const PublicProfile = () => {
                     </div>
                 </div>
             </div>
-            {user && (
-                <ShareModal
-                    isOpen={isShareModalOpen}
-                    onClose={() => setIsShareModalOpen(false)}
-                    shareUrl={window.location.href}
-                    title={`Check out ${user.username}'s profile on ShowYourBuild`}
-                />
-            )}
-        </div>
+            {
+                user && (
+                    <ShareModal
+                        isOpen={isShareModalOpen}
+                        onClose={() => setIsShareModalOpen(false)}
+                        shareUrl={window.location.href}
+                        title={`Check out ${user.username}'s profile on ShowYourBuild`}
+                    />
+                )
+            }
+        </motion.div>
     );
 };
 

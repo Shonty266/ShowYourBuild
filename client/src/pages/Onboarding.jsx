@@ -5,6 +5,7 @@ import AnimatedDropdown from '../components/AnimatedDropdown';
 import { FiBriefcase, FiTarget, FiActivity, FiUser, FiCode, FiPenTool, FiCpu, FiTrendingUp, FiZap, FiUsers, FiFolder, FiMoreHorizontal } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import { motion } from 'framer-motion';
 
 const Onboarding = () => {
     const navigate = useNavigate();
@@ -65,7 +66,12 @@ const Onboarding = () => {
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-6">
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative">
+            <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3 }}
+                className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative"
+            >
                 <div className="text-center mb-4 mt-1">
                     <h2 className="text-xl font-bold text-gray-900 mb-0.5">
                         Tell us about yourself
@@ -110,7 +116,7 @@ const Onboarding = () => {
                         </button>
                     </div>
                 </form>
-            </div>
+            </motion.div>
         </div>
     );
 };
