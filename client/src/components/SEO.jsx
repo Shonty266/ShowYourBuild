@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 const SEO = ({ title, description, image, url }) => {
     useEffect(() => {
         // Update Title
-        const fullTitle = title ? `${title}` : 'ShowYourBuild';
+        const fullTitle = title ? `${title}` : 'ShowYourBuild - Showcase Your Projects';
         document.title = fullTitle;
 
         // Helper to update meta tag
