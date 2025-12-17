@@ -97,7 +97,7 @@ const axios = require('axios');
 // Ping the server every 14 minutes to keep Render awake (it sleeps after 15 mins of inactivity)
 cron.schedule('*/14 * * * *', async () => {
     try {
-        const url = `http://localhost:${PORT}`;
+        const url = 'https://show-your-build.onrender.com';
         await axios.get(url);
         console.log(`Self-ping successful at ${new Date().toISOString()}`);
     } catch (error) {

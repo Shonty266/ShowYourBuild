@@ -254,6 +254,9 @@ const getProjectById = async (req, res) => {
 // @desc    Increment project views
 // @route   POST /api/projects/:id/view
 // @access  Public
+// @desc    Increment project views and track user history
+// @route   POST /api/projects/:id/view
+// @access  Public (but tracks user if auth)
 const incrementView = async (req, res) => {
     try {
         const project = await Project.findById(req.params.id);
@@ -264,11 +267,102 @@ const incrementView = async (req, res) => {
         project.views = (project.views || 0) + 1;
         await project.save();
 
+        // Track user history if authenticated
+        if (req.user) {
+            await User.findByIdAndUpdate(req.user._id, {
+                $addToSet: { seenProjects: project._id }
+            });
+        }
+
         res.status(200).json({ views: project.views });
     } catch (error) {
         console.error('Error incrementing view:', error);
-        // Don't leak error details for this aux endpoint
         res.status(500).end();
+    }
+};
+
+// @desc    Get personalized project feed
+// @route   GET /api/projects/feed
+// @access  Private
+const getPersonalizedFeed = async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id).populate('seenProjects');
+
+        // 1. Collect Signals
+        const likedProjects = await Project.find({ likes: user._id });
+
+        // Gather Tags and Skills from Liked Projects (High Weight)
+        const likedTags = likedProjects.flatMap(p => p.tags || []);
+        const likedSkills = likedProjects.flatMap(p => p.skills || []);
+
+        // Gather Tags and Skills from Seen Projects (Medium Weight)
+        const seenProjects = user.seenProjects || [];
+        const seenTags = seenProjects.flatMap(p => p.tags || []);
+        const seenSkills = seenProjects.flatMap(p => p.skills || []);
+
+        // Profile Signals
+        const profession = user.profession ? [user.profession] : [];
+
+        // 2. Aggregation Pipeline
+        const recommendations = await Project.aggregate([
+            {
+                $match: {
+                    user: { $ne: user._id } // Exclude own projects
+                }
+            },
+            {
+                $addFields: {
+                    projectTags: { $ifNull: ["$tags", []] },
+                    projectSkills: { $ifNull: ["$skills", []] },
+                    projectType: { $ifNull: ["$type", "Other"] }
+                }
+            },
+            {
+                $addFields: {
+                    // Overlap with Liked
+                    likedTagsMatch: { $size: { $setIntersection: ["$projectTags", likedTags] } },
+                    likedSkillsMatch: { $size: { $setIntersection: ["$projectSkills", likedSkills] } },
+
+                    // Overlap with Seen
+                    seenTagsMatch: { $size: { $setIntersection: ["$projectTags", seenTags] } },
+                    seenSkillsMatch: { $size: { $setIntersection: ["$projectSkills", seenSkills] } },
+
+                    // Profile Match (Naive keyword matching in tags/type)
+                    professionMatch: {
+                        $size: {
+                            $setIntersection: [
+                                { $map: { input: "$projectTags", as: "t", in: { $toLower: "$$t" } } },
+                                profession.map(p => p.toLowerCase())
+                            ]
+                        }
+                    }
+                }
+            },
+            {
+                $addFields: {
+                    score: {
+                        $add: [
+                            { $multiply: ["$likedTagsMatch", 3] },
+                            { $multiply: ["$likedSkillsMatch", 3] },
+                            { $multiply: ["$seenTagsMatch", 1] },
+                            { $multiply: ["$seenSkillsMatch", 1] },
+                            { $multiply: ["$professionMatch", 5] },
+                            // Bonus for popularity
+                            { $divide: ["$views", 100] }
+                        ]
+                    }
+                }
+            },
+            { $sort: { score: -1, createdAt: -1 } },
+            { $limit: 20 }
+        ]);
+
+        const populatedFeed = await Project.populate(recommendations, { path: 'user', select: 'username avatar' });
+        res.json(populatedFeed);
+
+    } catch (error) {
+        console.error('Error fetching personalized feed:', error);
+        res.status(500).json({ message: 'Server error' });
     }
 };
 
@@ -339,6 +433,76 @@ const addComment = async (req, res) => {
     }
 };
 
+// @desc    Get recommended projects based on current project
+// @route   GET /api/projects/:id/recommendations
+// @access  Public
+const getRecommendations = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const currentProject = await Project.findById(id);
+
+        if (!currentProject) {
+            return res.status(404).json({ message: 'Project not found' });
+        }
+
+        const { tags = [], skills = [], type } = currentProject;
+
+        // Content-based using MongoDB Aggregation
+        const recommendations = await Project.aggregate([
+            {
+                $match: {
+                    _id: { $ne: currentProject._id }, // Exclude current project
+                }
+            },
+            {
+                $addFields: {
+                    // Handle missing arrays by treating them as empty
+                    projectTags: { $ifNull: ["$tags", []] },
+                    projectSkills: { $ifNull: ["$skills", []] }
+                }
+            },
+            {
+                $addFields: {
+                    // Calculate intersection of tags
+                    commonTags: { $setIntersection: ["$projectTags", tags] },
+                    // Calculate intersection of skills
+                    commonSkills: { $setIntersection: ["$projectSkills", skills] },
+                    // Check type match
+                    isSameType: { $cond: [{ $eq: ["$type", type] }, 1, 0] }
+                }
+            },
+            {
+                $addFields: {
+                    // Calculate score: 3 points per skill, 2 point per tag, 5 points for type
+                    score: {
+                        $add: [
+                            { $multiply: [{ $size: "$commonSkills" }, 3] },
+                            { $multiply: [{ $size: "$commonTags" }, 2] },
+                            { $multiply: ["$isSameType", 5] }
+                        ]
+                    }
+                }
+            },
+            { $match: { score: { $gt: 0 } } }, // Only return somewhat relevant results
+            {
+                $sort: { score: -1, views: -1, createdAt: -1 } // Sort by score, then popularity, then recency
+            },
+            {
+                $limit: 3 // Return top 3 recommendations
+            }
+        ]);
+
+        // Populate user details manually since aggregate returns plain objects
+        const populatedRecommendations = await Project.populate(recommendations, { path: 'user', select: 'username avatar' });
+
+        res.json(populatedRecommendations);
+
+    } catch (error) {
+        console.error('Error fetching recommendations:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
 module.exports = {
     createProject,
     getProjects,
@@ -348,5 +512,7 @@ module.exports = {
     getProjectById,
     deleteProject,
     addComment,
-    incrementView
+    incrementView,
+    getRecommendations,
+    getPersonalizedFeed
 };

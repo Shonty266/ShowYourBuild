@@ -58,6 +58,10 @@ const userSchema = new mongoose.Schema({
         type: String,
         default: ""
     },
+    seenProjects: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Project'
+    }],
     googleId: String,
     githubId: String,
     linkedinId: String,

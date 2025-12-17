@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { FiHeart, FiMessageSquare, FiSearch, FiFilter, FiX, FiClock, FiTrendingUp, FiGrid, FiList, FiGithub, FiExternalLink, FiCode, FiEye } from 'react-icons/fi';
+import { FiHeart, FiMessageSquare, FiSearch, FiFilter, FiX, FiClock, FiTrendingUp, FiGrid, FiList, FiGithub, FiExternalLink, FiCode, FiEye, FiZap } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
@@ -19,6 +19,7 @@ const Explore = () => {
     const [selectedSort, setSelectedSort] = useState('Latest');
     const [viewMode, setViewMode] = useState('list');
     const [showFilters, setShowFilters] = useState(false);
+    const [activeTab, setActiveTab] = useState('explore'); // 'explore' | 'foryou'
 
     // Advanced search states
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -158,15 +159,30 @@ const Explore = () => {
 
     useEffect(() => {
         fetchProjects();
-    }, []);
+    }, [activeTab]); // Fetch when tab changes
 
     const fetchProjects = async () => {
+        setLoading(true);
         try {
-            const { data } = await axios.get('/api/projects');
+            let endpoint = '/api/projects';
+            if (activeTab === 'foryou') {
+                if (!user) {
+                    // Should generally be handled by the UI block, but safety check
+                    setLoading(false);
+                    return;
+                }
+                endpoint = '/api/projects/feed';
+            }
+
+            const { data } = await axios.get(endpoint);
             setProjects(data);
         } catch (error) {
             console.error('Error fetching projects:', error);
-            toast.error('Failed to load projects');
+            toast.error(activeTab === 'foryou' ? 'Failed to load personalized feed' : 'Failed to load projects');
+            // If feed fails, maybe fallback to explore?
+            if (activeTab === 'foryou') {
+                setActiveTab('explore');
+            }
         } finally {
             setLoading(false);
         }
@@ -234,6 +250,9 @@ const Explore = () => {
                     return new Date(a.createdAt) - new Date(b.createdAt);
                 case 'Latest':
                 default:
+                    // If For You, the API already sorted by score, so maybe we shouldn't resort unless user asks?
+                    // But users might want to sort the recommended feed by date too.
+                    // For now, let's keep the client-side sorting as it gives control.
                     return new Date(b.createdAt) - new Date(a.createdAt);
             }
         });
@@ -269,6 +288,32 @@ const Explore = () => {
                     subtitle="Discover amazing builds from the community"
 
                 />
+
+                {/* Tabs */}
+                <div className="flex justify-center mb-6">
+                    <div className="bg-white p-1 rounded-xl shadow-sm border border-gray-200 inline-flex">
+                        <button
+                            onClick={() => setActiveTab('explore')}
+                            className={`px-6 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${activeTab === 'explore' ? 'bg-primary text-white shadow-md' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
+                        >
+                            <FiGrid size={16} />
+                            Explore
+                        </button>
+                        <button
+                            onClick={() => {
+                                if (!user) {
+                                    toast.error('Please login to view personalized feed');
+                                    return;
+                                }
+                                setActiveTab('foryou');
+                            }}
+                            className={`px-6 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${activeTab === 'foryou' ? 'bg-primary text-white shadow-md' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
+                        >
+                            <FiZap size={16} />
+                            For You
+                        </button>
+                    </div>
+                </div>
 
 
                 {/* Advanced Search and Filters Bar */}
