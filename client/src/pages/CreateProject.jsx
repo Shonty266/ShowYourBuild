@@ -1,15 +1,19 @@
 import React, { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { FiUploadCloud, FiX, FiPlus } from 'react-icons/fi';
+import { FiUploadCloud, FiX, FiPlus, FiCpu, FiLoader } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../components/Loader';
 import CustomSelect from '../components/CustomSelect';
 import axios from 'axios';
 import PageHeader from '../components/PageHeader';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const CreateProject = () => {
+
+    const SUGGESTED_TAGS = ['Web App', 'Mobile App', 'AI/ML', 'Full Stack', 'Frontend', 'Backend', 'SaaS', 'E-commerce', 'Open Source', 'DevOps', 'Game Dev', 'Blockchain', 'UI/UX', 'Data Science', 'Education'];
+    const SUGGESTED_SKILLS = ['React', 'Node.js', 'Python', 'TypeScript', 'MongoDB', 'PostgreSQL', 'Tailwind', 'Next.js', 'Docker', 'AWS', 'Firebase', 'Flutter', 'Redux', 'GraphQL', 'Vue', 'Angular', 'Java', 'C++', 'Go', 'Rust'];
+
     const navigate = useNavigate();
     const [formData, setFormData] = useState({
         title: '',
@@ -26,6 +30,13 @@ const CreateProject = () => {
     const [errors, setErrors] = useState({});
     const [touched, setTouched] = useState({});
     const [loading, setLoading] = useState(false);
+    const [isTagInputFocused, setIsTagInputFocused] = useState(false);
+    const [isSkillInputFocused, setIsSkillInputFocused] = useState(false);
+
+    // AI Generation State
+    const [showAiPrompt, setShowAiPrompt] = useState(false);
+    const [aiPrompt, setAiPrompt] = useState('');
+    const [aiLoading, setAiLoading] = useState(false);
 
     const onDrop = useCallback(acceptedFiles => {
         setFormData(prev => ({
@@ -156,6 +167,38 @@ const CreateProject = () => {
         return Object.keys(newErrors).length === 0;
     };
 
+    const handleAiGenerate = async (e) => {
+        if (e) e.preventDefault();
+        if (!aiPrompt.trim()) return;
+
+        setAiLoading(true);
+        try {
+            // Using withCredentials true if needed, though usually axios defaults are set globally
+            const response = await axios.post('http://localhost:5000/api/ai/generate-description',
+                { prompt: aiPrompt },
+                { withCredentials: true }
+            );
+
+            setFormData(prev => ({
+                ...prev,
+                description: response.data.description
+            }));
+
+            // Should also clear error for description if it exists
+            setErrors(prev => ({ ...prev, description: null }));
+
+            setShowAiPrompt(false);
+            setAiPrompt('');
+            toast.success('Description generated successfully!');
+        } catch (error) {
+            console.error('AI Generation Error:', error);
+            const msg = error.response?.data?.message || 'Failed to generate description';
+            toast.error(msg);
+        } finally {
+            setAiLoading(false);
+        }
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (validateForm()) {
@@ -191,7 +234,7 @@ const CreateProject = () => {
                 setLoading(false);
             }
         } else {
-            toast.error('Please fix the errors in the form.');
+            toast.error('Please fill all the required fields in the form.');
         }
     };
 
@@ -280,7 +323,7 @@ const CreateProject = () => {
                                         ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
                                         : 'border-gray-300 focus:border-primary focus:ring-primary/20'
                                         }`}
-                                    placeholder="e.g. AI-Powered Task Manager"
+                                    placeholder="Enter your project title"
                                 />
                                 {errors.title && touched.title && (
                                     <p className="mt-1 text-sm text-red-500">{errors.title}</p>
@@ -290,6 +333,7 @@ const CreateProject = () => {
                             <div className="md:col-span-2">
                                 <CustomSelect
                                     label="Project Sector"
+                                    required
                                     name="type"
                                     value={formData.type}
                                     options={['Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Other']}
@@ -310,17 +354,64 @@ const CreateProject = () => {
                         </div>
 
                         <div>
-                            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
-                                Description <span className="text-red-500">*</span>
-                            </label>
+                            <div className="flex justify-between items-center mb-1">
+                                <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+                                    Description <span className="text-red-500">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowAiPrompt(!showAiPrompt)}
+                                    className="text-xs flex items-center gap-1 text-primary/90 hover:text-primary font-medium transition-colors"
+                                >
+                                    <FiCpu /> {showAiPrompt ? 'Cancel AI' : 'Generate with AI'}
+                                </button>
+                            </div>
+
+                            <AnimatePresence>
+                                {showAiPrompt && (
+                                    <motion.div
+                                        initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                                        animate={{ opacity: 1, height: 'auto', marginBottom: 12 }}
+                                        exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                                        style={{ overflow: 'hidden' }}
+                                        transition={{ duration: 0.4, ease: [0.04, 0.62, 0.23, 0.98] }}
+                                        className="bg-gray-50 rounded-lg border border-gray-200"
+                                    >
+                                        <div className="p-4">
+                                            <label className="block text-xs font-semibold text-gray-700 mb-2">
+                                                What is this project about? <span className="font-normal text-gray-500">(e.g. "A fitness tracker for gym junkies")</span>
+                                            </label>
+                                            <div className="flex gap-2">
+                                                <input
+                                                    type="text"
+                                                    value={aiPrompt}
+                                                    onChange={(e) => setAiPrompt(e.target.value)}
+                                                    placeholder="Type a short summary..."
+                                                    className="flex-1 text-sm px-3 py-2 rounded-md border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                                    onKeyDown={(e) => e.key === 'Enter' && handleAiGenerate(e)}
+                                                    autoFocus
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={handleAiGenerate}
+                                                    disabled={aiLoading || !aiPrompt.trim()}
+                                                    className="bg-primary/80 hover:bg-primary/90 text-white text-xs px-4 py-2 rounded-md font-medium hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm transition-all"
+                                                >
+                                                    {aiLoading ? <FiLoader className="animate-spin text-base" /> : <><FiCpu className="text-base" /> Generate</>}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
                             <textarea
                                 id="description"
                                 name="description"
-                                rows="3"
+                                rows="4"
                                 value={formData.description}
                                 onChange={handleInputChange}
                                 onBlur={handleBlur}
-                                className={`w-full px-4 py-2 rounded-lg border bg-white focus:ring-2 outline-none transition-all resize-none ${errors.description && touched.description
+                                className={`w-full px-4 py-2 rounded-lg border bg-white focus:ring-2 outline-none transition-all custom-scrollbar resize-none ${errors.description && touched.description
                                     ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
                                     : 'border-gray-300 focus:border-primary focus:ring-primary/20'
                                     }`}
@@ -365,18 +456,18 @@ const CreateProject = () => {
 
                         {/* Tags & Skills */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
+                            <div className="relative">
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Tags <span className="text-red-500">*</span> <span className="text-xs text-gray-400 font-normal">(Min. 2)</span>
                                 </label>
-                                <div className={`w-full px-3 py-2 rounded-lg border focus-within:ring-2 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 ${errors.tags
+                                <div className={`w-full px-3 py-2 pr-10 rounded-lg border focus-within:ring-2 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative ${errors.tags
                                     ? 'border-red-500 focus-within:border-red-500 focus-within:ring-red-200'
                                     : 'border-gray-300 focus-within:border-primary focus-within:ring-primary/20'
                                     }`}>
                                     {formData.tags.map((tag, index) => (
-                                        <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-sm rounded-md">
+                                        <span key={index} className="inline-flex items-center gap-1 px-2 bg-gray-100 text-gray-600 text-sm rounded-md">
                                             {tag}
-                                            <button type="button" onClick={() => removeTag(tag)} className="hover:text-red-500">
+                                            <button type="button" onClick={() => removeTag(tag)} className="hover:text-gray-600 text-gray-500">
                                                 <FiX size={14} />
                                             </button>
                                         </span>
@@ -386,15 +477,17 @@ const CreateProject = () => {
                                         value={tagInput}
                                         onChange={(e) => setTagInput(e.target.value)}
                                         onKeyDown={handleTagKeyDown}
-                                        onBlur={() => setTouched(prev => ({ ...prev, tags: true }))}
+                                        onFocus={() => setIsTagInputFocused(true)}
+                                        onBlur={() => setIsTagInputFocused(false)}
                                         enterKeyHint="enter"
                                         className="flex-1 bg-transparent outline-none min-w-[80px] text-sm"
                                         placeholder={formData.tags.length === 0 ? "Type and Enter..." : ""}
                                     />
+
                                     <button
                                         type="button"
                                         onClick={addTag}
-                                        className="p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
                                     >
                                         <FiPlus size={18} />
                                     </button>
@@ -402,13 +495,37 @@ const CreateProject = () => {
                                 {errors.tags && (
                                     <p className="mt-1 text-sm text-red-500">{errors.tags}</p>
                                 )}
+                                <div className="mt-2 text-xs text-gray-500 animate-in fade-in slide-in-from-top-1 duration-200">
+                                    <p className="mb-1">Suggestions:</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {SUGGESTED_TAGS.filter(t => !formData.tags.includes(t)).slice(0, 12).map(tag => (
+                                            <button
+                                                key={tag}
+                                                type="button"
+                                                onMouseDown={(e) => e.preventDefault()}
+                                                onClick={() => {
+                                                    if (!formData.tags.includes(tag)) {
+                                                        const newTags = [...formData.tags, tag];
+                                                        setFormData(prev => ({ ...prev, tags: newTags }));
+                                                        if (newTags.length >= 2) setErrors(prev => ({ ...prev, tags: null }));
+                                                        setTagInput('');
+                                                    }
+                                                }}
+                                                className="px-2 py-1 bg-gray-100 hover:bg-gray-200 hover:text-gray-900 text-gray-700 rounded-md transition-colors"
+                                            >
+                                                + {tag}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
                             </div>
 
-                            <div>
+                            <div className="relative">
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Skills / Tech Stack
                                 </label>
-                                <div className="w-full px-3 py-2 rounded-lg border border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all bg-white min-h-[42px] flex flex-wrap gap-2">
+                                <div className="w-full px-3 py-2 pr-10 rounded-lg border border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative">
                                     {formData.skills.map((skill, index) => (
                                         <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-primary text-white text-sm rounded-md">
                                             {skill}
@@ -422,6 +539,8 @@ const CreateProject = () => {
                                         value={skillInput}
                                         onChange={(e) => setSkillInput(e.target.value)}
                                         onKeyDown={handleSkillKeyDown}
+                                        onFocus={() => setIsSkillInputFocused(true)}
+                                        onBlur={() => setIsSkillInputFocused(false)}
                                         enterKeyHint="enter"
                                         className="flex-1 bg-transparent outline-none min-w-[80px] text-sm"
                                         placeholder={formData.skills.length === 0 ? "e.g. React..." : ""}
@@ -429,16 +548,37 @@ const CreateProject = () => {
                                     <button
                                         type="button"
                                         onClick={addSkill}
-                                        className="p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
                                     >
                                         <FiPlus size={18} />
                                     </button>
+                                </div>
+                                <div className="mt-2 text-xs text-gray-500 animate-in fade-in slide-in-from-top-1 duration-200">
+                                    <p className="mb-1">Popular Stacks:</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {SUGGESTED_SKILLS.filter(s => !formData.skills.includes(s)).slice(0, 10).map(skill => (
+                                            <button
+                                                key={skill}
+                                                type="button"
+                                                onMouseDown={(e) => e.preventDefault()}
+                                                onClick={() => {
+                                                    if (!formData.skills.includes(skill)) {
+                                                        setFormData(prev => ({ ...prev, skills: [...prev.skills, skill] }));
+                                                        setSkillInput('');
+                                                    }
+                                                }}
+                                                className="px-2 py-1 bg-primary text-white hover:bg-primary/90 rounded-md transition-colors"
+                                            >
+                                                + {skill}
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         {/* Submit Button */}
-                        <div className="pt-2 flex justify-end gap-3">
+                        <div className="pt-6 border-t border-gray-100 mt-8 flex justify-end gap-3">
                             <button
                                 type="button"
                                 onClick={() => navigate(-1)}

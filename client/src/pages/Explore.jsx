@@ -558,16 +558,7 @@ const Explore = () => {
                                                                 </div>
                                                             )}
 
-                                                            {/* Like Button Overlay */}
-                                                            <button
-                                                                onClick={(e) => handleLike(e, project._id)}
-                                                                className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all ${isLiked
-                                                                    ? 'bg-red-500 text-white'
-                                                                    : 'bg-white/90 text-gray-600 hover:bg-white'
-                                                                    }`}
-                                                            >
-                                                                <FiHeart size={16} className={isLiked ? 'fill-current' : ''} />
-                                                            </button>
+
                                                         </div>
 
                                                         {/* Content */}
@@ -605,12 +596,12 @@ const Explore = () => {
                                                                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tech Stack</span>
                                                                         <div className="flex flex-wrap gap-1.5">
                                                                             {project.skills.slice(0, 4).map((skill, i) => (
-                                                                                <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded">
+                                                                                <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-md">
                                                                                     {skill}
                                                                                 </span>
                                                                             ))}
                                                                             {project.skills.length > 4 && (
-                                                                                <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded">
+                                                                                <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">
                                                                                     +{project.skills.length - 4}
                                                                                 </span>
                                                                             )}
@@ -624,7 +615,7 @@ const Explore = () => {
                                                                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tags</span>
                                                                         <div className="flex flex-wrap gap-1.5">
                                                                             {project.tags.slice(0, 4).map((tag, i) => (
-                                                                                <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+                                                                                <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-md">
                                                                                     #{tag}
                                                                                 </span>
                                                                             ))}
@@ -670,19 +661,24 @@ const Explore = () => {
 
                                                                 {/* Stats */}
                                                                 <div className="flex items-center gap-4 ml-auto">
-                                                                    <div className={`flex items-center gap-1.5 ${isLiked ? 'text-red-500' : 'text-gray-400'}`}>
+                                                                    <button
+                                                                        onClick={(e) => handleLike(e, project._id)}
+                                                                        title={isLiked ? "Unlike Project" : "Like Project"}
+                                                                        className={`flex items-center gap-1.5 transition-colors ${isLiked ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}`}
+                                                                    >
                                                                         <FiHeart size={16} className={isLiked ? 'fill-current' : ''} />
                                                                         <span className="text-sm font-medium">{project.likes?.length || 0}</span>
-                                                                    </div>
+                                                                    </button>
                                                                     <Link
                                                                         to={`/explore/${project._id}`}
                                                                         onClick={(e) => e.stopPropagation()}
                                                                         className="flex items-center gap-1.5 text-gray-400 hover:text-primary transition-colors"
+                                                                        title="View Comments"
                                                                     >
                                                                         <FiMessageSquare size={16} />
                                                                         <span className="text-sm font-medium">0</span>
                                                                     </Link>
-                                                                    <div className="flex items-center gap-1.5 text-gray-400">
+                                                                    <div className="flex items-center gap-1.5 text-gray-400" title="Total Views">
                                                                         <FiEye size={16} />
                                                                         <span className="text-sm font-medium">{project.views || 0}</span>
                                                                     </div>

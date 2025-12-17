@@ -134,12 +134,12 @@ const ProjectCard = ({ project, showAuthor = true }) => {
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tech Stack</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {project.skills.slice(0, 4).map((skill, i) => (
-                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded">
+                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-md">
                                         {skill}
                                     </span>
                                 ))}
                                 {project.skills.length > 4 && (
-                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded">
+                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">
                                         +{project.skills.length - 4}
                                     </span>
                                 )}
@@ -153,7 +153,7 @@ const ProjectCard = ({ project, showAuthor = true }) => {
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tags</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {project.tags.slice(0, 4).map((tag, i) => (
-                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-md">
                                         #{tag}
                                     </span>
                                 ))}
@@ -196,6 +196,7 @@ const ProjectCard = ({ project, showAuthor = true }) => {
                     <div className="flex items-center gap-4">
                         <button
                             onClick={handleLike}
+                            title={isLiked ? "Unlike Project" : "Like Project"}
                             className={`flex items-center gap-1.5 transition-colors ${isLiked ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}`}
                         >
                             <FiHeart size={18} className={isLiked ? 'fill-current' : ''} />
@@ -204,6 +205,7 @@ const ProjectCard = ({ project, showAuthor = true }) => {
 
                         <Link
                             to={`/project/${project._id}`}
+                            title="View Comments"
                             className="flex items-center gap-1.5 text-gray-400 hover:text-black transition-colors"
                         >
                             <FiMessageSquare size={18} />

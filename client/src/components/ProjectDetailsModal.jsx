@@ -189,7 +189,7 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
                                         <FiLayers className="w-4 h-4 text-gray-400" />
                                         <div className="flex gap-2 flex-wrap">
                                             {project.skills.map(skill => (
-                                                <span key={skill} className="bg-primary/5 text-primary px-2 py-0.5 rounded-md text-xs font-semibold">
+                                                <span key={skill} className="bg-primary text-white px-2 py-0.5 rounded-md text-xs font-semibold">
                                                     {skill}
                                                 </span>
                                             ))}

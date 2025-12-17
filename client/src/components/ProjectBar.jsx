@@ -153,12 +153,12 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tech Stack</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {project.skills.slice(0, 4).map((skill, i) => (
-                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded">
+                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-md">
                                         {skill}
                                     </span>
                                 ))}
                                 {project.skills.length > 4 && (
-                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded">
+                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">
                                         +{project.skills.length - 4}
                                     </span>
                                 )}
@@ -172,7 +172,7 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tags</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {project.tags.slice(0, 4).map((tag, i) => (
-                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-md">
                                         #{tag}
                                     </span>
                                 ))}
@@ -230,6 +230,7 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                                 e.stopPropagation();
                                 handleLike(e);
                             }}
+                            title={isLiked ? "Unlike Project" : "Like Project"}
                             className={`flex items-center gap-1.5 transition-colors ${isLiked ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}`}
                         >
                             <FiHeart size={18} className={isLiked ? 'fill-current' : ''} />
@@ -240,12 +241,13 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                             to={`/explore/${project._id}`}
                             onClick={(e) => e.stopPropagation()}
                             className="flex items-center gap-1.5 text-gray-400 hover:text-primary transition-colors"
+                            title="View Comments"
                         >
                             <FiMessageSquare size={18} />
                             <span className="text-sm font-medium">0</span>
                         </Link>
 
-                        <div className="flex items-center gap-1.5 text-gray-400">
+                        <div className="flex items-center gap-1.5 text-gray-400" title="Total Views">
                             <FiEye size={18} />
                             <span className="text-sm font-medium">{project.views || 0}</span>
                         </div>

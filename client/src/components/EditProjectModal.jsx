@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { FiX, FiUpload, FiTrash2, FiPlus } from 'react-icons/fi';
+import { FiX, FiUpload, FiTrash2, FiPlus, FiCpu, FiLoader } from 'react-icons/fi';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useDropzone } from 'react-dropzone';
 import CustomSelect from './CustomSelect';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const EditProjectModal = ({ project, onClose, onUpdate }) => {
     const [loading, setLoading] = useState(false);
@@ -24,6 +25,37 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
     const [errors, setErrors] = useState({});
     const [touched, setTouched] = useState({});
     const [wasValidated, setWasValidated] = useState(false);
+
+    // AI Generation State
+    const [showAiPrompt, setShowAiPrompt] = useState(false);
+    const [aiPrompt, setAiPrompt] = useState('');
+    const [aiLoading, setAiLoading] = useState(false);
+
+    const SUGGESTED_TAGS = ['Web App', 'Mobile App', 'AI/ML', 'Full Stack', 'Frontend', 'Backend', 'SaaS', 'E-commerce', 'Open Source', 'DevOps', 'Game Dev', 'Blockchain', 'UI/UX', 'Data Science', 'Education'];
+    const SUGGESTED_SKILLS = ['React', 'Node.js', 'Python', 'TypeScript', 'MongoDB', 'PostgreSQL', 'Tailwind', 'Next.js', 'Docker', 'AWS', 'Firebase', 'Flutter', 'Redux', 'GraphQL', 'Vue', 'Angular', 'Java', 'C++', 'Go', 'Rust'];
+
+    const handleAiGenerate = async (e) => {
+        if (e) e.preventDefault();
+        if (!aiPrompt.trim()) return;
+
+        setAiLoading(true);
+        try {
+            const token = localStorage.getItem('token');
+            const res = await axios.post('/api/ai/generate-description', { prompt: aiPrompt }, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            setFormData(prev => ({ ...prev, description: res.data.description }));
+            setShowAiPrompt(false);
+            setAiPrompt('');
+            toast.success('Description generated!');
+        } catch (error) {
+            console.error(error);
+            toast.error(error.response?.data?.message || 'Failed to generate description');
+        } finally {
+            setAiLoading(false);
+        }
+    };
 
     const onDrop = (acceptedFiles) => {
         setFiles(prev => [...prev, ...acceptedFiles]);
@@ -247,9 +279,57 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Description <span className="text-red-500">*</span>
-                            </label>
+                            <div className="flex justify-between items-center mb-1">
+                                <label className="block text-sm font-medium text-gray-700">
+                                    Description <span className="text-red-500">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowAiPrompt(!showAiPrompt)}
+                                    className="text-xs flex items-center gap-1 text-primary/90 hover:text-primary font-medium transition-colors"
+                                >
+                                    <FiCpu /> {showAiPrompt ? 'Cancel AI' : 'Generate with AI'}
+                                </button>
+                            </div>
+
+                            <AnimatePresence>
+                                {showAiPrompt && (
+                                    <motion.div
+                                        initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                                        animate={{ opacity: 1, height: 'auto', marginBottom: 12 }}
+                                        exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                                        style={{ overflow: 'hidden' }}
+                                        transition={{ duration: 0.4, ease: [0.04, 0.62, 0.23, 0.98] }}
+                                        className="bg-gray-50 rounded-lg border border-gray-200"
+                                    >
+                                        <div className="p-4">
+                                            <label className="block text-xs font-semibold text-gray-700 mb-2">
+                                                What is this project about? <span className="font-normal text-gray-500">(e.g. "A fitness tracker for gym junkies")</span>
+                                            </label>
+                                            <div className="flex gap-2">
+                                                <input
+                                                    type="text"
+                                                    value={aiPrompt}
+                                                    onChange={(e) => setAiPrompt(e.target.value)}
+                                                    placeholder="Type a short summary..."
+                                                    className="flex-1 text-sm px-3 py-2 rounded-md border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                                    onKeyDown={(e) => e.key === 'Enter' && handleAiGenerate(e)}
+                                                    autoFocus
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={handleAiGenerate}
+                                                    disabled={aiLoading || !aiPrompt.trim()}
+                                                    className="bg-primary/80 hover:bg-primary/90 text-white text-xs px-4 py-2 rounded-md font-medium hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm transition-all"
+                                                >
+                                                    {aiLoading ? <FiLoader className="animate-spin text-base" /> : <><FiCpu className="text-base" /> Generate</>}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+
                             <textarea
                                 name="description"
                                 value={formData.description}
@@ -257,7 +337,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 onBlur={handleBlur}
                                 required
                                 rows="4"
-                                className={`w-full px-4 py-2 rounded-lg border bg-white focus:ring-2 outline-none transition-all resize-none ${touched.description && errors.description ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : touched.description && !errors.description ? 'border-green-500 focus:border-green-500 focus:ring-green-200' : 'border-gray-300 focus:border-primary focus:ring-primary/20'}`}
+                                className={`w-full px-4 py-2 rounded-lg border bg-white focus:ring-2 outline-none transition-all custom-scrollbar resize-none ${touched.description && errors.description ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : touched.description && !errors.description ? 'border-green-500 focus:border-green-500 focus:ring-green-200' : 'border-gray-300 focus:border-primary focus:ring-primary/20'}`}
                                 placeholder="Describe your project..."
                             />
                             {touched.description && errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
@@ -286,7 +366,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                                 Tags <span className="text-red-500">*</span>
                             </label>
-                            <div className={`w-full px-3 py-2 rounded-lg border focus-within:ring-2 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 ${touched.tags && errors.tags ? 'border-red-500 focus-within:border-red-500 focus-within:ring-red-200' : touched.tags && formData.tags.length > 0 ? 'border-green-500 focus-within:border-green-500 focus-within:ring-green-200' : 'border-gray-300 focus-within:border-primary focus-within:ring-primary/20'}`}>
+                            <div className={`w-full px-3 py-2 pr-10 rounded-lg border focus-within:ring-2 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative ${touched.tags && errors.tags ? 'border-red-500 focus-within:border-red-500 focus-within:ring-red-200' : touched.tags && formData.tags.length > 0 ? 'border-green-500 focus-within:border-green-500 focus-within:ring-green-200' : 'border-gray-300 focus-within:border-primary focus-within:ring-primary/20'}`}>
                                 {formData.tags.map((tag, index) => (
                                     <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-700 text-sm rounded-md">
                                         {tag}
@@ -308,16 +388,37 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 <button
                                     type="button"
                                     onClick={addTag}
-                                    className="p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
                                 >
                                     <FiPlus size={18} />
                                 </button>
+                            </div>
+                            <div className="mt-2 text-xs text-gray-500 animate-in fade-in slide-in-from-top-1 duration-200">
+                                <p className="mb-1">Suggestions:</p>
+                                <div className="flex flex-wrap gap-2">
+                                    {SUGGESTED_TAGS.filter(t => !formData.tags.includes(t)).slice(0, 12).map(tag => (
+                                        <button
+                                            key={tag}
+                                            type="button"
+                                            onMouseDown={(e) => e.preventDefault()}
+                                            onClick={() => {
+                                                if (!formData.tags.includes(tag)) {
+                                                    setFormData(prev => ({ ...prev, tags: [...prev.tags, tag] }));
+                                                    setTagInput('');
+                                                }
+                                            }}
+                                            className="px-2 py-1 bg-gray-100 hover:bg-gray-200 hover:text-gray-900 text-gray-700 rounded-md transition-colors"
+                                        >
+                                            + {tag}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                             {touched.tags && errors.tags && <p className="text-red-500 text-xs mt-1">{errors.tags}</p>}
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">Skills / Tech Stack</label>
-                            <div className="w-full px-3 py-2 rounded-lg border border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all bg-white min-h-[42px] flex flex-wrap gap-2">
+                            <div className="w-full px-3 py-2 pr-10 rounded-lg border border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative">
                                 {formData.skills.map((skill, index) => (
                                     <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-primary text-white text-sm rounded-md">
                                         {skill}
@@ -338,10 +439,31 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 <button
                                     type="button"
                                     onClick={addSkill}
-                                    className="p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-primary hover:bg-gray-50 rounded-full transition-all"
                                 >
                                     <FiPlus size={18} />
                                 </button>
+                            </div>
+                            <div className="mt-2 text-xs text-gray-500 animate-in fade-in slide-in-from-top-1 duration-200">
+                                <p className="mb-1">Suggestions:</p>
+                                <div className="flex flex-wrap gap-2">
+                                    {SUGGESTED_SKILLS.filter(s => !formData.skills.includes(s)).slice(0, 12).map(skill => (
+                                        <button
+                                            key={skill}
+                                            type="button"
+                                            onMouseDown={(e) => e.preventDefault()}
+                                            onClick={() => {
+                                                if (!formData.skills.includes(skill)) {
+                                                    setFormData(prev => ({ ...prev, skills: [...prev.skills, skill] }));
+                                                    setSkillInput('');
+                                                }
+                                            }}
+                                            className="px-2 py-1 bg-primary hover:bg-primary/90  text-white rounded-md transition-colors"
+                                        >
+                                            + {skill}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     </div>

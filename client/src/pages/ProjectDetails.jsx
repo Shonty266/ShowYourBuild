@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { FiGithub, FiExternalLink, FiHeart, FiShare2, FiPlus, FiUser, FiCalendar, FiTag, FiEdit2, FiTrash2, FiLinkedin, FiTwitter, FiGlobe, FiMessageSquare, FiEye } from 'react-icons/fi';
+import { FiGithub, FiExternalLink, FiHeart, FiShare2, FiPlus, FiUser, FiCalendar, FiTag, FiEdit2, FiTrash2, FiLinkedin, FiTwitter, FiGlobe, FiMessageSquare, FiEye, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
 import EditProjectModal from '../components/EditProjectModal';
@@ -176,6 +176,16 @@ const ProjectDetails = () => {
         return getImageUrl(avatar);
     };
 
+    const nextImage = () => {
+        if (!project.images || project.images.length <= 1) return;
+        setActiveImage((prev) => (prev + 1) % project.images.length);
+    };
+
+    const prevImage = () => {
+        if (!project.images || project.images.length <= 1) return;
+        setActiveImage((prev) => (prev - 1 + project.images.length) % project.images.length);
+    };
+
     return (
         <motion.div
             initial={{ opacity: 0 }}
@@ -217,23 +227,7 @@ const ProjectDetails = () => {
 
                         {/* Action Buttons */}
                         <div className="flex flex-wrap gap-2">
-                            {user && !user.isAdmin && project.user && (project.user._id === user._id || project.user === user._id) && (
-                                <>
-                                    <button
-                                        onClick={() => setIsEditing(true)}
-                                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium bg-primary text-white hover:bg-primary/90 transition-all text-sm"
-                                    >
-                                        <FiEdit2 className="w-3.5 h-3.5" />
-                                        <span className="hidden sm:inline">Edit</span>
-                                    </button>
-                                    <button
-                                        onClick={() => setIsDeleteModalOpen(true)}
-                                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium bg-white text-red-600 border border-red-200 hover:bg-red-50 transition-all text-sm"
-                                    >
-                                        <FiTrash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                </>
-                            )}
+
                             <button
                                 onClick={handleLike}
                                 className={`flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium transition-all text-sm ${liked
@@ -250,10 +244,11 @@ const ProjectDetails = () => {
                             </div>
                             <button
                                 onClick={handleShare}
-                                className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
+                                className="flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition-all text-sm"
                                 title="Share"
                             >
                                 <FiShare2 className="w-4 h-4" />
+                                <span>Share</span>
                             </button>
                         </div>
                     </div>
@@ -268,10 +263,36 @@ const ProjectDetails = () => {
                                 <img
                                     src={getImageUrl(project.images[activeImage])}
                                     alt={project.title}
-                                    className="w-full h-full object-cover transition-transform duration-500 "
+                                    className="w-full h-full object-cover transition-transform duration-500"
                                 />
                             ) : (
                                 <div className="flex items-center justify-center h-full text-gray-400">No images available</div>
+                            )}
+
+                            {/* Navigation Arrows */}
+                            {project.images && project.images.length > 1 && (
+                                <>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            prevImage();
+                                        }}
+                                        className="absolute left-2 top-1/2 -translate-y-1/2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-all opacity-0 group-hover:opacity-100 backdrop-blur-sm"
+                                        aria-label="Previous Image"
+                                    >
+                                        <FiChevronLeft size={24} />
+                                    </button>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            nextImage();
+                                        }}
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-all opacity-0 group-hover:opacity-100 backdrop-blur-sm"
+                                        aria-label="Next Image"
+                                    >
+                                        <FiChevronRight size={24} />
+                                    </button>
+                                </>
                             )}
                         </div>
                         {/* Thumbnails */}
@@ -318,8 +339,7 @@ const ProjectDetails = () => {
                                         </h3>
                                         <div className="flex flex-wrap gap-1.5">
                                             {project.skills.map((skill, index) => (
-                                                <span key={`skill-${index}`} className="px-2.5 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold border border-primary/20 flex items-center gap-1">
-                                                    <div className="w-1 h-1 rounded-full bg-primary"></div>
+                                                <span key={`skill-${index}`} className="px-2.5 py-1 bg-primary text-white rounded-md text-xs font-semibold flex items-center gap-1">
                                                     {skill}
                                                 </span>
                                             ))}
@@ -342,8 +362,78 @@ const ProjectDetails = () => {
                                         </div>
                                     </div>
                                 )}
+                            </div>
 
+                            {/* Comment Section */}
+                            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                                <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                                    <div className="w-1 h-6 bg-primary rounded-full"></div>
+                                    Comments ({project.comments?.length || 0})
+                                </h3>
 
+                                {/* Comment Form */}
+                                {user ? (
+                                    <div className="mb-4">
+                                        <textarea
+                                            value={commentText}
+                                            onChange={(e) => setCommentText(e.target.value)}
+                                            placeholder="Share your thoughts..."
+                                            rows="3"
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none text-sm"
+                                        />
+                                        <div className="flex justify-end mt-3">
+                                            <button
+                                                onClick={handlePostComment}
+                                                disabled={commentLoading || !commentText.trim()}
+                                                className="px-6 py-2 bg-primary text-white rounded-lg hover:opacity-90 transition-all text-sm font-medium shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                                            >
+                                                {commentLoading ? 'Posting...' : 'Post Comment'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200 text-center">
+                                        <p className="text-gray-600 text-sm">
+                                            <a href="/login" className="text-primary font-semibold hover:underline">Sign in</a> to leave a comment
+                                        </p>
+                                    </div>
+                                )}
+
+                                {/* Comments List */}
+                                <div className="space-y-4">
+                                    {project.comments && project.comments.length > 0 ? (
+                                        [...project.comments].reverse().map((comment) => (
+                                            <div key={comment._id} className="border-b border-gray-100 pb-4 last:border-0">
+                                                <div className="flex items-start gap-3">
+                                                    <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 border border-gray-200">
+                                                        {comment.user?.avatar ? (
+                                                            <img
+                                                                src={getAvatarUrl(comment.user.avatar)}
+                                                                alt={comment.user.username}
+                                                                className="w-full h-full object-cover"
+                                                            />
+                                                        ) : (
+                                                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold">
+                                                                {comment.user?.username?.[0]?.toUpperCase() || 'U'}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="flex items-center gap-2 mb-1">
+                                                            <span className="font-semibold text-gray-900 text-sm">{comment.user?.username || 'Anonymous'}</span>
+                                                            <span className="text-xs text-gray-500">
+                                                                {formatCommentDate(comment.createdAt)}
+                                                            </span>
+                                                        </div>
+                                                        <p className="text-gray-600 text-sm font-semibold">{comment.text}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <p className="text-gray-500 text-center py-8 text-sm">No comments yet. Be the first to comment!</p>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
@@ -394,193 +484,92 @@ const ProjectDetails = () => {
                             </div>
 
 
-                            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md transition-shadow h-full">
-                                <h3 className="text-base font-bold text-gray-900 mb-1 flex items-center gap-2">
-                                    <div className="w-1 h-4 bg-primary rounded-full"></div>
-                                    Creator
-                                </h3>
-
-                                <Link to={user && project.user._id === user._id ? '/profile' : `/profile/${project.user._id}`} className="block -mx-2 px-2 py-2 rounded-lg hover:bg-gray-50 transition-colors group">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 border border-gray-200 group-hover:border-gray-300 transition-colors">
+                            <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow h-[280px] flex flex-col">
+                                <div className="h-20 bg-primary relative shrink-0">
+                                    <div className="absolute inset-0 bg-white/10" ></div>
+                                </div>
+                                <div className="px-4 pb-4 -mt-10 flex-1 flex flex-col items-center text-center">
+                                    <Link
+                                        to={user && project.user._id === user._id ? '/profile' : `/profile/${project.user._id}`}
+                                        title={"View Profile" || 'Unknown User'}
+                                        className="group flex flex-col items-center w-full rounded-xl p-2 transition-colors relative z-10"
+                                    >
+                                        <div className="w-20 h-20 rounded-full overflow-hidden bg-white border-4 border-white shadow-sm group-hover:scale-105 transition-transform">
                                             {project.user?.avatar ? (
                                                 <img src={getAvatarUrl(project.user.avatar)} alt={project.user.username} className="w-full h-full object-cover" />
                                             ) : (
-                                                <div className="w-full h-full flex items-center justify-center text-gray-400">
-                                                    <FiUser className="w-5 h-5" />
+                                                <div className="w-full h-full flex items-center justify-center bg-gray-50 text-gray-400">
+                                                    <FiUser className="w-8 h-8" />
                                                 </div>
                                             )}
                                         </div>
-                                        <div>
-                                            <p className="font-bold text-gray-900 text-sm group-hover:text-primary transition-colors">{project.user?.username || 'Unknown User'}</p>
-                                            {project.user?.bio && (
-                                                <p className="text-gray-500 text-xs mt-0.5 line-clamp-1">{project.user.bio}</p>
-                                            )}
-                                        </div>
-                                    </div>
-                                </Link>
 
-                                {/* Social Links */}
-                                <h5 className="text-xs font-semibold text-gray-400 mb-1 mt-1 uppercase tracking-widest">
-                                    Connect
-                                </h5>
-                                <div className="flex gap-2 ">
-                                    {project.user?.socialLinks?.github ? (
-                                        <a
-                                            href={project.user.socialLinks.github}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
-                                            title="GitHub"
-                                        >
-                                            <FiGithub className="w-4 h-4" />
-                                        </a>
-                                    ) : (
-                                        <button
-                                            disabled
-                                            className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 text-gray-300 cursor-not-allowed"
-                                            title="GitHub (Not available)"
-                                        >
-                                            <FiGithub className="w-4 h-4" />
-                                        </button>
-                                    )}
-
-                                    {project.user?.socialLinks?.linkedin ? (
-                                        <a
-                                            href={project.user.socialLinks.linkedin}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
-                                            title="LinkedIn"
-                                        >
-                                            <FiLinkedin className="w-4 h-4" />
-                                        </a>
-                                    ) : (
-                                        <button
-                                            disabled
-                                            className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 text-gray-300 cursor-not-allowed"
-                                            title="LinkedIn (Not available)"
-                                        >
-                                            <FiLinkedin className="w-4 h-4" />
-                                        </button>
-                                    )}
-
-                                    {project.user?.socialLinks?.twitter ? (
-                                        <a
-                                            href={project.user.socialLinks.twitter}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
-                                            title="Twitter"
-                                        >
-                                            <FiTwitter className="w-4 h-4" />
-                                        </a>
-                                    ) : (
-                                        <button
-                                            disabled
-                                            className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 text-gray-300 cursor-not-allowed"
-                                            title="Twitter (Not available)"
-                                        >
-                                            <FiTwitter className="w-4 h-4" />
-                                        </button>
-                                    )}
-                                    {project.user?.socialLinks?.website ? (
-                                        <a
-                                            href={project.user.socialLinks.website}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
-                                            title="website"
-                                        >
-                                            <FiGlobe className="w-4 h-4" />
-                                        </a>
-                                    ) : (
-                                        <button
-                                            disabled
-                                            className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 text-gray-300 cursor-not-allowed"
-                                            title="website (Not available)"
-                                        >
-                                            <FiGlobe className="w-4 h-4" />
-                                        </button>
-                                    )}
-                                </div>
-
-
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Comment Section */}
-                <div className="mt-4 bg-white rounded-xl border border-gray-200 shadow-sm p-6 mb-26 md:mb-2">
-                    <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                        <div className="w-1 h-6 bg-primary rounded-full"></div>
-                        Comments ({project.comments?.length || 0})
-                    </h3>
-
-                    {/* Comment Form */}
-                    {user ? (
-                        <div className="mb-4">
-                            <textarea
-                                value={commentText}
-                                onChange={(e) => setCommentText(e.target.value)}
-                                placeholder="Share your thoughts..."
-                                rows="3"
-                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none text-sm"
-                            />
-                            <div className="flex justify-end mt-3">
-                                <button
-                                    onClick={handlePostComment}
-                                    disabled={commentLoading || !commentText.trim()}
-                                    className="px-6 py-2 bg-primary text-white rounded-lg hover:opacity-90 transition-all text-sm font-medium shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    {commentLoading ? 'Posting...' : 'Post Comment'}
-                                </button>
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200 text-center">
-                            <p className="text-gray-600 text-sm">
-                                <a href="/login" className="text-primary font-semibold hover:underline">Sign in</a> to leave a comment
-                            </p>
-                        </div>
-                    )}
-
-                    {/* Comments List */}
-                    <div className="space-y-4">
-                        {project.comments && project.comments.length > 0 ? (
-                            [...project.comments].reverse().map((comment) => (
-                                <div key={comment._id} className="border-b border-gray-100 pb-4 last:border-0">
-                                    <div className="flex items-start gap-3">
-                                        <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 border border-gray-200">
-                                            {comment.user?.avatar ? (
-                                                <img
-                                                    src={getAvatarUrl(comment.user.avatar)}
-                                                    alt={comment.user.username}
-                                                    className="w-full h-full object-cover"
-                                                />
+                                        <div className="mt-2 w-full flex-1 overflow-hidden">
+                                            <h3 className="text-lg font-bold text-gray-900 group-hover:text-primary transition-colors block truncate px-2">
+                                                {project.user?.username || 'Unknown User'}
+                                            </h3>
+                                            {project.user?.bio ? (
+                                                <p className="text-gray-500 text-xs mt-1 line-clamp-3 max-w-[220px] mx-auto group-hover:text-gray-600 transition-colors">{project.user.bio}</p>
                                             ) : (
-                                                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold">
-                                                    {comment.user?.username?.[0]?.toUpperCase() || 'U'}
-                                                </div>
+                                                <p className="text-gray-400 text-xs mt-1 italic">No bio available</p>
                                             )}
                                         </div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <span className="font-semibold text-gray-900 text-sm">{comment.user?.username || 'Anonymous'}</span>
-                                                <span className="text-xs text-gray-500">
-                                                    {formatCommentDate(comment.createdAt)}
-                                                </span>
-                                            </div>
-                                            <p className="text-gray-600 text-sm font-semibold">{comment.text}</p>
+                                    </Link>
+
+                                    <div className="mt-auto w-full pt-3 border-t border-gray-50 shrink-0">
+                                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Connect</p>
+                                        <div className="flex justify-center gap-2">
+                                            {[
+                                                { key: 'github', Icon: FiGithub },
+                                                { key: 'linkedin', Icon: FiLinkedin },
+                                                { key: 'twitter', Icon: FiTwitter },
+                                                { key: 'website', Icon: FiGlobe }
+                                            ].map(({ key, Icon }) => {
+                                                const link = project.user?.socialLinks?.[key];
+                                                if (link) {
+                                                    return (
+                                                        <a
+                                                            key={key}
+                                                            href={link}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="p-2 text-gray-500 hover:text-white hover:bg-primary rounded-lg transition-all bg-gray-50 hover:shadow-md hover:-translate-y-0.5"
+                                                            title={key}
+                                                        >
+                                                            <Icon className="w-4 h-4" />
+                                                        </a>
+                                                    );
+                                                }
+                                                return (
+                                                    <div key={key} className="p-2 text-gray-300 bg-gray-50/50 rounded-lg cursor-not-allowed" title={`${key} (Not available)`}>
+                                                        <Icon className="w-4 h-4" />
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
                                     </div>
                                 </div>
-                            ))
-                        ) : (
-                            <p className="text-gray-500 text-center py-8 text-sm">No comments yet. Be the first to comment!</p>
-                        )}
+                            </div>
+
+                            {user && !user.isAdmin && project.user && (project.user._id === user._id || project.user === user._id) && (
+                                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-col gap-3">
+                                    <button
+                                        onClick={() => setIsEditing(true)}
+                                        className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium bg-primary text-white hover:opacity-90 transition-all shadow-sm group"
+                                    >
+                                        <FiEdit2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                                        Edit Project
+                                    </button>
+                                    <button
+                                        onClick={() => setIsDeleteModalOpen(true)}
+                                        className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium bg-white text-red-600 border border-red-200 hover:bg-red-50 transition-all shadow-sm group"
+                                    >
+                                        <FiTrash2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                                        Delete Project
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
 

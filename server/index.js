@@ -69,6 +69,7 @@ app.use(passport.session());
 app.use('/auth', require('./routes/authRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
+app.use('/api/ai', require('./routes/aiRoutes'));
 
 // Serve static files from uploads directory
 const path = require('path');

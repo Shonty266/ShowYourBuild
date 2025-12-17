@@ -26,7 +26,7 @@ const CustomSelect = ({ label, name, value, options, onChange, error, required }
 
     return (
         <div className="relative" ref={dropdownRef}>
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
                 {label} {required && <span className="text-red-500">*</span>}
             </label>
 
