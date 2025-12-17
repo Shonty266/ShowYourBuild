@@ -90,6 +90,21 @@ app.use((req, res) => {
     res.status(404).send(`Cannot ${req.method} ${req.url}`);
 });
 
+// Keep-alive Cron Job
+const cron = require('node-cron');
+const axios = require('axios');
+
+// Ping the server every 14 minutes to keep Render awake (it sleeps after 15 mins of inactivity)
+cron.schedule('*/14 * * * *', async () => {
+    try {
+        const url = `http://localhost:${PORT}`;
+        await axios.get(url);
+        console.log(`Self-ping successful at ${new Date().toISOString()}`);
+    } catch (error) {
+        console.error('Self-ping failed:', error.message);
+    }
+});
+
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
