@@ -1,7 +1,6 @@
-const { spawn } = require('child_process');
-const path = require('path');
+const axios = require('axios');
 
-exports.generateDescription = (req, res) => {
+exports.generateDescription = async (req, res) => {
     const { prompt } = req.body;
 
     if (!prompt) {
@@ -9,40 +8,42 @@ exports.generateDescription = (req, res) => {
     }
 
     try {
-        // Path to python executable - dynamically determine or default to system python
-        // On Render, we'll use system python. Locally, we might want venv if it exists, but we removed it.
-        // So we'll default to 'python3' (Linux/Mac) or 'python' (Windows)
-        const pythonExecutable = process.platform === 'win32' ? 'python' : 'python3';
-        const scriptPath = path.join(__dirname, '../ai/generate.py');
-
-        const pythonProcess = spawn(pythonExecutable, [scriptPath, prompt]);
-
-        let resultText = '';
-        let errorText = '';
-
-        pythonProcess.stdout.on('data', (data) => {
-            resultText += data.toString();
-        });
-
-        pythonProcess.stderr.on('data', (data) => {
-            errorText += data.toString();
-        });
-
-        pythonProcess.on('close', (code) => {
-            if (code !== 0) {
-                console.error('Python Error:', errorText);
-                return res.status(500).json({
-                    message: 'Failed to generate description. Ensure AI model dependencies are installed.'
-                });
+        // Use Hugging Face Inference API to avoid OOM on Render Free Tier
+        // Using a reliable, lightweight model
+        const response = await axios.post(
+            'https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.2',
+            {
+                inputs: `[INST] You are a technical writer. Write a clear, concise, and attractive 2-sentence project description for a project about: ${prompt} [/INST]`,
+                parameters: {
+                    max_new_tokens: 150,
+                    return_full_text: false,
+                    temperature: 0.7
+                }
+            },
+            {
+                headers: {
+                    'Authorization': `Bearer ${process.env.HF_API_TOKEN}`,
+                    'Content-Type': 'application/json'
+                }
             }
+        );
 
-            let finalDescription = resultText.trim();
-
-            res.status(200).json({ description: finalDescription });
-        });
+        if (response.data && response.data[0] && response.data[0].generated_text) {
+            return res.json({ description: response.data[0].generated_text.trim() });
+        } else {
+            throw new Error('No description generated');
+        }
 
     } catch (error) {
-        console.error('AI Controller Error:', error);
-        res.status(500).json({ message: 'Internal Server Error' });
+        console.error('AI Generation Error:', error.response?.data || error.message);
+        // Fallback or friendly error
+        if (error.response?.status === 503) {
+            return res.status(503).json({ message: 'AI model is currently loading, please try again in a moment.' });
+        }
+        if (error.response?.status === 401) {
+            console.error('Missing or invalid HF_API_TOKEN');
+            return res.status(500).json({ message: 'Server configuration error: AI service not authorized.' });
+        }
+        return res.status(500).json({ message: 'Failed to generate description' });
     }
 };
