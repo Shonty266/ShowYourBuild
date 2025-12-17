@@ -7,6 +7,11 @@ exports.generateDescription = async (req, res) => {
         return res.status(400).json({ message: 'Prompt is required' });
     }
 
+    if (!process.env.HF_API_TOKEN) {
+        console.error('HF_API_TOKEN is not set in environment variables');
+        return res.status(500).json({ message: 'Server Configuration Error: AI Token Missing' });
+    }
+
     try {
         // Use Hugging Face Inference API to avoid OOM on Render Free Tier
         // Using a reliable, lightweight model
