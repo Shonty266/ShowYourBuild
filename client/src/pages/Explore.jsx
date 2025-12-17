@@ -19,7 +19,13 @@ const Explore = () => {
     const [selectedSort, setSelectedSort] = useState('Latest');
     const [viewMode, setViewMode] = useState('list');
     const [showFilters, setShowFilters] = useState(false);
-    const [activeTab, setActiveTab] = useState('explore'); // 'explore' | 'foryou'
+    const [activeTab, setActiveTab] = useState(() => {
+        return sessionStorage.getItem('exploreTab') || 'explore';
+    });
+
+    useEffect(() => {
+        sessionStorage.setItem('exploreTab', activeTab);
+    }, [activeTab]);
 
     // Advanced search states
     const [showSuggestions, setShowSuggestions] = useState(false);

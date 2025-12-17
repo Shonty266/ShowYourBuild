@@ -291,17 +291,18 @@ const getPersonalizedFeed = async (req, res) => {
         // 1. Collect Signals
         const likedProjects = await Project.find({ likes: user._id });
 
-        // Gather Tags and Skills from Liked Projects (High Weight)
-        const likedTags = likedProjects.flatMap(p => p.tags || []);
-        const likedSkills = likedProjects.flatMap(p => p.skills || []);
+        // Gather Tags and Skills from Liked Projects (High Weight) - Normalize to lowercase
+        const likedTags = likedProjects.flatMap(p => p.tags || []).map(t => t.toLowerCase());
+        const likedSkills = likedProjects.flatMap(p => p.skills || []).map(s => s.toLowerCase());
 
         // Gather Tags and Skills from Seen Projects (Medium Weight)
         const seenProjects = user.seenProjects || [];
-        const seenTags = seenProjects.flatMap(p => p.tags || []);
-        const seenSkills = seenProjects.flatMap(p => p.skills || []);
+        const seenTags = seenProjects.flatMap(p => p.tags || []).map(t => t.toLowerCase());
+        const seenSkills = seenProjects.flatMap(p => p.skills || []).map(s => s.toLowerCase());
 
         // Profile Signals
-        const profession = user.profession ? [user.profession] : [];
+        const profession = user.profession ? user.profession.toLowerCase().split(' ') : [];
+        const goal = user.goal ? user.goal.toLowerCase().split(' ') : [];
 
         // 2. Aggregation Pipeline
         const recommendations = await Project.aggregate([
@@ -312,29 +313,47 @@ const getPersonalizedFeed = async (req, res) => {
             },
             {
                 $addFields: {
-                    projectTags: { $ifNull: ["$tags", []] },
-                    projectSkills: { $ifNull: ["$skills", []] },
-                    projectType: { $ifNull: ["$type", "Other"] }
+                    // Normalize project tags/skills to lowercase for comparison
+                    projectTagsLower: {
+                        $map: {
+                            input: { $ifNull: ["$tags", []] },
+                            as: "t",
+                            in: { $toLower: "$$t" }
+                        }
+                    },
+                    projectSkillsLower: {
+                        $map: {
+                            input: { $ifNull: ["$skills", []] },
+                            as: "s",
+                            in: { $toLower: "$$s" }
+                        }
+                    },
+                    projectTypeLower: { $toLower: { $ifNull: ["$type", "other"] } }
                 }
             },
             {
                 $addFields: {
                     // Overlap with Liked
-                    likedTagsMatch: { $size: { $setIntersection: ["$projectTags", likedTags] } },
-                    likedSkillsMatch: { $size: { $setIntersection: ["$projectSkills", likedSkills] } },
+                    likedTagsMatch: { $size: { $setIntersection: ["$projectTagsLower", likedTags] } },
+                    likedSkillsMatch: { $size: { $setIntersection: ["$projectSkillsLower", likedSkills] } },
 
                     // Overlap with Seen
-                    seenTagsMatch: { $size: { $setIntersection: ["$projectTags", seenTags] } },
-                    seenSkillsMatch: { $size: { $setIntersection: ["$projectSkills", seenSkills] } },
+                    seenTagsMatch: { $size: { $setIntersection: ["$projectTagsLower", seenTags] } },
+                    seenSkillsMatch: { $size: { $setIntersection: ["$projectSkillsLower", seenSkills] } },
 
-                    // Profile Match (Naive keyword matching in tags/type)
+                    // Profile Match (Tags matching profession or goal keywords)
                     professionMatch: {
                         $size: {
-                            $setIntersection: [
-                                { $map: { input: "$projectTags", as: "t", in: { $toLower: "$$t" } } },
-                                profession.map(p => p.toLowerCase())
-                            ]
+                            $setIntersection: ["$projectTagsLower", [...profession, ...goal]]
                         }
+                    },
+                    // Boost if project type matches profession words (e.g. "finance" in profession matches "Finance" type)
+                    typeMatch: {
+                        $cond: [
+                            { $in: ["$projectTypeLower", [...profession, ...goal]] },
+                            1,
+                            0
+                        ]
                     }
                 }
             },
@@ -347,6 +366,7 @@ const getPersonalizedFeed = async (req, res) => {
                             { $multiply: ["$seenTagsMatch", 1] },
                             { $multiply: ["$seenSkillsMatch", 1] },
                             { $multiply: ["$professionMatch", 5] },
+                            { $multiply: ["$typeMatch", 10] }, // Strong boost if category matches user goal
                             // Bonus for popularity
                             { $divide: ["$views", 100] }
                         ]
