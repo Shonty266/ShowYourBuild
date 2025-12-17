@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { FiUploadCloud, FiX, FiPlus, FiCpu, FiLoader } from 'react-icons/fi';
 import toast from 'react-hot-toast';
@@ -11,8 +11,45 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const CreateProject = () => {
 
-    const SUGGESTED_TAGS = ['Web App', 'Mobile App', 'AI/ML', 'Full Stack', 'Frontend', 'Backend', 'SaaS', 'E-commerce', 'Open Source', 'DevOps', 'Game Dev', 'Blockchain', 'UI/UX', 'Data Science', 'Education'];
-    const SUGGESTED_SKILLS = ['React', 'Node.js', 'Python', 'TypeScript', 'MongoDB', 'PostgreSQL', 'Tailwind', 'Next.js', 'Docker', 'AWS', 'Firebase', 'Flutter', 'Redux', 'GraphQL', 'Vue', 'Angular', 'Java', 'C++', 'Go', 'Rust'];
+    const [projects, setProjects] = useState([]);
+
+    useEffect(() => {
+        const fetchProjects = async () => {
+            try {
+                const { data } = await axios.get('/api/projects');
+                setProjects(data);
+            } catch (error) {
+                console.error('Error fetching projects:', error);
+            }
+        };
+        fetchProjects();
+    }, []);
+
+    // Extract all unique tech stack from projects
+    const SUGGESTED_SKILLS = useMemo(() => {
+        const techs = new Set();
+        projects.forEach(project => {
+            project.skills?.forEach(skill => techs.add(skill));
+        });
+        // Default skills if none found
+        if (techs.size === 0) {
+            return ['React', 'Node.js', 'Python', 'TypeScript', 'MongoDB', 'PostgreSQL', 'Tailwind', 'Next.js', 'Docker', 'AWS', 'Firebase', 'Flutter', 'Redux', 'GraphQL', 'Vue', 'Angular', 'Java', 'C++', 'Go', 'Rust'];
+        }
+        return Array.from(techs).sort();
+    }, [projects]);
+
+    // Extract all unique tags from projects
+    const SUGGESTED_TAGS = useMemo(() => {
+        const tags = new Set();
+        projects.forEach(project => {
+            project.tags?.forEach(tag => tags.add(tag));
+        });
+        // Default tags if none found
+        if (tags.size === 0) {
+            return ['Web App', 'Mobile App', 'AI/ML', 'Full Stack', 'Frontend', 'Backend', 'SaaS', 'E-commerce', 'Open Source', 'DevOps', 'Game Dev', 'Blockchain', 'UI/UX', 'Data Science', 'Education'];
+        }
+        return Array.from(tags).sort();
+    }, [projects]);
 
     const navigate = useNavigate();
     const [formData, setFormData] = useState({
@@ -174,7 +211,7 @@ const CreateProject = () => {
         setAiLoading(true);
         try {
             // Using withCredentials true if needed, though usually axios defaults are set globally
-            const response = await axios.post('http://localhost:5000/api/ai/generate-description',
+            const response = await axios.post('/api/ai/generate-description',
                 { prompt: aiPrompt },
                 { withCredentials: true }
             );
