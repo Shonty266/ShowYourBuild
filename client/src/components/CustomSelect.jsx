@@ -26,14 +26,14 @@ const CustomSelect = ({ label, name, value, options, onChange, error, required }
 
     return (
         <div className="relative" ref={dropdownRef}>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700">
                 {label} {required && <span className="text-red-500">*</span>}
             </label>
 
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full px-4 py-2.5 rounded-lg border bg-white flex items-center justify-between transition-all duration-200 outline-none ${isOpen
+                className={`w-full px-4 py-2.5 rounded-lg border bg-white mt-1 flex items-center justify-between transition-all duration-200 outline-none ${isOpen
                     ? 'border-primary ring-2 ring-primary/20'
                     : 'border-gray-300 hover:border-gray-400'
                     } ${error ? 'border-red-500' : ''}`}

@@ -295,6 +295,9 @@ const getPersonalizedFeed = async (req, res) => {
         const likedTags = likedProjects.flatMap(p => p.tags || []).map(t => t.toLowerCase());
         const likedSkills = likedProjects.flatMap(p => p.skills || []).map(s => s.toLowerCase());
 
+        // Collaborative Filtering: Get users who liked what we liked
+        const similarUserIds = [...new Set(likedProjects.flatMap(p => p.likes))].filter(id => id.toString() !== user._id.toString());
+
         // Gather Tags and Skills from Seen Projects (Medium Weight)
         const seenProjects = user.seenProjects || [];
         const seenTags = seenProjects.flatMap(p => p.tags || []).map(t => t.toLowerCase());
@@ -328,7 +331,11 @@ const getPersonalizedFeed = async (req, res) => {
                             in: { $toLower: "$$s" }
                         }
                     },
-                    projectTypeLower: { $toLower: { $ifNull: ["$type", "other"] } }
+                    projectTypeLower: { $toLower: { $ifNull: ["$type", "other"] } },
+                    // Calculate Age in Days
+                    ageInDays: {
+                        $divide: [{ $subtract: [new Date(), "$createdAt"] }, 1000 * 60 * 60 * 24]
+                    }
                 }
             },
             {
@@ -354,6 +361,16 @@ const getPersonalizedFeed = async (req, res) => {
                             1,
                             0
                         ]
+                    },
+                    // Collaborative Match: How many "similar users" liked this project?
+                    collaborativeMatch: {
+                        $size: {
+                            $setIntersection: ["$likes", similarUserIds]
+                        }
+                    },
+                    // Recency Score (Decay): 20 points for new, decays over time. (1/(x+1)) curve
+                    recencyScore: {
+                        $divide: [20, { $add: ["$ageInDays", 1] }]
                     }
                 }
             },
@@ -367,6 +384,8 @@ const getPersonalizedFeed = async (req, res) => {
                             { $multiply: ["$seenSkillsMatch", 1] },
                             { $multiply: ["$professionMatch", 5] },
                             { $multiply: ["$typeMatch", 10] }, // Strong boost if category matches user goal
+                            { $multiply: ["$collaborativeMatch", 4] }, // Boost from similar users
+                            "$recencyScore", // Add freshness score
                             // Bonus for popularity
                             { $divide: ["$views", 100] }
                         ]

@@ -324,9 +324,9 @@ const Explore = () => {
 
                 {/* Advanced Search and Filters Bar */}
                 <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 ">
-                    <div className="flex flex-col lg:flex-row  gap-4">
+                    <div className="flex flex-col lg:flex-row items-center gap-4">
                         {/* Advanced Search with Autocomplete */}
-                        <div className="flex-1 relative" ref={searchInputRef}>
+                        <div className="flex-1 relative mt-1" ref={searchInputRef}>
                             <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10" size={20} />
                             <input
                                 type="text"
@@ -454,20 +454,20 @@ const Explore = () => {
                         </div>
 
                         {/* View Mode Toggle */}
-                        <div className="flex gap-2 bg-gray-100 p-1 rounded-lg hidden lg:flex">
+                        <div className="flex gap-2 bg-gray-100 p-1.5 mt-1 rounded-lg hidden lg:flex">
                             <button
                                 onClick={() => setViewMode('grid')}
                                 className={`p-2 rounded transition-colors ${viewMode === 'grid' ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                                 title="Grid View"
                             >
-                                <FiGrid size={18} />
+                                <FiGrid size={19} />
                             </button>
                             <button
                                 onClick={() => setViewMode('list')}
                                 className={`p-2 rounded transition-colors ${viewMode === 'list' ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                                 title="List View"
                             >
-                                <FiList size={18} />
+                                <FiList size={19} />
                             </button>
                         </div>
 
