@@ -153,7 +153,7 @@ const AdminLayout = () => {
     return (
         <div className="flex min-h-screen bg-gray-50">
             {/* Sidebar - Hidden on Mobile */}
-            <div className={`hidden md:block fixed inset-y-0 left-0 z-10 bg-white border-r border-gray-100 transform transition-all duration-500 ease-in-out 
+            <div className={`hidden md:block fixed inset-y-0 left-0 z-40 bg-white border-r border-gray-100 transform transition-all duration-500 ease-in-out 
                 ${isDesktopCollapsed ? 'md:w-20' : 'md:w-64'}
                 md:fixed md:top-16 md:h-[calc(100vh-4rem)] md:translate-x-0 overflow-visible`}
             >
@@ -181,7 +181,7 @@ const AdminLayout = () => {
                         </div>
                     </div>
 
-                    <nav className="flex-1 px-4 space-y-2 overflow-y-auto overflow-x-hidden custom-scrollbar">
+                    <nav className="flex-1 px-4 space-y-2 overflow-visible">
                         {navItems.map((item) => (
                             <NavLink
                                 key={item.path}
@@ -199,7 +199,7 @@ const AdminLayout = () => {
 
                                 {/* Custom Tooltip */}
                                 {isDesktopCollapsed && (
-                                    <div className="absolute left-full ml-6 px-3 py-2 bg-gray-800 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap pointer-events-none before:content-[''] before:absolute before:top-1/2 before:-left-1 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-gray-800">
+                                    <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap pointer-events-none before:content-[''] before:absolute before:top-1/2 before:-left-1 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-gray-800">
                                         {item.label}
                                     </div>
                                 )}
