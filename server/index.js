@@ -17,7 +17,7 @@ connectDB();
 const allowedOrigins = [
     'http://localhost:5173',
     'http://localhost:5174',
-    'https://share-your-build.netlify.app'
+    'https://show-your-build.netlify.app'
 ];
 
 app.use(cors({
