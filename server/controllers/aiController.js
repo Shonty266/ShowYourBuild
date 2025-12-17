@@ -9,8 +9,10 @@ exports.generateDescription = (req, res) => {
     }
 
     try {
-        // Path to python executable in the venv
-        const pythonExecutable = path.join(__dirname, '../ai/venv/Scripts/python.exe');
+        // Path to python executable - dynamically determine or default to system python
+        // On Render, we'll use system python. Locally, we might want venv if it exists, but we removed it.
+        // So we'll default to 'python3' (Linux/Mac) or 'python' (Windows)
+        const pythonExecutable = process.platform === 'win32' ? 'python' : 'python3';
         const scriptPath = path.join(__dirname, '../ai/generate.py');
 
         const pythonProcess = spawn(pythonExecutable, [scriptPath, prompt]);
