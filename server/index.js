@@ -17,7 +17,8 @@ connectDB();
 const allowedOrigins = [
     'http://localhost:5173',
     'http://localhost:5174',
-    'https://show-your-build.netlify.app'
+    'https://show-your-build.netlify.app',
+    'https://www.show-your-build.netlify.app'
 ];
 
 app.use(cors({
@@ -25,11 +26,13 @@ app.use(cors({
         // Allow requests with no origin (like mobile apps or curl requests)
         if (!origin) return callback(null, true);
 
-        if (allowedOrigins.indexOf(origin) === -1) {
-            const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
-            return callback(new Error(msg), false);
+        // Check against allowed origins or allow Netlify deploy previews
+        if (allowedOrigins.indexOf(origin) !== -1 || origin.endsWith('--show-your-build.netlify.app')) {
+            return callback(null, true);
         }
-        return callback(null, true);
+
+        const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
+        return callback(new Error(msg), false);
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
