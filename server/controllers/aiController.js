@@ -16,7 +16,7 @@ exports.generateDescription = async (req, res) => {
         // Use Hugging Face Inference API to avoid OOM on Render Free Tier
         // Using a reliable, lightweight model
         const response = await axios.post(
-            'https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.2',
+            'https://router.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.2',
             {
                 inputs: `[INST] You are a technical writer. Write a clear, concise, and attractive 2-sentence project description for a project about: ${prompt} [/INST]`,
                 parameters: {
