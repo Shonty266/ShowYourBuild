@@ -193,7 +193,7 @@ const ProjectDetails = () => {
             transition={{ duration: 0.5 }}
             className="min-h-screen bg-gray-50"
         >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-30 md:pb-12">
                 {/* Header Section */}
                 <PageHeader
                     title="Project Details"
