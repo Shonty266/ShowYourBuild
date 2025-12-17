@@ -24,7 +24,7 @@ exports.generateDescription = async (req, res) => {
             const response = await result.response;
             return res.json({ description: response.text().trim() });
         } catch (flashError) {
-            console.warn('Gemini 2.0 Flash failed, falling back to exp:', flashError.message);
+            console.warn('Gemini 2.5 Flash failed, falling back to exp:', flashError.message);
             // Fallback to experimental model
             model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
             const result = await model.generateContent(aiPrompt);
