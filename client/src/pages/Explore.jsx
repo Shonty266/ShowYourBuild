@@ -290,7 +290,7 @@ const Explore = () => {
                 />
 
                 {/* Tabs */}
-                <div className="flex justify-center mb-6">
+                <div className="flex justify-center mb-4">
                     <div className="bg-white p-1 rounded-xl shadow-sm border border-gray-200 inline-flex">
                         <button
                             onClick={() => setActiveTab('explore')}

@@ -175,7 +175,7 @@ const AdminLayout = () => {
                                 {isDesktopCollapsed ? <FiChevronsRight size={20} /> : <FiChevronsLeft size={20} />}
                             </button>
                             {/* Tooltip */}
-                            <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-800 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap pointer-events-none">
+                            <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-800 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-[60] whitespace-nowrap pointer-events-none">
                                 {isDesktopCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
                             </div>
                         </div>
