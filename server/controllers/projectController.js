@@ -37,7 +37,7 @@ const createProject = async (req, res) => {
             return res.status(400).json({ message: 'Please upload at least one image' });
         }
 
-        const images = req.files.map(file => file.path); // Cloudinary URLs
+        const images = req.files.map(file => file.path);
 
         const project = await Project.create({
             user: req.user._id,

@@ -165,7 +165,7 @@ const Explore = () => {
 
     useEffect(() => {
         fetchProjects();
-    }, [activeTab]); // Fetch when tab changes
+    }, [activeTab]);
 
     const fetchProjects = async () => {
         setLoading(true);
@@ -173,7 +173,6 @@ const Explore = () => {
             let endpoint = '/api/projects';
             if (activeTab === 'foryou') {
                 if (!user) {
-                    // Should generally be handled by the UI block, but safety check
                     setLoading(false);
                     return;
                 }
@@ -185,7 +184,6 @@ const Explore = () => {
         } catch (error) {
             console.error('Error fetching projects:', error);
             toast.error(activeTab === 'foryou' ? 'Failed to load personalized feed' : 'Failed to load projects');
-            // If feed fails, maybe fallback to explore?
             if (activeTab === 'foryou') {
                 setActiveTab('explore');
             }
@@ -236,32 +234,52 @@ const Explore = () => {
     };
 
     // Filter and sort projects
-    const filteredProjects = projects
-        .filter(project => {
-            const matchesSearch = project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                project.user?.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                project.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
-                project.skills?.some(skill => skill.toLowerCase().includes(searchQuery.toLowerCase()));
+    const filteredProjects = useMemo(() => {
+        return projects
+            .filter(project => {
+                const matchesSearch = project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    project.user?.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    project.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
+                    project.skills?.some(skill => skill.toLowerCase().includes(searchQuery.toLowerCase()));
 
-            const matchesSector = selectedSector === 'All' || project.type === selectedSector;
-            return matchesSearch && matchesSector;
-        })
-        .sort((a, b) => {
-            switch (selectedSort) {
-                case 'Trending':
-                case 'Most Liked':
-                    return (b.likes?.length || 0) - (a.likes?.length || 0);
-                case 'Oldest':
-                    return new Date(a.createdAt) - new Date(b.createdAt);
-                case 'Latest':
-                default:
-                    // If For You, the API already sorted by score, so maybe we shouldn't resort unless user asks?
-                    // But users might want to sort the recommended feed by date too.
-                    // For now, let's keep the client-side sorting as it gives control.
-                    return new Date(b.createdAt) - new Date(a.createdAt);
-            }
-        });
+                const matchesSector = selectedSector === 'All' || project.type === selectedSector;
+                return matchesSearch && matchesSector;
+            })
+            .sort((a, b) => {
+                switch (selectedSort) {
+                    case 'Trending':
+                    case 'Most Liked':
+                        return (b.likes?.length || 0) - (a.likes?.length || 0);
+                    case 'Oldest':
+                        return new Date(a.createdAt) - new Date(b.createdAt);
+                    case 'Latest':
+                    default:
+                        // If For You, the API already sorted by score, so maybe we shouldn't resort unless user asks?
+                        // But users might want to sort the recommended feed by date too.
+                        // For now, let's keep the client-side sorting as it gives control.
+                        return new Date(b.createdAt) - new Date(a.createdAt);
+                }
+            });
+    }, [projects, searchQuery, selectedSector, selectedSort]);
+
+    // Lazy Loading State
+    const [visibleCount, setVisibleCount] = useState(12);
+
+    // Reset visible count when filters change
+    useEffect(() => {
+        setVisibleCount(12);
+    }, [searchQuery, selectedSector, selectedSort, activeTab]);
+
+    const displayedProjects = useMemo(() => {
+        return filteredProjects.slice(0, visibleCount);
+    }, [filteredProjects, visibleCount]);
+
+    const loadMore = () => {
+        if (visibleCount < filteredProjects.length) {
+            setVisibleCount(prev => prev + 12);
+        }
+    };
 
     const containerVariants = {
         hidden: { opacity: 0 },
@@ -476,10 +494,6 @@ const Explore = () => {
 
                     </div>
 
-
-
-
-
                     {/* Active Filters Summary */}
                     {(searchQuery || selectedSector !== 'All') && (
                         <div className="mt-4 pt-4 border-t border-gray-200">
@@ -552,7 +566,7 @@ const Explore = () => {
                                         exit={{ opacity: 0, y: -20, transition: { duration: 0.2 } }}
                                     >
                                         <AnimatePresence mode="popLayout">
-                                            {filteredProjects.map((project) => (
+                                            {displayedProjects.map((project) => (
                                                 <motion.div
                                                     key={project._id}
                                                     layout
@@ -565,6 +579,17 @@ const Explore = () => {
                                                     />
                                                 </motion.div>
                                             ))}
+                                            {visibleCount < filteredProjects.length && (
+                                                <motion.div
+                                                    initial={{ opacity: 0 }}
+                                                    whileInView={{ opacity: 1 }}
+                                                    viewport={{ once: false, amount: 0.1 }}
+                                                    onViewportEnter={loadMore}
+                                                    className="w-full py-4 flex justify-center"
+                                                >
+                                                    <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+                                                </motion.div>
+                                            )}
                                         </AnimatePresence>
                                     </motion.div>
                                 ) : (
@@ -578,7 +603,7 @@ const Explore = () => {
                                         exit={{ opacity: 0, y: -20, transition: { duration: 0.2 } }}
                                     >
                                         <AnimatePresence mode="popLayout">
-                                            {filteredProjects.map((project) => {
+                                            {displayedProjects.map((project) => {
                                                 const isLiked = user && project.likes?.includes(user._id);
 
                                                 return (
@@ -597,6 +622,7 @@ const Explore = () => {
                                                                     <img
                                                                         src={project.images[0]}
                                                                         alt={project.title}
+                                                                        loading="lazy"
                                                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                                                     />
                                                                 ) : (
@@ -743,6 +769,18 @@ const Explore = () => {
                                                     </motion.div>
                                                 );
                                             })}
+                                            {visibleCount < filteredProjects.length && (
+                                                <motion.div
+                                                    initial={{ opacity: 0 }}
+                                                    whileInView={{ opacity: 1 }}
+                                                    viewport={{ once: false, amount: 0.1 }}
+                                                    onViewportEnter={loadMore}
+                                                    key="loader"
+                                                    className="col-span-full w-full py-8 flex justify-center"
+                                                >
+                                                    <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+                                                </motion.div>
+                                            )}
                                         </AnimatePresence>
                                     </motion.div>
                                 )}
