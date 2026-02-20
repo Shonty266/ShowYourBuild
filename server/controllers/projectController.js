@@ -10,7 +10,7 @@ const createProject = async (req, res) => {
         if (req.user.isAdmin) {
             return res.status(403).json({ message: 'Admins cannot create projects' });
         }
-        const { title, description, liveLink, githubLink, type } = req.body;
+        const { title, description, liveLink, githubLink, type, teammates } = req.body;
 
         // Parse tags and skills (they might come as strings if sent via FormData)
         let tags = req.body.tags;
@@ -32,6 +32,15 @@ const createProject = async (req, res) => {
             }
         }
 
+        let parsedTeammates = [];
+        if (teammates) {
+            try {
+                parsedTeammates = typeof teammates === 'string' ? JSON.parse(teammates) : teammates;
+            } catch (e) {
+                console.error('Error parsing teammates:', e);
+            }
+        }
+
         // Handle images
         if (!req.files || req.files.length === 0) {
             return res.status(400).json({ message: 'Please upload at least one image' });
@@ -48,8 +57,29 @@ const createProject = async (req, res) => {
             skills,
             liveLink,
             githubLink,
-            images
+            images,
+            teammates: parsedTeammates.map(t => ({
+                user: t.user,
+                role: t.role,
+                status: 'pending'
+            }))
         });
+
+        // Create notifications for teammates
+        console.log('[createProject] project.teammates:', JSON.stringify(project.teammates));
+        if (project.teammates && project.teammates.length > 0) {
+            const notifications = project.teammates.map(t => ({
+                recipient: t.user,
+                sender: req.user._id,
+                project: project._id,
+                type: 'collaboration'
+            }));
+            console.log('[createProject] Inserting notifications:', JSON.stringify(notifications));
+            const inserted = await Notification.insertMany(notifications);
+            console.log('[createProject] Notifications inserted:', inserted.length);
+        } else {
+            console.log('[createProject] No teammates, skipping notifications');
+        }
 
         res.status(201).json(project);
     } catch (error) {
@@ -65,6 +95,7 @@ const getProjects = async (req, res) => {
     try {
         const projects = await Project.find()
             .populate('user', 'username avatar email')
+            .populate('teammates.user', 'username avatar profession')
             .sort({ createdAt: -1 });
         res.json(projects);
     } catch (error) {
@@ -78,7 +109,14 @@ const getProjects = async (req, res) => {
 // @access  Public
 const getUserProjects = async (req, res) => {
     try {
-        const projects = await Project.find({ user: req.params.userId })
+        const projects = await Project.find({
+            $or: [
+                { user: req.params.userId },
+                { teammates: { $elemMatch: { user: req.params.userId, status: 'accepted' } } }
+            ]
+        })
+            .populate('user', 'username avatar')
+            .populate('teammates.user', 'username avatar profession bio')
             .sort({ createdAt: -1 });
         res.json(projects);
     } catch (error) {
@@ -161,12 +199,16 @@ const updateProject = async (req, res) => {
             return res.status(404).json({ message: 'Project not found' });
         }
 
-        // Check user ownership
-        if (project.user.toString() !== req.user._id.toString()) {
+        // Check user ownership OR accepted collaborator
+        const isOwner = project.user.toString() === req.user._id.toString();
+        const isCollaborator = project.teammates?.some(
+            t => t.user.toString() === req.user._id.toString() && t.status === 'accepted'
+        );
+        if (!isOwner && !isCollaborator) {
             return res.status(401).json({ message: 'User not authorized' });
         }
 
-        const { title, description, liveLink, githubLink, type, tags, skills } = req.body;
+        const { title, description, liveLink, githubLink, type, tags, skills, teammates } = req.body;
 
         project.title = title || project.title;
         project.description = description || project.description;
@@ -195,6 +237,47 @@ const updateProject = async (req, res) => {
                 }
             } else {
                 project.skills = skills;
+            }
+        }
+
+        if (teammates) {
+            try {
+                const newTeammatesList = typeof teammates === 'string' ? JSON.parse(teammates) : teammates;
+
+                // Identify truly new teammates (those not already in the project.teammates)
+                const existingTeammateIds = project.teammates.map(t => t.user.toString());
+                const trulyNewTeammates = newTeammatesList.filter(t => !existingTeammateIds.includes((t.user._id || t.user).toString()));
+
+                // Process them: set status to pending for new ones, keep status for existing ones
+                const updatedTeammates = newTeammatesList.map(t => {
+                    const userId = (t.user._id || t.user).toString();
+                    const existing = project.teammates.find(et => et.user.toString() === userId);
+                    return {
+                        user: userId,
+                        role: t.role || 'Collaborator',
+                        status: existing ? existing.status : 'pending'
+                    };
+                });
+
+                project.teammates = updatedTeammates;
+
+                // Send notifications only to truly new teammates
+                console.log('[updateProject] trulyNewTeammates:', JSON.stringify(trulyNewTeammates));
+                if (trulyNewTeammates.length > 0) {
+                    const notifications = trulyNewTeammates.map(t => ({
+                        recipient: t.user._id || t.user,
+                        sender: req.user._id,
+                        project: project._id,
+                        type: 'collaboration'
+                    }));
+                    console.log('[updateProject] Inserting notifications:', JSON.stringify(notifications));
+                    const inserted = await Notification.insertMany(notifications);
+                    console.log('[updateProject] Notifications inserted:', inserted.length);
+                } else {
+                    console.log('[updateProject] No new teammates to notify');
+                }
+            } catch (e) {
+                console.error('Error parsing teammates in update:', e);
             }
         }
 
@@ -240,6 +323,7 @@ const getProjectById = async (req, res) => {
     try {
         const project = await Project.findById(req.params.id)
             .populate('user', 'username avatar bio socialLinks')
+            .populate('teammates.user', 'username avatar bio profession socialLinks')
             .populate('comments.user', 'username avatar');
         if (!project) {
             return res.status(404).json({ message: 'Project not found' });
@@ -396,7 +480,10 @@ const getPersonalizedFeed = async (req, res) => {
             { $limit: 20 }
         ]);
 
-        const populatedFeed = await Project.populate(recommendations, { path: 'user', select: 'username avatar' });
+        const populatedFeed = await Project.populate(recommendations, [
+            { path: 'user', select: 'username avatar' },
+            { path: 'teammates.user', select: 'username avatar profession' }
+        ]);
         res.json(populatedFeed);
 
     } catch (error) {
@@ -542,6 +629,39 @@ const getRecommendations = async (req, res) => {
     }
 };
 
+// @desc    Respond to collaboration request
+// @route   PUT /api/projects/:id/teammates/respond
+// @access  Private
+const respondToCollaboration = async (req, res) => {
+    try {
+        const { status } = req.body;
+        if (!['accepted', 'declined'].includes(status)) {
+            return res.status(400).json({ message: 'Invalid status' });
+        }
+
+        const project = await Project.findById(req.params.id);
+        if (!project) {
+            return res.status(404).json({ message: 'Project not found' });
+        }
+
+        const teammate = project.teammates.find(
+            t => t.user.toString() === req.user._id.toString()
+        );
+
+        if (!teammate) {
+            return res.status(403).json({ message: 'You are not a collaborator on this project' });
+        }
+
+        teammate.status = status;
+        await project.save();
+
+        res.json({ message: `Collaboration ${status}`, project });
+    } catch (error) {
+        console.error('Error responding to collaboration:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
 module.exports = {
     createProject,
     getProjects,
@@ -553,5 +673,6 @@ module.exports = {
     addComment,
     incrementView,
     getRecommendations,
-    getPersonalizedFeed
+    getPersonalizedFeed,
+    respondToCollaboration
 };

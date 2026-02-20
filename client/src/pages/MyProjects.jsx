@@ -11,6 +11,53 @@ import ConfirmationModal from '../components/ConfirmationModal';
 import EditProjectModal from '../components/EditProjectModal';
 import { motion } from 'framer-motion';
 
+const MyProjectsSkeleton = () => (
+    <div className="min-h-screen bg-gray-50 pb-26 md:pb-4 animate-pulse">
+        <div className="w-full px-4 md:px-6 py-6 font-primary">
+            {/* Header Skeleton */}
+            <div className="flex justify-between items-center mb-10">
+                <div className="space-y-3">
+                    <div className="h-10 bg-gray-200 rounded-lg w-48"></div>
+                    <div className="h-4 bg-gray-100 rounded w-64"></div>
+                </div>
+                <div className="h-10 bg-gray-200 rounded-lg w-32 hidden sm:block"></div>
+            </div>
+
+            {/* Project List Skeleton - Matching ProjectBar */}
+            <div className="space-y-4">
+                {[1, 2, 3, 4].map(i => (
+                    <div key={i} className="flex flex-col sm:flex-row gap-6 bg-white p-5 rounded-2xl border border-gray-100 shadow-sm overflow-hidden h-auto">
+                        <div className="w-full sm:w-80 h-56 sm:h-64 bg-gray-200 rounded-xl shrink-0"></div>
+                        <div className="flex-1 space-y-4 flex flex-col justify-center py-2">
+                            <div className="flex justify-between items-start">
+                                <div className="space-y-2 w-full">
+                                    <div className="h-4 bg-gray-100 rounded w-32 mb-2"></div>
+                                    <div className="h-8 bg-gray-200 rounded-lg w-2/3"></div>
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <div className="h-4 bg-gray-100 rounded w-full"></div>
+                                <div className="h-4 bg-gray-100 rounded w-4/5"></div>
+                            </div>
+                            <div className="mt-auto pt-6 flex items-center justify-between border-t border-gray-50">
+                                <div className="flex gap-4">
+                                    <div className="h-4 bg-gray-50 rounded w-12"></div>
+                                    <div className="h-4 bg-gray-50 rounded w-16"></div>
+                                </div>
+                                <div className="flex gap-4">
+                                    <div className="h-6 bg-gray-200 rounded-full w-14"></div>
+                                    <div className="h-6 bg-gray-200 rounded-full w-14"></div>
+                                    <div className="h-6 bg-gray-200 rounded-full w-14"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    </div>
+);
+
 const MyProjects = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -74,7 +121,7 @@ const MyProjects = () => {
         setProjectToEdit(null);
     };
 
-    if (loading) return <Loader />;
+    if (loading) return <MyProjectsSkeleton />;
 
     return (
         <motion.div
@@ -83,7 +130,7 @@ const MyProjects = () => {
             transition={{ duration: 0.5 }}
             className="min-h-screen bg-gray-50 pb-26 md:pb-4"
         >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="w-full px-4 md:px-6 py-6">
                 <PageHeader
                     title="My Projects"
                     subtitle="Manage and update your shared projects."

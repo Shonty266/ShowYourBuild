@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { FiX, FiUpload, FiTrash2, FiPlus, FiCpu, FiLoader } from 'react-icons/fi';
+import { FiX, FiUpload, FiTrash2, FiPlus, FiCpu, FiLoader, FiArrowLeft, FiArrowRight, FiUsers, FiSearch, FiBriefcase, FiCheck } from 'react-icons/fi';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useDropzone } from 'react-dropzone';
 import CustomSelect from './CustomSelect';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, Reorder } from 'framer-motion';
 
 const EditProjectModal = ({ project, onClose, onUpdate }) => {
     const [loading, setLoading] = useState(false);
@@ -16,8 +16,12 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
         skills: project.skills || [],
         liveLink: project.liveLink || '',
         githubLink: project.githubLink || '',
-        type: project.type || 'Other'
+        type: project.type || 'Other',
+        teammates: project.teammates || []
     });
+    const [teammateSearch, setTeammateSearch] = useState('');
+    const [teammateSearchResults, setTeammateSearchResults] = useState([]);
+    const [isSearchingTeammates, setIsSearchingTeammates] = useState(false);
     const [files, setFiles] = useState([]);
     const [existingImages, setExistingImages] = useState(project.images || []);
     const [tagInput, setTagInput] = useState('');
@@ -31,8 +35,22 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
     const [aiPrompt, setAiPrompt] = useState('');
     const [aiLoading, setAiLoading] = useState(false);
 
-    const SUGGESTED_TAGS = ['Web App', 'Mobile App', 'AI/ML', 'Full Stack', 'Frontend', 'Backend', 'SaaS', 'E-commerce', 'Open Source', 'DevOps', 'Game Dev', 'Blockchain', 'UI/UX', 'Data Science', 'Education'];
-    const SUGGESTED_SKILLS = ['React', 'Node.js', 'Python', 'TypeScript', 'MongoDB', 'PostgreSQL', 'Tailwind', 'Next.js', 'Docker', 'AWS', 'Firebase', 'Flutter', 'Redux', 'GraphQL', 'Vue', 'Angular', 'Java', 'C++', 'Go', 'Rust'];
+    const SUGGESTED_TAGS = [
+        'Web App', 'Mobile App', 'AI/ML', 'SaaS', 'E-commerce',
+        'UI/UX Design', 'Logo Design', 'Illustration', 'Motion Graphics', 'Photography', 'Videography', 'Cinematography',
+        'Home Decor', 'Renovation', 'Commercial Space', 'Sustainable Design', 'Landscape',
+        'Digital Marketing', 'Content Strategy', 'Growth Hacking', 'Campaign',
+        'Hardware Build', 'IoT', 'DIY', 'Robotics', 'Crafts', 'Recipes', 'Culinary',
+        'Short Story', 'Technical Writing', 'Poetry', 'Research'
+    ];
+    const SUGGESTED_SKILLS = [
+        'React', 'Node.js', 'Python', 'TypeScript', 'MongoDB', 'PostgreSQL', 'Tailwind',
+        'Photoshop', 'Illustrator', 'Figma', 'Lightroom', 'Premiere Pro', 'After Effects', 'DaVinci Resolve',
+        'AutoCAD', 'SketchUp', 'Revit', 'V-Ray', '3ds Max', 'Blender', 'Rhino',
+        'SEO', 'Google Ads', 'Meta Ads', 'Copywriting', 'Social Media',
+        'Arduino', 'Raspberry Pi', 'Soldering', 'PCB Design',
+        'Creative Writing', 'Blogging', 'Photography', 'Videography', 'Portraiture', 'Color Grading', 'Cooking', 'Baking'
+    ];
 
     const handleAiGenerate = async (e) => {
         if (e) e.preventDefault();
@@ -75,6 +93,24 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
 
     const removeExistingImage = (index) => {
         setExistingImages(prev => prev.filter((_, i) => i !== index));
+    };
+
+    const moveExistingImage = (index, direction) => {
+        const newImages = [...existingImages];
+        const newIndex = direction === 'left' ? index - 1 : index + 1;
+        if (newIndex >= 0 && newIndex < newImages.length) {
+            [newImages[index], newImages[newIndex]] = [newImages[newIndex], newImages[index]];
+            setExistingImages(newImages);
+        }
+    };
+
+    const moveNewFile = (index, direction) => {
+        const newFiles = [...files];
+        const newIndex = direction === 'left' ? index - 1 : index + 1;
+        if (newIndex >= 0 && newIndex < newFiles.length) {
+            [newFiles[index], newFiles[newIndex]] = [newFiles[newIndex], newFiles[index]];
+            setFiles(newFiles);
+        }
     };
 
     const handleCloseModal = () => {
@@ -168,6 +204,49 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
         }));
     };
 
+    const handleTeammateSearch = async (query) => {
+        setTeammateSearch(query);
+        if (query.length < 2) {
+            setTeammateSearchResults([]);
+            return;
+        }
+
+        setIsSearchingTeammates(true);
+        try {
+            const { data } = await axios.get(`/auth/search?q=${query}`);
+            setTeammateSearchResults(data);
+        } catch (error) {
+            console.error('Teammate search error:', error);
+        } finally {
+            setIsSearchingTeammates(false);
+        }
+    };
+
+    const addTeammate = (user) => {
+        // Safely get the ID regardless of whether existing teammates have user as object or string
+        const alreadyAdded = formData.teammates.find(t => {
+            const existingId = t.user?._id || t.user;
+            return existingId?.toString() === user._id?.toString();
+        });
+        if (alreadyAdded) {
+            toast.error('User already added');
+            return;
+        }
+        setFormData(prev => ({
+            ...prev,
+            teammates: [...prev.teammates, { user, role: 'Collaborator', status: 'pending' }]
+        }));
+        setTeammateSearch('');
+        setTeammateSearchResults([]);
+    };
+
+    const removeTeammate = (userId) => {
+        setFormData(prev => ({
+            ...prev,
+            teammates: prev.teammates.filter(t => t.user._id !== userId)
+        }));
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setWasValidated(true);
@@ -219,6 +298,10 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
         data.append('liveLink', formData.liveLink);
         data.append('githubLink', formData.githubLink);
         data.append('type', formData.type);
+        data.append('teammates', JSON.stringify(formData.teammates.map(t => ({
+            user: t.user?._id || t.user,
+            role: t.role
+        }))));
 
         // Append kept existing images
         data.append('existingImages', JSON.stringify(existingImages));
@@ -311,7 +394,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                                     type="text"
                                                     value={aiPrompt}
                                                     onChange={(e) => setAiPrompt(e.target.value)}
-                                                    placeholder="Type a short summary..."
+                                                    placeholder="Enter summary..."
                                                     className="flex-1 text-sm px-3 py-2 rounded-md border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                                                     onKeyDown={(e) => e.key === 'Enter' && handleAiGenerate(e)}
                                                     autoFocus
@@ -338,7 +421,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 required
                                 rows="4"
                                 className={`w-full px-4 py-2 rounded-lg border bg-white focus:ring-2 outline-none transition-all custom-scrollbar resize-none ${touched.description && errors.description ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : touched.description && !errors.description ? 'border-green-500 focus:border-green-500 focus:ring-green-200' : 'border-gray-300 focus:border-primary focus:ring-primary/20'}`}
-                                placeholder="Describe your project..."
+                                placeholder="Enter description..."
                             />
                             {touched.description && errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
                         </div>
@@ -349,7 +432,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                             label="Project Sector"
                             name="type"
                             value={formData.type}
-                            options={['Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Other']}
+                            options={['Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Design', 'Graphic Design', 'UI/UX Design', 'Illustration', 'Animation', 'Game Development', 'Software', 'Hardware', 'AI/ML', 'Robotics', 'IoT', 'Architecture', 'Interior Design', 'Fashion', 'Art', 'Photography', 'Videography', 'Music', 'Writing', 'Marketing', 'Content Creation', 'Branding', 'Culinary', 'Lifestyle', 'Engineering', 'Crafts', 'Other']}
                             onChange={(e) => {
                                 handleChange(e);
                                 setTouched(prev => ({ ...prev, type: true }));
@@ -383,7 +466,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                     onBlur={() => setTouched(prev => ({ ...prev, tags: true }))}
                                     enterKeyHint="enter"
                                     className="flex-1 bg-transparent outline-none min-w-[80px] text-sm"
-                                    placeholder={formData.tags.length === 0 ? "Type and press Enter..." : ""}
+                                    placeholder={formData.tags.length === 0 ? "Enter tag..." : ""}
                                 />
                                 <button
                                     type="button"
@@ -417,7 +500,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                             {touched.tags && errors.tags && <p className="text-red-500 text-xs mt-1">{errors.tags}</p>}
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Skills / Tech Stack</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Skills & Tools Used</label>
                             <div className="w-full px-3 py-2 pr-10 rounded-lg border border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative">
                                 {formData.skills.map((skill, index) => (
                                     <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-primary text-white text-sm rounded-md">
@@ -434,7 +517,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                     onKeyDown={handleSkillKeyDown}
                                     enterKeyHint="enter"
                                     className="flex-1 bg-transparent outline-none min-w-[80px] text-sm"
-                                    placeholder={formData.skills.length === 0 ? "e.g. React..." : ""}
+                                    placeholder={formData.skills.length === 0 ? "Enter skill or tool..." : ""}
                                 />
                                 <button
                                     type="button"
@@ -471,24 +554,24 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                     {/* Links */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Live Demo URL</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Live Demo / Portfolio URL</label>
                             <input
                                 type="url"
                                 name="liveLink"
                                 value={formData.liveLink}
                                 onChange={handleChange}
-                                placeholder="https://..."
+                                placeholder="Enter live or portfolio link"
                                 className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">GitHub URL</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Project Assets / Source</label>
                             <input
                                 type="url"
                                 name="githubLink"
                                 value={formData.githubLink}
                                 onChange={handleChange}
-                                placeholder="https://github.com/..."
+                                placeholder="Enter project or source link"
                                 className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                             />
                         </div>
@@ -500,29 +583,52 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
 
                         {/* Existing Images Preview */}
                         {existingImages.length > 0 && (
-                            <div className="flex gap-2 mb-4 overflow-x-auto pb-2">
-                                {existingImages.map((img, i) => (
-                                    <div key={i} className="relative w-20 h-20 shrink-0 group">
-                                        <img
-                                            src={img}
-                                            alt="Existing"
-                                            className="w-full h-full object-cover rounded-lg border border-gray-200"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => removeExistingImage(i)}
-                                            className="absolute top-1 right-1 bg-white/90 text-red-500 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-white"
+                            <div className="space-y-2 mb-4">
+                                <p className="text-[10px] text-gray-500 italic">Drag existing images to reorder</p>
+                                <Reorder.Group
+                                    axis="x"
+                                    values={existingImages}
+                                    onReorder={setExistingImages}
+                                    className="flex gap-2 overflow-x-auto pb-2 custom-scrollbar"
+                                >
+                                    {existingImages.map((img, i) => (
+                                        <Reorder.Item
+                                            key={img}
+                                            value={img}
+                                            className="relative w-20 h-20 shrink-0 group rounded-lg overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing"
                                         >
-                                            <FiTrash2 size={12} />
-                                        </button>
-                                    </div>
-                                ))}
+                                            <img
+                                                src={img}
+                                                alt="Existing"
+                                                className="w-full h-full object-cover pointer-events-none"
+                                            />
+                                            <div className="absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 p-0.5 rounded-full backdrop-blur-sm">
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        removeExistingImage(i);
+                                                    }}
+                                                    className="text-white hover:text-red-400 p-1"
+                                                    title="Remove"
+                                                >
+                                                    <FiTrash2 size={10} />
+                                                </button>
+                                            </div>
+                                            {i === 0 && (
+                                                <div className="absolute bottom-0 left-0 right-0 bg-primary/80 text-white text-[8px] py-0.5 text-center font-bold">
+                                                    Main
+                                                </div>
+                                            )}
+                                        </Reorder.Item>
+                                    ))}
+                                </Reorder.Group>
                             </div>
                         )}
 
                         <div
                             {...getRootProps()}
-                            className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${files.length > 0 ? 'border-black bg-gray-50' : 'border-gray-300 hover:border-black'
+                            className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${files.length > 0 ? 'border-primary bg-primary/5' : 'border-gray-300 hover:border-primary'
                                 }`}
                         >
                             <input {...getInputProps()} />
@@ -534,27 +640,134 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
 
                         {/* New Files Preview */}
                         {files.length > 0 && (
-                            <div className="mt-4 grid grid-cols-4 gap-4">
-                                {files.map((file, index) => (
-                                    <div key={index} className="relative group">
-                                        <img
-                                            src={URL.createObjectURL(file)}
-                                            alt="Preview"
-                                            className="w-full h-20 object-cover rounded-lg"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => removeFile(index)}
-                                            className="absolute top-1 right-1 bg-white/90 text-red-500 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-white"
+                            <div className="mt-4 space-y-2">
+                                <p className="text-[10px] text-gray-500 italic">Drag new images to reorder</p>
+                                <Reorder.Group
+                                    axis="x"
+                                    values={files}
+                                    onReorder={setFiles}
+                                    className="grid grid-cols-4 gap-4"
+                                >
+                                    {files.map((file, index) => (
+                                        <Reorder.Item
+                                            key={file.name + file.size + index}
+                                            value={file}
+                                            className="relative group rounded-lg overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing"
                                         >
-                                            <FiTrash2 size={12} />
-                                        </button>
-                                    </div>
-                                ))}
+                                            <img
+                                                src={URL.createObjectURL(file)}
+                                                alt="Preview"
+                                                className="w-full h-20 object-cover pointer-events-none"
+                                            />
+                                            <div className="absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 p-0.5 rounded-full backdrop-blur-sm">
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        removeFile(index);
+                                                    }}
+                                                    className="text-white hover:text-red-400 p-1"
+                                                    title="Remove"
+                                                >
+                                                    <FiTrash2 size={10} />
+                                                </button>
+                                            </div>
+                                        </Reorder.Item>
+                                    ))}
+                                </Reorder.Group>
                             </div>
                         )}
-                    </div>
+                    </div>                    {/* Teammates Management */}
+                    <div className="pt-6 border-t border-gray-100">
+                        <label className="block text-sm font-medium text-gray-700">
+                            Teammate Management
+                        </label>
+                        <p className="text-xs text-gray-500 mb-3">Add or remove collaborators for this project.</p>
 
+                        <div className="space-y-4">
+                            <div className="relative">
+                                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
+                                <input
+                                    type="text"
+                                    value={teammateSearch}
+                                    onChange={(e) => handleTeammateSearch(e.target.value)}
+                                    placeholder="Search collaborators..."
+                                    className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-sm"
+                                />
+                                {isSearchingTeammates && (
+                                    <FiLoader className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-primary" size={14} />
+                                )}
+
+                                <AnimatePresence>
+                                    {teammateSearchResults.length > 0 && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: -5 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: -5 }}
+                                            className="absolute z-50 left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden"
+                                        >
+                                            {teammateSearchResults.map(u => (
+                                                <button
+                                                    key={u._id}
+                                                    type="button"
+                                                    onClick={() => addTeammate(u)}
+                                                    className="w-full px-4 py-2 flex items-center gap-3 hover:bg-gray-50 transition-colors border-b last:border-0 border-gray-50 text-left"
+                                                >
+                                                    <img
+                                                        src={u.avatar || `https://ui-avatars.com/api/?name=${u.username}&background=random`}
+                                                        alt={u.username}
+                                                        className="w-7 h-7 rounded-full border border-gray-100"
+                                                    />
+                                                    <div className="flex-1">
+                                                        <div className="text-sm font-bold text-gray-900">{u.username}</div>
+                                                        <div className="text-[10px] text-gray-500 uppercase">{u.profession || 'Creator'}</div>
+                                                    </div>
+                                                    <FiPlus className="text-primary" size={14} />
+                                                </button>
+                                            ))}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {formData.teammates.map((teammate) => (
+                                    <div key={teammate.user._id || teammate.user} className="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-center gap-3 group">
+                                        <img
+                                            src={teammate.user.avatar || `https://ui-avatars.com/api/?name=${teammate.user.username || 'User'}&background=random`}
+                                            alt="Teammate"
+                                            className="w-9 h-9 rounded-full border border-white shadow-sm"
+                                        />
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center justify-between mb-0.5">
+                                                <span className="text-xs font-bold text-gray-900 truncate">
+                                                    {teammate.user.username || 'Collaborator'}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeTeammate(teammate.user._id || teammate.user)}
+                                                    className="text-gray-400 hover:text-red-500 transition-colors"
+                                                >
+                                                    <FiX size={12} />
+                                                </button>
+                                            </div>
+                                            <div className="flex items-center gap-1.5">
+                                                <FiBriefcase className="text-primary" size={8} />
+                                                <span className="text-[9px] font-black text-primary uppercase tracking-widest">
+                                                    Collaborator
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                                {formData.teammates.length === 0 && (
+                                    <div className="sm:col-span-2 py-3 px-4 rounded-xl border border-dashed border-gray-200 text-center">
+                                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Solo Project</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
 
 
                     {/* Actions */}

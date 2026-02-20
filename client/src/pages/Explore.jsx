@@ -2,13 +2,67 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { FiHeart, FiMessageSquare, FiSearch, FiFilter, FiX, FiClock, FiTrendingUp, FiGrid, FiList, FiGithub, FiExternalLink, FiCode, FiEye, FiZap } from 'react-icons/fi';
+import { FiHeart, FiMessageSquare, FiSearch, FiFilter, FiX, FiClock, FiTrendingUp, FiGrid, FiList, FiLayers, FiExternalLink, FiCode, FiEye, FiZap } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
 import CustomSelect from '../components/CustomSelect';
 import PageHeader from '../components/PageHeader';
 import ProjectBar from '../components/ProjectBar';
+
+const ExploreSkeleton = () => (
+    <div className="w-full px-4 md:px-6 py-6 font-primary animate-pulse">
+        {/* Header Skeleton */}
+        <div className="h-10 bg-gray-200 rounded-lg w-1/3 mb-4"></div>
+        <div className="h-4 bg-gray-200 rounded w-1/4 mb-10"></div>
+
+        {/* Tabs Skeleton */}
+        <div className="flex justify-center mb-6">
+            <div className="bg-white p-1 rounded-xl shadow-sm border border-gray-100 inline-flex">
+                <div className="h-10 bg-gray-200 rounded-lg w-32"></div>
+                <div className="h-10 bg-gray-100 rounded-lg w-32 ml-1"></div>
+            </div>
+        </div>
+
+        {/* Search Bar Skeleton */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-4">
+            <div className="flex flex-col lg:flex-row items-center gap-4">
+                <div className="h-11 bg-gray-100 rounded-lg w-full lg:flex-1"></div>
+                <div className="h-11 bg-gray-100 rounded-lg w-full lg:w-48"></div>
+                <div className="h-11 bg-gray-100 rounded-lg w-full lg:w-48"></div>
+            </div>
+        </div>
+
+        {/* List Skeleton - Horizontal Cards */}
+        <div className="space-y-4">
+            {[1, 2, 3, 4, 5].map(i => (
+                <div key={i} className="flex flex-col md:flex-row gap-6 bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+                    <div className="w-full md:w-80 aspect-video md:h-48 bg-gray-200 rounded-xl shrink-0"></div>
+                    <div className="flex-1 space-y-4 flex flex-col justify-center">
+                        <div className="flex justify-between items-start">
+                            <div className="h-8 bg-gray-200 rounded-lg w-2/3"></div>
+                            <div className="h-6 bg-gray-100 rounded-full w-20"></div>
+                        </div>
+                        <div className="space-y-2">
+                            <div className="h-4 bg-gray-100 rounded w-full"></div>
+                            <div className="h-4 bg-gray-100 rounded w-4/5"></div>
+                        </div>
+                        <div className="pt-4 flex items-center justify-between border-t border-gray-50">
+                            <div className="flex gap-2">
+                                <div className="h-8 bg-gray-50 rounded-lg w-24"></div>
+                                <div className="h-8 bg-gray-50 rounded-lg w-24"></div>
+                            </div>
+                            <div className="flex gap-2">
+                                <div className="h-9 bg-gray-200 rounded-full w-9"></div>
+                                <div className="h-9 bg-gray-200 rounded-full w-9"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    </div>
+);
 
 const Explore = () => {
     const { user } = useAuth();
@@ -34,7 +88,7 @@ const Explore = () => {
     const searchInputRef = useRef(null);
     const suggestionsRef = useRef(null);
 
-    const sectors = ['All', 'Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Other'];
+    const sectors = ['All', 'Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Design', 'Graphic Design', 'UI/UX Design', 'Illustration', 'Animation', 'Game Development', 'Software', 'Hardware', 'AI/ML', 'Robotics', 'IoT', 'Architecture', 'Interior Design', 'Fashion', 'Art', 'Photography', 'Videography', 'Music', 'Writing', 'Marketing', 'Content Creation', 'Branding', 'Culinary', 'Lifestyle', 'Engineering', 'Crafts', 'Other'];
     const sortOptions = ['Latest', 'Trending', 'Most Liked', 'Oldest'];
 
     // Load search history from localStorage on mount
@@ -296,7 +350,7 @@ const Explore = () => {
         show: { opacity: 1, y: 0 }
     };
 
-    if (loading) return <Loader />;
+    if (loading) return <ExploreSkeleton />;
 
     return (
         <motion.div
@@ -305,7 +359,7 @@ const Explore = () => {
             transition={{ duration: 0.5 }}
             className="min-h-screen bg-gray-50"
         >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="w-full px-4 md:px-6 py-6">
                 {/* Header */}
                 <PageHeader
                     title="Explore Projects"
@@ -673,7 +727,7 @@ const Explore = () => {
                                                                     {/* Tech Stack / Skills */}
                                                                     {project.skills && project.skills.length > 0 && (
                                                                         <div className="flex items-start gap-2">
-                                                                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tech Stack</span>
+                                                                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Skills & Tools</span>
                                                                             <div className="flex flex-wrap gap-1.5">
                                                                                 {project.skills.slice(0, 4).map((skill, i) => (
                                                                                     <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-md">
@@ -720,9 +774,9 @@ const Explore = () => {
                                                                                 rel="noopener noreferrer"
                                                                                 onClick={(e) => e.stopPropagation()}
                                                                                 className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all"
-                                                                                title="View Code"
+                                                                                title="Project Assets"
                                                                             >
-                                                                                <FiGithub size={16} />
+                                                                                <FiLayers size={16} />
                                                                             </a>
                                                                         )}
                                                                         {project.liveLink && (

@@ -18,7 +18,7 @@ const projectSchema = new mongoose.Schema({
     type: {
         type: String,
         required: true,
-        enum: ['Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Other'],
+        enum: ['Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Design', 'Marketing', 'Content Creation', 'Architecture', 'Interior Design', 'Hardware', 'Software', 'Writing', 'Art', 'Photography', 'Videography', 'Fashion', 'Music', 'Culinary', 'Lifestyle', 'Engineering', 'Other'],
         default: 'Other'
     },
     tags: [{
@@ -64,7 +64,19 @@ const projectSchema = new mongoose.Schema({
     views: {
         type: Number,
         default: 0
-    }
+    },
+    teammates: [{
+        user: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User'
+        },
+        role: String,
+        status: {
+            type: String,
+            enum: ['pending', 'accepted', 'declined'],
+            default: 'pending'
+        }
+    }]
 }, {
     timestamps: true
 });

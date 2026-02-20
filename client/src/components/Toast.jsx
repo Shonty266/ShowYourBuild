@@ -15,6 +15,7 @@ const Toast = () => {
                     fontSize: '14px',
                     fontWeight: '500',
                     boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)',
+                    z: 99999,
                 },
                 success: {
                     iconTheme: {

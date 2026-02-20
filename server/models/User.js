@@ -40,7 +40,12 @@ const userSchema = new mongoose.Schema({
         twitter: { type: String, default: "" },
         linkedin: { type: String, default: "" },
         github: { type: String, default: "" },
-        website: { type: String, default: "" }
+        website: { type: String, default: "" },
+        instagram: { type: String, default: "" },
+        behance: { type: String, default: "" },
+        dribbble: { type: String, default: "" },
+        youtube: { type: String, default: "" },
+        devto: { type: String, default: "" }
     },
     provider: {
         type: String,

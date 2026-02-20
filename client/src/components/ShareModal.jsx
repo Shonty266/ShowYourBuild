@@ -110,7 +110,7 @@ const ShareModal = ({ isOpen, onClose, shareUrl, title }) => {
         : "animate-out slide-out-to-bottom md:zoom-out-95";
 
     return (
-        <div className={`fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-end md:items-center justify-center ${backdropAnimation} duration-200`}>
+        <div className={`fixed inset-0 z-[999] bg-black/60 backdrop-blur-sm flex items-end md:items-center justify-center ${backdropAnimation} duration-200`}>
             <div
                 ref={modalRef}
                 className={`bg-white w-full md:w-[500px] rounded-t-2xl md:rounded-2xl shadow-2xl p-6 ${modalAnimation} duration-300`}

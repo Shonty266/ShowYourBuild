@@ -14,6 +14,7 @@ router.get('/user/:userId', getUserProjects);
 router.put('/:id/like', protect, toggleLike);
 router.put('/:id', protect, upload.array('images', 5), require('../controllers/projectController').updateProject);
 router.delete('/:id', protect, require('../controllers/projectController').deleteProject);
+router.put('/:id/teammates/respond', protect, require('../controllers/projectController').respondToCollaboration);
 router.post('/:id/comment', protect, require('../controllers/projectController').addComment);
 router.get('/:id/recommendations', getRecommendations);
 

@@ -319,13 +319,24 @@ const logout = (req, res) => {
 const googleLogin = async (req, res) => {
     const { code } = req.body;
     try {
+        const clientId = process.env.GOOGLE_CLIENT_ID;
+        const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+        const redirectUri = `${process.env.CLIENT_URL}/auth/callback/google`;
+
+        console.log('--- Google Login Debug ---');
+        console.log('Client ID:', clientId ? 'Found' : 'Missing');
+        console.log('Redirect URI:', redirectUri);
+        // Do not log the secret for security, but check if it exists
+        console.log('Client Secret:', clientSecret ? 'Found' : 'Missing');
+        console.log('Code received:', code ? 'Yes' : 'No');
+
         // Exchange code for tokens
         const { data } = await axios.post('https://oauth2.googleapis.com/token', {
-            client_id: process.env.GOOGLE_CLIENT_ID,
-            client_secret: process.env.GOOGLE_CLIENT_SECRET,
+            client_id: clientId,
+            client_secret: clientSecret,
             code,
             grant_type: 'authorization_code',
-            redirect_uri: `${process.env.CLIENT_URL}/auth/callback/google`
+            redirect_uri: redirectUri
         });
 
         const { access_token, id_token } = data;
@@ -374,7 +385,7 @@ const googleLogin = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Google login error:', error.response?.data || error.message);
+        console.error('Google login error (detailed):', error.response?.data || error.message);
         const errorMessage = error.response?.data?.error_description || error.response?.data?.error || error.message;
         res.status(400).json({ message: `Google login failed: ${errorMessage}` });
     }
@@ -560,6 +571,30 @@ const deleteUser = async (req, res) => {
     }
 };
 
+// @desc    Search users
+// @route   GET /auth/search
+// @access  Private
+const searchUsers = async (req, res) => {
+    try {
+        const query = req.query.q;
+        if (!query) return res.json([]);
+
+        const users = await User.find({
+            $or: [
+                { username: { $regex: query, $options: 'i' } },
+                { email: { $regex: query, $options: 'i' } }
+            ]
+        })
+            .select('_id username email avatar profession')
+            .limit(10);
+
+        res.json(users);
+    } catch (error) {
+        console.error('Search error:', error);
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
 module.exports = {
     register,
     login,
@@ -572,5 +607,6 @@ module.exports = {
     verifyOtp,
     resendOtp,
     getAllUsers,
-    deleteUser
+    deleteUser,
+    searchUsers
 };

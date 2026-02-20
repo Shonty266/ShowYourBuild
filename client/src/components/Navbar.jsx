@@ -34,8 +34,8 @@ const Navbar = () => {
     useEffect(() => {
         if (user) {
             fetchNotifications();
-            // Poll for notifications every 60 seconds
-            const interval = setInterval(fetchNotifications, 60000);
+            // Poll for notifications every 15 seconds for timely collaboration invites
+            const interval = setInterval(fetchNotifications, 15000);
             return () => clearInterval(interval);
         }
     }, [user]);
@@ -58,6 +58,30 @@ const Navbar = () => {
             toast.success('All marked as read');
         } catch (error) {
             toast.error('Failed to mark read');
+        }
+    };
+
+    const handleCollaborationResponse = async (projectId, status, notificationId) => {
+        try {
+            await axios.put(`/api/projects/${projectId}/teammates/respond`, { status });
+
+            // Mark notification as read
+            await axios.put(`/api/notifications/${notificationId}/read`);
+
+            // Update local state
+            setNotifications(prev => prev.map(n =>
+                n._id === notificationId ? { ...n, read: true } : n
+            ));
+            setUnreadCount(prev => Math.max(0, prev - 1));
+
+            if (status === 'accepted') {
+                toast.success('Project accepted! It will now show on your profile.');
+            } else {
+                toast.success('Collaboration declined.');
+            }
+        } catch (error) {
+            console.error('Error responding to collaboration:', error);
+            toast.error('Failed to respond to invitation');
         }
     };
 
@@ -148,7 +172,7 @@ const Navbar = () => {
                                             notifications.map((notification) => (
                                                 <div
                                                     key={notification._id}
-                                                    className={`px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0 relative ${!notification.read ? 'bg-blue-50/30' : ''}`}
+                                                    className={`px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0 relative ${!notification.read ? (notification.type === 'collaboration' ? 'bg-violet-50/40' : 'bg-blue-50/30') : ''}`}
                                                 >
                                                     <div className="flex gap-3">
                                                         <Link to={`/profile/${notification.sender?._id}`}>
@@ -166,12 +190,29 @@ const Navbar = () => {
                                                                 {notification.type === 'like' && ' liked your project '}
                                                                 {notification.type === 'comment' && ' commented on your project '}
                                                                 {notification.type === 'signup' && ' joined the platform'}
+                                                                {notification.type === 'collaboration' && ' invited you to collaborate on '}
                                                                 {notification.project && (
                                                                     <span className="font-medium text-primary truncate block sm:inline">
                                                                         {notification.project.title}
                                                                     </span>
                                                                 )}
                                                             </p>
+                                                            {notification.type === 'collaboration' && !notification.read && (
+                                                                <div className="mt-2 flex gap-2" onClick={e => e.stopPropagation()}>
+                                                                    <button
+                                                                        onClick={(e) => { e.stopPropagation(); handleCollaborationResponse(notification.project?._id, 'accepted', notification._id); }}
+                                                                        className="px-3 py-1 bg-primary text-white text-xs font-bold rounded-lg hover:opacity-90 transition-all"
+                                                                    >
+                                                                        ✓ Accept
+                                                                    </button>
+                                                                    <button
+                                                                        onClick={(e) => { e.stopPropagation(); handleCollaborationResponse(notification.project?._id, 'declined', notification._id); }}
+                                                                        className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-lg hover:bg-gray-200 transition-all"
+                                                                    >
+                                                                        ✗ Decline
+                                                                    </button>
+                                                                </div>
+                                                            )}
                                                             <p className="text-xs text-gray-400 mt-1">{timeAgo(notification.createdAt)}</p>
                                                         </div>
                                                         {!notification.read && (

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FiHeart, FiMessageSquare, FiGithub, FiExternalLink } from 'react-icons/fi';
+import { FiHeart, FiMessageSquare, FiLayers, FiExternalLink } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
@@ -103,9 +103,9 @@ const ProjectCard = ({ project, showAuthor = true }) => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="p-1.5 text-gray-400 hover:text-black hover:bg-gray-50 rounded-full transition-all"
-                                title="View Code"
+                                title="Project Assets"
                             >
-                                <FiGithub size={18} />
+                                <FiLayers size={18} />
                             </a>
                         )}
                         {project.liveLink && (
@@ -131,7 +131,7 @@ const ProjectCard = ({ project, showAuthor = true }) => {
                     {/* Tech Stack / Skills */}
                     {project.skills && project.skills.length > 0 && (
                         <div className="flex items-start gap-2">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tech Stack</span>
+                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Skills & Tools</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {project.skills.slice(0, 4).map((skill, i) => (
                                     <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-md">

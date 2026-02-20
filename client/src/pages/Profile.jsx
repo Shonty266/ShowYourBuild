@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { Link, useNavigate, Navigate } from 'react-router-dom';
-import { FiEdit2, FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiX, FiLayers, FiPlus, FiBriefcase, FiCalendar, FiUploadCloud, FiShare2, FiUser } from 'react-icons/fi';
+import { FiEdit2, FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiX, FiLayers, FiPlus, FiBriefcase, FiCalendar, FiUploadCloud, FiShare2, FiUser, FiUsers, FiUserPlus, FiYoutube, FiInstagram } from 'react-icons/fi';
+import { SiBehance, SiDribbble } from 'react-icons/si';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
 import ProjectBar from '../components/ProjectBar';
@@ -13,6 +14,42 @@ import ConfirmationModal from '../components/ConfirmationModal';
 import EditProjectModal from '../components/EditProjectModal';
 import ShareModal from '../components/ShareModal';
 import { motion } from 'framer-motion';
+
+const ProfileSkeleton = () => (
+    <div className="min-h-screen bg-gray-50 pb-26 md:pb-12 animate-pulse">
+        {/* Banner Skeleton */}
+        <div className="h-48 md:h-64 bg-gray-200 relative mb-4"></div>
+
+        <div className="w-full px-4 md:px-6 -mt-24 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                {/* Left Column: Profile Card Skeleton */}
+                <div className="lg:col-span-4">
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 flex flex-col items-center">
+                        <div className="w-32 h-32 rounded-full bg-gray-200 border-4 border-white shadow-md mb-4"></div>
+                        <div className="h-8 bg-gray-200 rounded-md w-2/3 mb-2"></div>
+                        <div className="h-4 bg-gray-100 rounded w-1/2 mb-6"></div>
+                        <div className="w-full space-y-3">
+                            {[1, 2, 3].map(i => (
+                                <div key={i} className="h-10 bg-gray-50 rounded-lg w-full border border-gray-100"></div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Right Column: Projects Skeleton */}
+                <div className="lg:col-span-8 space-y-6">
+                    <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-gray-100">
+                        <div className="h-6 bg-gray-200 rounded w-32"></div>
+                        <div className="h-10 bg-gray-200 rounded-lg w-32"></div>
+                    </div>
+                    {[1, 2, 3].map(i => (
+                        <div key={i} className="h-24 bg-white rounded-xl border border-gray-100 w-full shadow-sm"></div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    </div>
+);
 
 const Profile = () => {
     const { user } = useAuth();
@@ -37,7 +74,13 @@ const Profile = () => {
         return path;
     };
 
-    const PROFESSION_OPTIONS = ['Full Stack Developer', 'Frontend Developer', 'Backend Developer', 'Mobile Developer', 'UI/UX Designer', 'Product Manager', 'DevOps Engineer', 'Student', 'Other'];
+    const PROFESSION_OPTIONS = [
+        'Full Stack Developer', 'Frontend Developer', 'Backend Developer', 'Mobile Developer',
+        'UI/UX Designer', 'Product Manager', 'DevOps Engineer', 'Digital Marketer',
+        'Content Creator', 'Photographer', 'Videographer', 'Architect',
+        'Interior Designer', 'Fashion Designer', 'Music Producer', 'Chef',
+        'Engineer', 'Student', 'Other'
+    ];
 
     const onDrop = React.useCallback(acceptedFiles => {
         const file = acceptedFiles[0];
@@ -62,10 +105,14 @@ const Profile = () => {
         avatar: user?.avatar || '',
         profession: user?.profession || '',
         socialLinks: {
-            twitter: user?.socialLinks?.twitter || '',
-            linkedin: user?.socialLinks?.linkedin || '',
             github: user?.socialLinks?.github || '',
-            website: user?.socialLinks?.website || ''
+            linkedin: user?.socialLinks?.linkedin || '',
+            twitter: user?.socialLinks?.twitter || '',
+            website: user?.socialLinks?.website || '',
+            instagram: user?.socialLinks?.instagram || '',
+            behance: user?.socialLinks?.behance || '',
+            dribbble: user?.socialLinks?.dribbble || '',
+            youtube: user?.socialLinks?.youtube || ''
         }
     });
 
@@ -119,9 +166,65 @@ const Profile = () => {
         }
     };
 
-    if (!user) {
-        return <Loader />;
-    }
+    const network = useMemo(() => {
+        const teammatesMap = new Map();
+        projects.forEach(project => {
+            const projectOwnerId = project.user?._id || project.user;
+            const currentUserId = user?._id;
+            const isOwnedByCurrentUser = projectOwnerId && currentUserId && projectOwnerId.toString() === currentUserId.toString();
+
+            if (isOwnedByCurrentUser) {
+                // Current user owns this project — add accepted teammates
+                project.teammates?.forEach(t => {
+                    if (t.user && t.user._id && t.status === 'accepted') {
+                        const userId = t.user._id;
+                        const existing = teammatesMap.get(userId);
+                        if (!existing) {
+                            teammatesMap.set(userId, {
+                                ...t.user,
+                                projectCount: 1,
+                                roles: [t.role]
+                            });
+                        } else {
+                            existing.projectCount += 1;
+                            if (!existing.roles.includes(t.role)) {
+                                existing.roles.push(t.role);
+                            }
+                        }
+                    }
+                });
+            } else {
+                // Current user is a collaborator on this project — add the project owner (sender)
+                const owner = project.user;
+                if (owner && owner._id) {
+                    const ownerId = owner._id;
+                    // Find our own teammate entry to get the role
+                    const myEntry = project.teammates?.find(
+                        t => t.user && t.user._id && t.user._id.toString() === currentUserId?.toString() && t.status === 'accepted'
+                    );
+                    const role = myEntry?.role || 'Collaborator';
+                    const existing = teammatesMap.get(ownerId);
+                    if (!existing) {
+                        teammatesMap.set(ownerId, {
+                            ...owner,
+                            projectCount: 1,
+                            roles: [role]
+                        });
+                    } else {
+                        existing.projectCount += 1;
+                        if (!existing.roles.includes(role)) {
+                            existing.roles.push(role);
+                        }
+                    }
+                }
+            }
+        });
+        return Array.from(teammatesMap.values());
+    }, [projects, user]);
+
+    const isOwnProfile = user && user._id; // Simplified for robustness
+
+    if (loading || projectsLoading) return <ProfileSkeleton />;
 
     const handleCloseModal = () => {
         setIsClosing(true);
@@ -277,6 +380,8 @@ const Profile = () => {
     };
 
 
+
+
     return (
         <motion.div
             initial={{ opacity: 0 }}
@@ -286,7 +391,7 @@ const Profile = () => {
         >
             {/* Banner Section */}
             <div className="h-48 md:h-64 bg-primary/90 relative mb-4">
-                <div className="max-w-7xl flex-col mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+                <div className="w-full flex-col px-4 md:px-6 pt-6">
                     <PageHeader
                         title="My Profile"
                         subtitle="Manage your personal information and portfolio."
@@ -296,7 +401,7 @@ const Profile = () => {
                 </div>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative z-10">
+            <div className="w-full px-4 md:px-6 -mt-24 relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     {/* Left Column: Profile Card */}
                     <div className="lg:col-span-4">
@@ -334,59 +439,36 @@ const Profile = () => {
                                     <p className="text-gray-400 text-sm italic mb-6">No bio added yet.</p>
                                 )}
 
-                                <div className="flex justify-center flex-wrap gap-3 mb-6">
-                                    <a
-                                        href={user.socialLinks?.github || '#'}
-                                        target={user.socialLinks?.github ? "_blank" : "_self"}
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => !user.socialLinks?.github && e.preventDefault()}
-                                        className={`p-2.5 rounded-xl transition-all border ${user.socialLinks?.github
-                                            ? 'text-gray-600 bg-gray-50 hover:bg-primary hover:text-white border-gray-200 hover:border-transparent'
-                                            : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
-                                            }`}
-                                    >
-                                        <FiGithub className="w-5 h-5" />
-                                    </a>
-
-                                    <a
-                                        href={user.socialLinks?.twitter || '#'}
-                                        target={user.socialLinks?.twitter ? "_blank" : "_self"}
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => !user.socialLinks?.twitter && e.preventDefault()}
-                                        className={`p-2.5 rounded-xl transition-all border ${user.socialLinks?.twitter
-                                            ? 'text-gray-600 bg-gray-50 hover:bg-primary hover:text-white border-gray-200 hover:border-transparent'
-                                            : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
-                                            }`}
-                                    >
-                                        <FiTwitter className="w-5 h-5" />
-                                    </a>
-
-                                    <a
-                                        href={user.socialLinks?.linkedin || '#'}
-                                        target={user.socialLinks?.linkedin ? "_blank" : "_self"}
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => !user.socialLinks?.linkedin && e.preventDefault()}
-                                        className={`p-2.5 rounded-xl transition-all border ${user.socialLinks?.linkedin
-                                            ? 'text-gray-600 bg-gray-50 hover:bg-primary hover:text-white border-gray-200 hover:border-transparent'
-                                            : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
-                                            }`}
-                                    >
-                                        <FiLinkedin className="w-5 h-5" />
-                                    </a>
-
-                                    <a
-                                        href={user.socialLinks?.website || '#'}
-                                        target={user.socialLinks?.website ? "_blank" : "_self"}
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => !user.socialLinks?.website && e.preventDefault()}
-                                        className={`p-2.5 rounded-xl transition-all border ${user.socialLinks?.website
-                                            ? 'text-gray-600 bg-gray-50 hover:bg-primary hover:text-white border-gray-200 hover:border-transparent'
-                                            : 'text-gray-300 bg-gray-50 border-gray-100 cursor-not-allowed'
-                                            }`}
-                                    >
-                                        <FiGlobe className="w-5 h-5" />
-                                    </a>
-                                </div>
+                                {/* Social Links — only show platforms with a URL */}
+                                {(() => {
+                                    const allLinks = [
+                                        { key: 'github', icon: <FiGithub className="w-5 h-5" /> },
+                                        { key: 'linkedin', icon: <FiLinkedin className="w-5 h-5" /> },
+                                        { key: 'twitter', icon: <FiTwitter className="w-5 h-5" /> },
+                                        { key: 'instagram', icon: <FiInstagram className="w-5 h-5" /> },
+                                        { key: 'behance', icon: <SiBehance className="w-5 h-5" /> },
+                                        { key: 'dribbble', icon: <SiDribbble className="w-5 h-5" /> },
+                                        { key: 'youtube', icon: <FiYoutube className="w-5 h-5" /> },
+                                        { key: 'website', icon: <FiGlobe className="w-5 h-5" /> },
+                                    ];
+                                    const filledLinks = allLinks.filter(l => user.socialLinks?.[l.key]);
+                                    if (filledLinks.length === 0) return null;
+                                    return (
+                                        <div className="flex justify-center flex-wrap gap-3 mb-6">
+                                            {filledLinks.map(({ key, icon }) => (
+                                                <a
+                                                    key={key}
+                                                    href={user.socialLinks[key]}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="p-2.5 rounded-xl transition-all border text-gray-600 bg-gray-50 hover:bg-primary hover:text-white border-gray-200 hover:border-transparent"
+                                                >
+                                                    {icon}
+                                                </a>
+                                            ))}
+                                        </div>
+                                    );
+                                })()}
 
                                 <div className="flex flex-col gap-3">
                                     <div className="flex items-center gap-3">
@@ -410,6 +492,7 @@ const Profile = () => {
                                     >
                                         <FiEdit2 size={16} /> Edit Profile
                                     </button>
+
                                 </div>
                             </div>
 
@@ -457,9 +540,10 @@ const Profile = () => {
                                         key={project._id}
                                         project={project}
                                         showAuthor={false}
-                                        allowEdit={true}
+                                        allowEdit={project.user?._id === (user._id || user)}
                                         onDelete={openDeleteModal}
-                                        onEdit={openEditModal} // Passed onEdit to ProjectBar
+                                        onEdit={openEditModal}
+                                        collaborated={project.user?._id !== (user._id || user)}
                                     />
                                 ))}
                             </div>
@@ -477,6 +561,71 @@ const Profile = () => {
                                 </Link>
                             </div>
                         )}
+
+                        {/* Teammate Network Section */}
+                        <div className="pt-4 border-t border-gray-200">
+                            <div className="flex items-center justify-between mb-6">
+                                <div>
+                                    <h2 className="text-xl font-black text-gray-900 flex items-center gap-2">
+                                        Teammate Network
+                                    </h2>
+                                    <p className="text-gray-500 text-sm">People you've built and collaborated with.</p>
+                                </div>
+                                <div className="text-xs font-black text-primary bg-primary/5 px-3 py-1.5 rounded-full uppercase tracking-widest border border-primary/10">
+                                    {network.length} Connections
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {network.map((teammate) => (
+                                    <div key={teammate._id} className="p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all group">
+                                        <div className="flex items-center gap-3">
+                                            <img
+                                                src={teammate.avatar || `https://ui-avatars.com/api/?name=${teammate.username}&background=random`}
+                                                alt={teammate.username}
+                                                className="w-12 h-12 rounded-full border-2 border-primary/5 shadow-sm"
+                                            />
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className="text-sm font-black text-gray-900 truncate">{teammate.username}</h4>
+                                                <p className="text-[10px] font-bold text-primary uppercase tracking-wider truncate">
+                                                    {teammate.roles[0]}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="mt-4 pt-3 border-t border-gray-50 flex items-center justify-between">
+                                            <div className="flex items-center gap-1.5">
+                                                <div className="flex -space-x-1.5 overflow-hidden">
+                                                    {[...Array(Math.min(teammate.projectCount, 3))].map((_, i) => (
+                                                        <div key={i} className="w-5 h-5 rounded-full bg-gray-100 border border-white flex items-center justify-center">
+                                                            <FiBriefcase className="text-[8px] text-gray-400" />
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                <span className="text-[10px] font-medium text-gray-400 italic">
+                                                    {teammate.projectCount} Shared Builds
+                                                </span>
+                                            </div>
+                                            <Link
+                                                to={`/profile/${teammate._id}`}
+                                                className="text-[10px] font-bold text-primary hover:text-white hover:bg-primary border border-primary/20 bg-primary/5 px-2.5 py-1 rounded-lg transition-all flex items-center gap-1"
+                                            >
+                                                <FiUser size={10} /> View Profile
+                                            </Link>
+                                        </div>
+                                    </div>
+                                ))}
+
+                                {network.length === 0 && (
+                                    <div className="p-6 rounded-2xl bg-white border border-gray-100 shadow-sm border-dashed flex flex-col items-center justify-center text-center opacity-60 col-span-full">
+                                        <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center mb-3">
+                                            <FiUserPlus className="text-gray-400 text-xl" />
+                                        </div>
+                                        <p className="text-xs font-bold text-gray-500 uppercase tracking-tighter">Start Tagging</p>
+                                        <p className="text-[10px] text-gray-400 mt-1">Tag teammates in project edits to grow your network.</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -589,58 +738,30 @@ const Profile = () => {
                             <div>
                                 <h3 className="text-sm font-medium text-gray-900 mb-3">Social Links</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="relative">
-                                        <div className="absolute left-3 top-1/2 -translate-y-1/2 w-8 flex justify-center text-gray-400">
-                                            <FiTwitter size={18} />
+                                    {[
+                                        { key: 'github', icon: <FiGithub size={18} />, placeholder: 'GitHub URL' },
+                                        { key: 'linkedin', icon: <FiLinkedin size={18} />, placeholder: 'LinkedIn URL' },
+                                        { key: 'twitter', icon: <FiTwitter size={18} />, placeholder: 'Twitter / X URL' },
+                                        { key: 'instagram', icon: <FiInstagram size={18} />, placeholder: 'Instagram URL' },
+                                        { key: 'behance', icon: <SiBehance size={18} />, placeholder: 'Behance URL' },
+                                        { key: 'dribbble', icon: <SiDribbble size={18} />, placeholder: 'Dribbble URL' },
+                                        { key: 'youtube', icon: <FiYoutube size={18} />, placeholder: 'YouTube URL' },
+                                        { key: 'website', icon: <FiGlobe size={18} />, placeholder: 'Personal Website' },
+                                    ].map(({ key, icon, placeholder }) => (
+                                        <div key={key} className="relative">
+                                            <div className="absolute left-3 top-1/2 -translate-y-1/2 w-8 flex justify-center text-gray-400">
+                                                {icon}
+                                            </div>
+                                            <input
+                                                type="text"
+                                                name={`social-${key}`}
+                                                value={formData.socialLinks[key] || ''}
+                                                onChange={handleChange}
+                                                placeholder={placeholder}
+                                                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+                                            />
                                         </div>
-                                        <input
-                                            type="text"
-                                            name="social-twitter"
-                                            value={formData.socialLinks.twitter}
-                                            onChange={handleChange}
-                                            placeholder="Twitter URL"
-                                            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
-                                        />
-                                    </div>
-                                    <div className="relative">
-                                        <div className="absolute left-3 top-1/2 -translate-y-1/2 w-8 flex justify-center text-gray-400">
-                                            <FiLinkedin size={18} />
-                                        </div>
-                                        <input
-                                            type="text"
-                                            name="social-linkedin"
-                                            value={formData.socialLinks.linkedin}
-                                            onChange={handleChange}
-                                            placeholder="LinkedIn URL"
-                                            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
-                                        />
-                                    </div>
-                                    <div className="relative">
-                                        <div className="absolute left-3 top-1/2 -translate-y-1/2 w-8 flex justify-center text-gray-400">
-                                            <FiGithub size={18} />
-                                        </div>
-                                        <input
-                                            type="text"
-                                            name="social-github"
-                                            value={formData.socialLinks.github}
-                                            onChange={handleChange}
-                                            placeholder="GitHub URL"
-                                            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
-                                        />
-                                    </div>
-                                    <div className="relative">
-                                        <div className="absolute left-3 top-1/2 -translate-y-1/2 w-8 flex justify-center text-gray-400">
-                                            <FiGlobe size={18} />
-                                        </div>
-                                        <input
-                                            type="text"
-                                            name="social-website"
-                                            value={formData.socialLinks.website}
-                                            onChange={handleChange}
-                                            placeholder="Personal Website"
-                                            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
-                                        />
-                                    </div>
+                                    ))}
                                 </div>
                             </div>
 
@@ -697,6 +818,8 @@ const Profile = () => {
                 shareUrl={`${window.location.origin}/profile/${user._id}`}
                 title={`Check out ${user.username}'s profile on ShowYourBuild`}
             />
+
+
         </motion.div>
     );
 };

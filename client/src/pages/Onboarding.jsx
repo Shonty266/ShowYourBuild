@@ -20,10 +20,16 @@ const Onboarding = () => {
     // Dropdown key-value options
     const professionOptions = [
         { label: 'Developer', value: 'Developer', icon: <FiCode className="w-4 h-4" /> },
-        { label: 'Designer', value: 'Designer', icon: <FiPenTool className="w-4 h-4" /> },
+        { label: 'Graphic Designer', value: 'Graphic Designer', icon: <FiPenTool className="w-4 h-4" /> },
+        { label: 'Interior Designer', value: 'Interior Designer', icon: <FiActivity className="w-4 h-4" /> },
+        { label: 'Architect', value: 'Architect', icon: <FiActivity className="w-4 h-4" /> },
+        { label: 'Digital Marketer', value: 'Digital Marketer', icon: <FiTrendingUp className="w-4 h-4" /> },
+        { label: 'Hardware Engineer', value: 'Hardware Engineer', icon: <FiCpu className="w-4 h-4" /> },
+        { label: 'Content Creator', value: 'Content Creator', icon: <FiZap className="w-4 h-4" /> },
+        { label: 'Artist', value: 'Artist', icon: <FiBriefcase className="w-4 h-4" /> },
         { label: 'Product Manager', value: 'Product Manager', icon: <FiBriefcase className="w-4 h-4" /> },
         { label: 'Student', value: 'Student', icon: <FiUser className="w-4 h-4" /> },
-        { label: 'Other', value: 'Other', icon: <FiCpu className="w-4 h-4" /> },
+        { label: 'Other', value: 'Other', icon: <FiMoreHorizontal className="w-4 h-4" /> },
     ];
 
     const experienceOptions = [
@@ -107,13 +113,22 @@ const Onboarding = () => {
                             placeholder="What brings you here?"
                         />
 
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-4 text-sm"
-                        >
-                            {loading ? 'Saving...' : 'Complete Profile'}
-                        </button>
+                        <div className="space-y-2 mt-4">
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
+                            >
+                                {loading ? 'Saving...' : 'Complete Profile'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => navigate('/')}
+                                className="w-full text-gray-500 py-2 rounded-lg font-medium hover:text-gray-700 transition-all text-sm"
+                            >
+                                Skip for now
+                            </button>
+                        </div>
                     </div>
                 </form>
             </motion.div>

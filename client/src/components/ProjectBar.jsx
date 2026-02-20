@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { FiHeart, FiMessageSquare, FiGithub, FiExternalLink, FiClock, FiArrowRight, FiEye } from 'react-icons/fi';
+import { FiHeart, FiMessageSquare, FiLayers, FiExternalLink, FiClock, FiArrowRight, FiEye } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import EditProjectModal from './EditProjectModal';
 
-const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, onEdit }) => {
+const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, onEdit, collaborated = false }) => {
     const { user } = useAuth();
     const [likes, setLikes] = useState(project.likes || []);
     const [isLiked, setIsLiked] = useState(false);
@@ -77,12 +77,19 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                 />
                 <div className="absolute inset-0 group-hover:bg-transparent transition-colors pointer-events-none" />
 
-                {/* Type Badge */}
-                {project.type && (
-                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm z-10">
-                        {project.type}
-                    </div>
-                )}
+                {/* Type & Role Badges */}
+                <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+                    {project.type && (
+                        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm w-fit">
+                            {project.type}
+                        </div>
+                    )}
+                    {collaborated && (
+                        <div className="bg-primary/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-white shadow-sm w-fit flex items-center gap-1">
+                            Collaborated
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Content Section */}
@@ -121,10 +128,10 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-full transition-all border border-transparent hover:border-gray-200"
-                                title="View Code"
+                                title="Project Assets"
                                 onClick={(e) => e.stopPropagation()}
                             >
-                                <FiGithub size={18} />
+                                <FiLayers size={18} />
                             </a>
                         )}
                         {project.liveLink && (
@@ -151,7 +158,7 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                     {/* Tech Stack / Skills */}
                     {project.skills && project.skills.length > 0 && (
                         <div className="flex items-start gap-2">
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tech Stack</span>
+                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Skills & Tools</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {project.skills.slice(0, 4).map((skill, i) => (
                                     <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-md">
