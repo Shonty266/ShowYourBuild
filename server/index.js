@@ -109,10 +109,19 @@ const cron = require('node-cron');
 const axios = require('axios');
 
 // Ping the server every 14 minutes to keep Render awake (it sleeps after 15 mins of inactivity)
+// Only runs between 10:00 AM and 10:00 PM IST to save Render usage
 cron.schedule('*/14 * * * *', async () => {
     try {
-        const url = 'https://show-your-build.onrender.com';
-        await axios.get(url);
+        const now = new Date();
+        // IST is UTC + 5:30
+        const istOffset = 5.5 * 60 * 60 * 1000;
+        const istTime = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + istOffset);
+        const hours = istTime.getHours();
+
+        if (hours >= 10 && hours < 22) {
+            const url = 'https://show-your-build.onrender.com';
+            await axios.get(url);
+        }
     } catch (error) {
         console.error('Self-ping failed:', error.message);
     }

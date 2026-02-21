@@ -12,8 +12,33 @@ const Login = () => {
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
     const [touched, setTouched] = useState({});
-    const { login } = useAuth();
     const navigate = useNavigate();
+    const { login } = useAuth();
+
+    React.useEffect(() => {
+        // Check if server is in sleep mode (10 PM to 10 AM IST)
+        const checkServerTime = () => {
+            const now = new Date();
+            const istOffset = 5.5 * 60 * 60 * 1000;
+            const istTime = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + istOffset);
+            const hours = istTime.getHours();
+
+            if (hours >= 22 || hours < 10) {
+                toast("Connecting to Server... It might take 30-60s to wake up.", {
+                    icon: '⏳',
+                    duration: 6000,
+                    style: {
+                        borderRadius: '12px',
+                        background: '#333',
+                        color: '#fff',
+                        fontSize: '12px'
+                    },
+                });
+            }
+        };
+
+        checkServerTime();
+    }, []);
 
     const validateField = (name, value) => {
         let error = '';
