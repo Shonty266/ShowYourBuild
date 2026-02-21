@@ -89,7 +89,7 @@ const MobileNavbar = () => {
     }
 
     return (
-        <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-gray-100 px-6 pb-6 pt-3 flex justify-between items-end z-50 md:hidden shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.05)] text-gray-500 min-h-[85px]">
+        <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-gray-100 px-4 pb-6 pt-3 flex justify-between items-end z-50 md:hidden shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.05)] text-gray-500 min-h-[85px]">
             {navItems.map((item) => {
                 const active = isActive(item.path);
                 const Icon = active ? item.iconActive : item.iconInactive;
@@ -116,7 +116,7 @@ const MobileNavbar = () => {
                             </button>
 
                             {isDropdownOpen && (
-                                <div className="absolute bottom-full right-0 mb-4 w-60 bg-white rounded-2xl shadow-xl shadow-blue-100/50 border border-blue-100 py-2 overflow-hidden animate-slide-in-up origin-bottom-right">
+                                <div className="absolute bottom-full right-0 mb-4 w-60 bg-white rounded-xl shadow-xl shadow-blue-100/50 border border-blue-100 py-2 overflow-hidden animate-slide-in-up origin-bottom-right">
                                     <div className="px-4 py-3 border-b border-blue-50 mb-1">
                                         <p className="text-sm font-medium text-gray-900 truncate">{user.username}</p>
                                         <p className="text-xs text-gray-500 truncate">{user.email}</p>

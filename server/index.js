@@ -99,13 +99,11 @@ cron.schedule('*/14 * * * *', async () => {
     try {
         const url = 'https://show-your-build.onrender.com';
         await axios.get(url);
-        console.log(`Self-ping successful at ${new Date().toISOString()}`);
     } catch (error) {
         console.error('Self-ping failed:', error.message);
     }
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
 });
 

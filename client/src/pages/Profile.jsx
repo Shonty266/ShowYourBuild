@@ -20,27 +20,27 @@ const ProfileSkeleton = () => (
         {/* Banner Skeleton */}
         <div className="h-48 md:h-64 bg-gray-200 relative mb-4"></div>
 
-        <div className="w-full px-4 md:px-6 -mt-24 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="w-full px-4 md:px-4 -mt-24 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* Left Column: Profile Card Skeleton */}
                 <div className="lg:col-span-4">
-                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 flex flex-col items-center">
+                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-col items-center">
                         <div className="w-32 h-32 rounded-full bg-gray-200 border-4 border-white shadow-md mb-4"></div>
-                        <div className="h-8 bg-gray-200 rounded-md w-2/3 mb-2"></div>
-                        <div className="h-4 bg-gray-100 rounded w-1/2 mb-6"></div>
+                        <div className="h-8 bg-gray-200 rounded-xl w-2/3 mb-2"></div>
+                        <div className="h-4 bg-gray-100 rounded w-1/2 mb-4"></div>
                         <div className="w-full space-y-3">
                             {[1, 2, 3].map(i => (
-                                <div key={i} className="h-10 bg-gray-50 rounded-lg w-full border border-gray-100"></div>
+                                <div key={i} className="h-10 bg-gray-50 rounded-xl w-full border border-gray-100"></div>
                             ))}
                         </div>
                     </div>
                 </div>
 
                 {/* Right Column: Projects Skeleton */}
-                <div className="lg:col-span-8 space-y-6">
+                <div className="lg:col-span-8 space-y-4">
                     <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-gray-100">
                         <div className="h-6 bg-gray-200 rounded w-32"></div>
-                        <div className="h-10 bg-gray-200 rounded-lg w-32"></div>
+                        <div className="h-10 bg-gray-200 rounded-xl w-32"></div>
                     </div>
                     {[1, 2, 3].map(i => (
                         <div key={i} className="h-24 bg-white rounded-xl border border-gray-100 w-full shadow-sm"></div>
@@ -391,7 +391,7 @@ const Profile = () => {
         >
             {/* Banner Section */}
             <div className="h-48 md:h-64 bg-primary/90 relative mb-4">
-                <div className="w-full flex-col px-4 md:px-6 pt-6">
+                <div className="w-full flex-col px-4 md:px-4 pt-6">
                     <PageHeader
                         title="My Profile"
                         subtitle="Manage your personal information and portfolio."
@@ -401,12 +401,12 @@ const Profile = () => {
                 </div>
             </div>
 
-            <div className="w-full px-4 md:px-6 -mt-24 relative z-10">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="w-full px-4 md:px-4 -mt-24 relative z-10">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                     {/* Left Column: Profile Card */}
                     <div className="lg:col-span-4">
-                        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-24">
-                            <div className="p-6 text-center border-b border-gray-100">
+                        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden sticky top-24">
+                            <div className="p-4 text-center border-b border-gray-100">
                                 <div className="relative inline-block mb-4 group">
                                     <img
                                         src={getImageUrl(user.avatar)}
@@ -432,11 +432,11 @@ const Profile = () => {
                                 </div>
 
                                 {user.bio ? (
-                                    <p className="text-gray-600 text-sm leading-relaxed mb-6 px-2">
+                                    <p className="text-gray-600 text-sm leading-relaxed mb-4 px-2">
                                         {user.bio}
                                     </p>
                                 ) : (
-                                    <p className="text-gray-400 text-sm italic mb-6">No bio added yet.</p>
+                                    <p className="text-gray-400 text-sm italic mb-4">No bio added yet.</p>
                                 )}
 
                                 {/* Social Links — only show platforms with a URL */}
@@ -454,7 +454,7 @@ const Profile = () => {
                                     const filledLinks = allLinks.filter(l => user.socialLinks?.[l.key]);
                                     if (filledLinks.length === 0) return null;
                                     return (
-                                        <div className="flex justify-center flex-wrap gap-3 mb-6">
+                                        <div className="flex justify-center flex-wrap gap-3 mb-4">
                                             {filledLinks.map(({ key, icon }) => (
                                                 <a
                                                     key={key}
@@ -521,7 +521,7 @@ const Profile = () => {
                             </div>
                             <Link
                                 to="/create-project"
-                                className="inline-flex items-center gap-2 bg-white text-black px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors shadow-sm"
+                                className="inline-flex items-center gap-2 bg-white text-black px-4 py-2 rounded-xl font-medium hover:bg-gray-100 transition-colors shadow-sm"
                             >
                                 <FiPlus size={18} /> <span className="hidden sm:inline">New Project</span>
                                 <span className="sm:hidden">New</span>
@@ -529,7 +529,7 @@ const Profile = () => {
                         </div>
 
                         {projectsLoading ? (
-                            <div className="bg-white rounded-2xl p-12 text-center border border-gray-100 shadow-sm">
+                            <div className="bg-white rounded-xl p-12 text-center border border-gray-100 shadow-sm">
                                 <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                                 <p className="text-gray-500">Loading your projects...</p>
                             </div>
@@ -548,15 +548,15 @@ const Profile = () => {
                                 ))}
                             </div>
                         ) : (
-                            <div className="bg-white rounded-2xl border border-gray-200 p-16 text-center shadow-sm">
-                                <div className="w-16 h-16 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+                            <div className="bg-white rounded-xl border border-gray-200 p-16 text-center shadow-sm">
+                                <div className="w-16 h-16 bg-gray-50 text-gray-400 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-sm">
                                     <FiLayers size={32} />
                                 </div>
                                 <h3 className="text-xl font-bold text-gray-900 mb-2">No projects yet</h3>
-                                <p className="text-gray-500 max-w-sm mx-auto mb-6">
+                                <p className="text-gray-500 max-w-sm mx-auto mb-4">
                                     You haven't posted any projects. Create your first one to start your portfolio!
                                 </p>
-                                <Link to="/create-project" className="inline-block bg-primary text-white px-6 py-2.5 rounded-lg font-medium hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20">
+                                <Link to="/create-project" className="inline-block bg-primary text-white px-4 py-2.5 rounded-xl font-medium hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20">
                                     Create Project
                                 </Link>
                             </div>
@@ -564,7 +564,7 @@ const Profile = () => {
 
                         {/* Teammate Network Section */}
                         <div className="pt-4 border-t border-gray-200">
-                            <div className="flex items-center justify-between mb-6">
+                            <div className="flex items-center justify-between mb-4">
                                 <div>
                                     <h2 className="text-xl font-black text-gray-900 flex items-center gap-2">
                                         Teammate Network
@@ -578,7 +578,7 @@ const Profile = () => {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 {network.map((teammate) => (
-                                    <div key={teammate._id} className="p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all group">
+                                    <div key={teammate._id} className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all group">
                                         <div className="flex items-center gap-3">
                                             <img
                                                 src={teammate.avatar || `https://ui-avatars.com/api/?name=${teammate.username}&background=random`}
@@ -607,7 +607,7 @@ const Profile = () => {
                                             </div>
                                             <Link
                                                 to={`/profile/${teammate._id}`}
-                                                className="text-[10px] font-bold text-primary hover:text-white hover:bg-primary border border-primary/20 bg-primary/5 px-2.5 py-1 rounded-lg transition-all flex items-center gap-1"
+                                                className="text-[10px] font-bold text-primary hover:text-white hover:bg-primary border border-primary/20 bg-primary/5 px-2.5 py-1 rounded-xl transition-all flex items-center gap-1"
                                             >
                                                 <FiUser size={10} /> View Profile
                                             </Link>
@@ -616,7 +616,7 @@ const Profile = () => {
                                 ))}
 
                                 {network.length === 0 && (
-                                    <div className="p-6 rounded-2xl bg-white border border-gray-100 shadow-sm border-dashed flex flex-col items-center justify-center text-center opacity-60 col-span-full">
+                                    <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm border-dashed flex flex-col items-center justify-center text-center opacity-60 col-span-full">
                                         <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center mb-3">
                                             <FiUserPlus className="text-gray-400 text-xl" />
                                         </div>
@@ -633,8 +633,8 @@ const Profile = () => {
             {/* Edit Profile Modal */}
             {isEditing && (
                 <div className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 ${isClosing ? 'animate-out fade-out' : 'animate-in fade-in'}`}>
-                    <div className={`bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar ${isClosing ? 'animate-out zoom-out-95' : 'animate-in zoom-in-95'}`}>
-                        <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex justify-between items-center z-10">
+                    <div className={`bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar ${isClosing ? 'animate-out zoom-out-95' : 'animate-in zoom-in-95'}`}>
+                        <div className="sticky top-0 bg-white border-b border-gray-100 px-4 py-4 flex justify-between items-center z-10">
                             <h2 className="text-xl font-bold">Edit Profile</h2>
                             <button
                                 onClick={handleCloseModal}
@@ -644,12 +644,12 @@ const Profile = () => {
                             </button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className={`p-6 space-y-6 ${wasValidated ? 'was-validated' : ''}`} noValidate>
+                        <form onSubmit={handleSubmit} className={`p-4 space-y-4 ${wasValidated ? 'was-validated' : ''}`} noValidate>
 
                             {/* Profile Image Dropzone */}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Profile Image</label>
-                                <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+                                <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
                                     <img
                                         src={getImageUrl(formData.avatar)}
                                         alt="Preview"
@@ -657,7 +657,7 @@ const Profile = () => {
                                     />
                                     <div
                                         {...getRootProps()}
-                                        className={`hidden sm:block w-full sm:flex-1 border-2 rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
+                                        className={`hidden sm:block w-full sm:flex-1 border-2 rounded-xl p-4 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
                                             }`}
                                     >
                                         <input {...getInputProps()} />
@@ -685,7 +685,7 @@ const Profile = () => {
                                         onChange={handleChange}
                                         onBlur={handleBlur}
                                         required
-                                        className={`w-full px-4 py-2.5 rounded-lg border ${touched.username && errors.username ? 'border-red-500' : touched.username && !errors.username ? 'border-green-500' : 'border-gray-300'} bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all`}
+                                        className={`w-full px-4 py-2.5 rounded-xl border ${touched.username && errors.username ? 'border-red-500' : touched.username && !errors.username ? 'border-green-500' : 'border-gray-300'} bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all`}
                                         placeholder="Enter your username"
                                     />
                                     {touched.username && errors.username && <p className="text-red-500 text-xs mt-1">{errors.username}</p>}
@@ -699,7 +699,7 @@ const Profile = () => {
                                         type="email"
                                         value={user?.email || ''}
                                         disabled
-                                        className="w-full px-4 py-2.5 rounded-lg border border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed outline-none transition-all"
+                                        className="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed outline-none transition-all"
                                     />
                                 </div>
                             </div>
@@ -729,7 +729,7 @@ const Profile = () => {
                                     onChange={handleChange}
                                     rows="3"
                                     maxLength="160"
-                                    className="w-full px-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none transition-all"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none transition-all"
                                     placeholder="Tell us about yourself..."
                                 />
                                 <p className="text-xs text-gray-400 mt-1 text-right">{formData.bio.length}/160</p>
@@ -758,7 +758,7 @@ const Profile = () => {
                                                 value={formData.socialLinks[key] || ''}
                                                 onChange={handleChange}
                                                 placeholder={placeholder}
-                                                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+                                                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
                                             />
                                         </div>
                                     ))}
@@ -769,14 +769,14 @@ const Profile = () => {
                                 <button
                                     type="button"
                                     onClick={handleCloseModal}
-                                    className="px-6 py-2.5 rounded-lg font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                                    className="px-4 py-2.5 rounded-xl font-medium text-gray-600 hover:bg-gray-100 transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={loading}
-                                    className="bg-primary text-white px-6 py-2.5 rounded-lg font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-lg shadow-primary/20"
+                                    className="bg-primary text-white px-4 py-2.5 rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-lg shadow-primary/20"
                                 >
                                     {loading ? 'Saving...' : 'Save Changes'}
                                 </button>

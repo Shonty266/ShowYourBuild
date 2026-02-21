@@ -55,7 +55,7 @@ const AnimatedDropdown = ({ label, options, value, onChange, placeholder = "Sele
                                 onChange(option.value);
                                 setIsOpen(false);
                             }}
-                            className={`w-full px-3 py-2.5 rounded-lg flex items-center justify-between text-sm transition-colors ${value === option.value
+                            className={`w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-sm transition-colors ${value === option.value
                                 ? 'bg-primary/5 text-primary font-medium'
                                 : 'text-gray-700 hover:bg-gray-50'
                                 }`}

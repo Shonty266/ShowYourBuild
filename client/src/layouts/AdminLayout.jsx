@@ -36,7 +36,7 @@ const AdminBreadcrumbs = () => {
 
     return (
         <nav
-            className={`flex px-6 py-3 text-gray-700 border-b border-gray-100 bg-white/50 backdrop-blur-sm z-30 sticky top-16 transition-all duration-300 ease-in-out ${isVisible
+            className={`flex px-4 py-3 text-gray-700 border-b border-gray-100 bg-white/50 backdrop-blur-sm z-30 sticky top-16 transition-all duration-300 ease-in-out ${isVisible
                 ? 'translate-y-0 opacity-100'
                 : '-translate-y-full opacity-0 pointer-events-none'
                 }`}
@@ -126,7 +126,7 @@ const MobileAdminTabs = ({ navItems }) => {
                         key={item.path}
                         to={item.path}
                         end={item.end}
-                        className={({ isActive }) => `flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-bold rounded-lg transition-all duration-200 ${isActive
+                        className={({ isActive }) => `flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-bold rounded-xl transition-all duration-200 ${isActive
                             ? 'bg-primary text-white shadow-md'
                             : 'text-gray-500 hover:bg-gray-50'
                             }`}
@@ -161,7 +161,7 @@ const AdminLayout = () => {
                     {/* Collapse Toggle for Desktop */}
 
 
-                    <div className={`px-6 pb-4 flex items-center ${isDesktopCollapsed ? 'justify-center' : 'justify-between'} flex-shrink-0`}>
+                    <div className={`px-4 pb-4 flex items-center ${isDesktopCollapsed ? 'justify-center' : 'justify-between'} flex-shrink-0`}>
                         <div className={`transition-all duration-200 overflow-hidden ${isDesktopCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'}`}>
                             <h2 className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap">
                                 Admin Menu
@@ -170,12 +170,12 @@ const AdminLayout = () => {
                         <div className="hidden md:flex relative group">
                             <button
                                 onClick={() => setIsDesktopCollapsed(!isDesktopCollapsed)}
-                                className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                                className="p-2 rounded-xl text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
                             >
                                 {isDesktopCollapsed ? <FiChevronsRight size={20} /> : <FiChevronsLeft size={20} />}
                             </button>
                             {/* Tooltip */}
-                            <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-800 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-[60] whitespace-nowrap pointer-events-none">
+                            <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-800 text-white text-xs rounded-xl shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-[60] whitespace-nowrap pointer-events-none">
                                 {isDesktopCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
                             </div>
                         </div>
@@ -199,7 +199,7 @@ const AdminLayout = () => {
 
                                 {/* Custom Tooltip */}
                                 {isDesktopCollapsed && (
-                                    <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap pointer-events-none before:content-[''] before:absolute before:top-1/2 before:-left-1 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-gray-800">
+                                    <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-xs rounded-xl shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap pointer-events-none before:content-[''] before:absolute before:top-1/2 before:-left-1 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-gray-800">
                                         {item.label}
                                     </div>
                                 )}

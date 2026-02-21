@@ -147,7 +147,7 @@ const AdminDashboard = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="p-4 md:p-6 w-full min-h-screen bg-gray-50/50"
+            className="p-4 md:p-4 w-full min-h-screen bg-gray-50/50"
         >
             <SEO title="Admin Dashboard" description="Overview of platform performance" />
 
@@ -157,9 +157,9 @@ const AdminDashboard = () => {
             />
 
             {/* Stats Cards Overview */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                 {/* Total Users */}
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-blue-200 transition-all duration-300 cursor-pointer">
+                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-blue-200 transition-all duration-300 cursor-pointer">
                     <div className="p-3 bg-blue-50 text-blue-600 rounded-xl">
                         <FiUsers size={24} />
                     </div>
@@ -170,7 +170,7 @@ const AdminDashboard = () => {
                 </div>
 
                 {/* Total Projects */}
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-purple-200 transition-all duration-300 cursor-pointer">
+                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-purple-200 transition-all duration-300 cursor-pointer">
                     <div className="p-3 bg-purple-50 text-purple-600 rounded-xl">
                         <FiLayout size={24} />
                     </div>
@@ -181,7 +181,7 @@ const AdminDashboard = () => {
                 </div>
 
                 {/* Active Users */}
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-emerald-200 transition-all duration-300 cursor-pointer">
+                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-emerald-200 transition-all duration-300 cursor-pointer">
                     <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
                         <FiActivity size={24} />
                     </div>
@@ -192,7 +192,7 @@ const AdminDashboard = () => {
                 </div>
 
                 {/* Growth Rate */}
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-orange-200 transition-all duration-300 cursor-pointer">
+                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-orange-200 transition-all duration-300 cursor-pointer">
                     <div className="p-3 bg-orange-50 text-orange-600 rounded-xl">
                         <FiTrendingUp size={24} />
                     </div>
@@ -206,10 +206,10 @@ const AdminDashboard = () => {
             </div>
 
             {/* Row 1: Main Charts (Growth & Demographics) */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
 
                 {/* User Growth (Area Chart) - Spans 2 Columns */}
-                <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                <div className="lg:col-span-2 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                     <div className="flex items-center justify-between mb-4">
                         <div>
                             <h3 className="text-lg font-bold text-gray-900">User Growth</h3>
@@ -232,7 +232,7 @@ const AdminDashboard = () => {
                     </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                     <div className="flex items-center justify-between mb-4">
                         <div>
                             <h3 className="text-lg font-bold text-gray-900">Signup Source</h3>
@@ -256,10 +256,10 @@ const AdminDashboard = () => {
             </div>
 
             {/* Row 2: Secondary Charts (Activity & Goals) */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
 
                 {/* Project Uploads (Bar Chart) */}
-                <div className="bg-white lg:col-span-2 p-6 rounded-2xl border border-gray-200 shadow-sm">
+                <div className="bg-white lg:col-span-2 p-4 rounded-xl border border-gray-200 shadow-sm">
                     <div className="flex items-center justify-between mb-4">
                         <div>
                             <h3 className="text-lg font-bold text-gray-900">Projects</h3>
@@ -292,7 +292,7 @@ const AdminDashboard = () => {
                     </div>
                 </div>
 
-                <div className="bg-white lg:col-span-1 p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col">
+                <div className="bg-white lg:col-span-1 p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col">
                     <div className=" mb-4">
                         <h3 className="text-lg font-bold text-gray-900">Project Types</h3>
                         <p className="text-sm text-gray-500">Distribution of project categories</p>
@@ -323,10 +323,10 @@ const AdminDashboard = () => {
                 {/* Signup Source (Bar Chart) */}
 
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
 
                 {/* User Goals (Donut Chart) - Spans 2 Columns */}
-                <div className="lg:col-span-1 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                <div className="lg:col-span-1 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                     <div className="flex items-center justify-between mb-4">
                         <div>
                             <h3 className="text-lg font-bold text-gray-900">User Goals</h3>
@@ -366,7 +366,7 @@ const AdminDashboard = () => {
 
 
                 {/* Professions (Pie Chart) - Spans 1 Column */}
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                     <div className="mb-4">
                         <h3 className="text-lg font-bold text-gray-900">Professions</h3>
                         <p className="text-sm text-gray-500">User roles distribution</p>
@@ -402,18 +402,18 @@ const AdminDashboard = () => {
                 </div>
             </div>
             {/* Row 3: Data Lists */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-26 lg:mb-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-26 lg:mb-4">
 
                 {/* Recent Signups List */}
-                <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
-                    <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+                <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+                    <div className="p-4 border-b border-gray-100 flex items-center justify-between">
                         <div>
                             <h3 className="text-lg font-bold text-gray-900">Recent Signups</h3>
                             <p className="text-sm text-gray-500">Newest community members</p>
                         </div>
                         <Link
                             to="/admin/users"
-                            className="flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors px-4 py-2 bg-primary/5 rounded-lg"
+                            className="flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors px-4 py-2 bg-primary/5 rounded-xl"
                         >
                             View All <FiArrowRight />
                         </Link>
@@ -434,27 +434,27 @@ const AdminDashboard = () => {
                                         <p className="text-xs text-gray-500">{user.email}</p>
                                     </div>
                                 </div>
-                                <span className="text-xs font-semibold bg-green-50 text-green-700 px-2.5 py-1 rounded-md border border-green-100">
+                                <span className="text-xs font-semibold bg-green-50 text-green-700 px-2.5 py-1 rounded-xl border border-green-100">
                                     New
                                 </span>
                             </div>
                         ))}
                         {stats.recentUsers?.length === 0 && (
-                            <div className="p-8 text-center text-gray-500 text-sm">No recent users found.</div>
+                            <div className="p-4 text-center text-gray-500 text-sm">No recent users found.</div>
                         )}
                     </div>
                 </div>
 
                 {/* Top Projects List */}
-                <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
-                    <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+                <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+                    <div className="p-4 border-b border-gray-100 flex items-center justify-between">
                         <div>
                             <h3 className="text-lg font-bold text-gray-900">Top Projects</h3>
                             <p className="text-sm text-gray-500">Most popular builds</p>
                         </div>
                         <Link
                             to="/admin/projects"
-                            className="flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors px-4 py-2 bg-primary/5 rounded-lg"
+                            className="flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors px-4 py-2 bg-primary/5 rounded-xl"
                         >
                             View All <FiArrowRight />
                         </Link>
@@ -463,7 +463,7 @@ const AdminDashboard = () => {
                         {stats.topProjects?.map((project, index) => (
                             <div key={project._id} className="p-4 flex items-center justify-between hover:bg-gray-50/50 transition-colors">
                                 <div className="flex items-center gap-3">
-                                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-lg shadow-sm border ${index === 0 ? 'bg-yellow-100 border-yellow-200 text-yellow-600' :
+                                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-lg shadow-sm border ${index === 0 ? 'bg-yellow-100 border-yellow-200 text-yellow-600' :
                                         index === 1 ? 'bg-gray-100 border-gray-200 text-gray-600' :
                                             index === 2 ? 'bg-orange-100 border-orange-200 text-orange-600' :
                                                 'bg-blue-50 border-blue-100 text-blue-500 text-sm font-semibold'
@@ -483,7 +483,7 @@ const AdminDashboard = () => {
                                     {project._id && (
                                         <Link
                                             to={`/explore/${project._id}`}
-                                            className="p-2 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
+                                            className="p-2 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
                                         >
                                             <FiEye size={16} />
                                         </Link>
@@ -492,7 +492,7 @@ const AdminDashboard = () => {
                             </div>
                         ))}
                         {stats.topProjects?.length === 0 && (
-                            <div className="p-8 text-center text-gray-500 text-sm">No projects yet.</div>
+                            <div className="p-4 text-center text-gray-500 text-sm">No projects yet.</div>
                         )}
                     </div>
                 </div>

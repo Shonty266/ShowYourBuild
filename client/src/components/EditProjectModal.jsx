@@ -330,8 +330,8 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
 
     return (
         <div className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 ${isClosing ? 'animate-out fade-out' : 'animate-in fade-in'}`}>
-            <div className={`bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar ${isClosing ? 'animate-out zoom-out-95' : 'animate-in zoom-in-95'}`}>
-                <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex justify-between items-center z-10">
+            <div className={`bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar ${isClosing ? 'animate-out zoom-out-95' : 'animate-in zoom-in-95'}`}>
+                <div className="sticky top-0 bg-white border-b border-gray-100 px-4 py-4 flex justify-between items-center z-10">
                     <h2 className="text-xl font-bold">Edit Project</h2>
                     <button
                         onClick={handleCloseModal}
@@ -341,7 +341,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className={`p-6 space-y-6 ${wasValidated ? 'was-validated' : ''}`} noValidate>
+                <form onSubmit={handleSubmit} className={`p-4 space-y-4 ${wasValidated ? 'was-validated' : ''}`} noValidate>
                     {/* ... Basic Info & Sector remain unchanged ... */}
                     <div className="space-y-4">
                         <div>
@@ -355,7 +355,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 onChange={handleChange}
                                 onBlur={handleBlur}
                                 required
-                                className={`w-full px-4 py-2 rounded-lg border bg-white focus:ring-2 outline-none transition-all ${touched.title && errors.title ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : touched.title && !errors.title ? 'border-green-500 focus:border-green-500 focus:ring-green-200' : 'border-gray-300 focus:border-primary focus:ring-primary/20'}`}
+                                className={`w-full px-4 py-2 rounded-xl border bg-white focus:ring-2 outline-none transition-all ${touched.title && errors.title ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : touched.title && !errors.title ? 'border-green-500 focus:border-green-500 focus:ring-green-200' : 'border-gray-300 focus:border-primary focus:ring-primary/20'}`}
                                 placeholder="Enter project title"
                             />
                             {touched.title && errors.title && <p className="text-red-500 text-xs mt-1">{errors.title}</p>}
@@ -383,7 +383,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                         exit={{ opacity: 0, height: 0, marginBottom: 0 }}
                                         style={{ overflow: 'hidden' }}
                                         transition={{ duration: 0.4, ease: [0.04, 0.62, 0.23, 0.98] }}
-                                        className="bg-gray-50 rounded-lg border border-gray-200"
+                                        className="bg-gray-50 rounded-xl border border-gray-200"
                                     >
                                         <div className="p-4">
                                             <label className="block text-xs font-semibold text-gray-700 mb-2">
@@ -395,7 +395,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                                     value={aiPrompt}
                                                     onChange={(e) => setAiPrompt(e.target.value)}
                                                     placeholder="Enter summary..."
-                                                    className="flex-1 text-sm px-3 py-2 rounded-md border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                                    className="flex-1 text-sm px-3 py-2 rounded-xl border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                                                     onKeyDown={(e) => e.key === 'Enter' && handleAiGenerate(e)}
                                                     autoFocus
                                                 />
@@ -403,7 +403,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                                     type="button"
                                                     onClick={handleAiGenerate}
                                                     disabled={aiLoading || !aiPrompt.trim()}
-                                                    className="bg-primary/80 hover:bg-primary/90 text-white text-xs px-4 py-2 rounded-md font-medium hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm transition-all"
+                                                    className="bg-primary/80 hover:bg-primary/90 text-white text-xs px-4 py-2 rounded-xl font-medium hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm transition-all"
                                                 >
                                                     {aiLoading ? <FiLoader className="animate-spin text-base" /> : <><FiCpu className="text-base" /> Generate</>}
                                                 </button>
@@ -420,7 +420,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 onBlur={handleBlur}
                                 required
                                 rows="4"
-                                className={`w-full px-4 py-2 rounded-lg border bg-white focus:ring-2 outline-none transition-all custom-scrollbar resize-none ${touched.description && errors.description ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : touched.description && !errors.description ? 'border-green-500 focus:border-green-500 focus:ring-green-200' : 'border-gray-300 focus:border-primary focus:ring-primary/20'}`}
+                                className={`w-full px-4 py-2 rounded-xl border bg-white focus:ring-2 outline-none transition-all custom-scrollbar resize-none ${touched.description && errors.description ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : touched.description && !errors.description ? 'border-green-500 focus:border-green-500 focus:ring-green-200' : 'border-gray-300 focus:border-primary focus:ring-primary/20'}`}
                                 placeholder="Enter description..."
                             />
                             {touched.description && errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
@@ -449,9 +449,9 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                                 Tags <span className="text-red-500">*</span>
                             </label>
-                            <div className={`w-full px-3 py-2 pr-10 rounded-lg border focus-within:ring-2 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative ${touched.tags && errors.tags ? 'border-red-500 focus-within:border-red-500 focus-within:ring-red-200' : touched.tags && formData.tags.length > 0 ? 'border-green-500 focus-within:border-green-500 focus-within:ring-green-200' : 'border-gray-300 focus-within:border-primary focus-within:ring-primary/20'}`}>
+                            <div className={`w-full px-3 py-2 pr-10 rounded-xl border focus-within:ring-2 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative ${touched.tags && errors.tags ? 'border-red-500 focus-within:border-red-500 focus-within:ring-red-200' : touched.tags && formData.tags.length > 0 ? 'border-green-500 focus-within:border-green-500 focus-within:ring-green-200' : 'border-gray-300 focus-within:border-primary focus-within:ring-primary/20'}`}>
                                 {formData.tags.map((tag, index) => (
-                                    <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-700 text-sm rounded-md">
+                                    <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-700 text-sm rounded-xl">
                                         {tag}
                                         <button type="button" onClick={() => removeTag(tag)} className="hover:text-red-500 transition-colors">
                                             <FiX size={14} />
@@ -490,7 +490,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                                     setTagInput('');
                                                 }
                                             }}
-                                            className="px-2 py-1 bg-gray-100 hover:bg-gray-200 hover:text-gray-900 text-gray-700 rounded-md transition-colors"
+                                            className="px-2 py-1 bg-gray-100 hover:bg-gray-200 hover:text-gray-900 text-gray-700 rounded-xl transition-colors"
                                         >
                                             + {tag}
                                         </button>
@@ -501,9 +501,9 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">Skills & Tools Used</label>
-                            <div className="w-full px-3 py-2 pr-10 rounded-lg border border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative">
+                            <div className="w-full px-3 py-2 pr-10 rounded-xl border border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative">
                                 {formData.skills.map((skill, index) => (
-                                    <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-primary text-white text-sm rounded-md">
+                                    <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-primary text-white text-sm rounded-xl">
                                         {skill}
                                         <button type="button" onClick={() => removeSkill(skill)} className="text-white hover:text-white/80 transition-colors">
                                             <FiX size={14} />
@@ -541,7 +541,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                                     setSkillInput('');
                                                 }
                                             }}
-                                            className="px-2 py-1 bg-primary hover:bg-primary/90  text-white rounded-md transition-colors"
+                                            className="px-2 py-1 bg-primary hover:bg-primary/90  text-white rounded-xl transition-colors"
                                         >
                                             + {skill}
                                         </button>
@@ -561,7 +561,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 value={formData.liveLink}
                                 onChange={handleChange}
                                 placeholder="Enter live or portfolio link"
-                                className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                             />
                         </div>
                         <div>
@@ -572,7 +572,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 value={formData.githubLink}
                                 onChange={handleChange}
                                 placeholder="Enter project or source link"
-                                className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                             />
                         </div>
                     </div>
@@ -595,7 +595,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                         <Reorder.Item
                                             key={img}
                                             value={img}
-                                            className="relative w-20 h-20 shrink-0 group rounded-lg overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing"
+                                            className="relative w-20 h-20 shrink-0 group rounded-xl overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing"
                                         >
                                             <img
                                                 src={img}
@@ -628,7 +628,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
 
                         <div
                             {...getRootProps()}
-                            className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${files.length > 0 ? 'border-primary bg-primary/5' : 'border-gray-300 hover:border-primary'
+                            className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-colors ${files.length > 0 ? 'border-primary bg-primary/5' : 'border-gray-300 hover:border-primary'
                                 }`}
                         >
                             <input {...getInputProps()} />
@@ -652,7 +652,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                         <Reorder.Item
                                             key={file.name + file.size + index}
                                             value={file}
-                                            className="relative group rounded-lg overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing"
+                                            className="relative group rounded-xl overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing"
                                         >
                                             <img
                                                 src={URL.createObjectURL(file)}
@@ -692,7 +692,7 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                     value={teammateSearch}
                                     onChange={(e) => handleTeammateSearch(e.target.value)}
                                     placeholder="Search collaborators..."
-                                    className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-sm"
+                                    className="w-full pl-9 pr-4 py-2 rounded-xl border border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-sm"
                                 />
                                 {isSearchingTeammates && (
                                     <FiLoader className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-primary" size={14} />
@@ -775,14 +775,14 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                         <button
                             type="button"
                             onClick={handleCloseModal}
-                            className="px-6 py-2 rounded-lg font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                            className="px-4 py-2 rounded-xl font-medium text-gray-600 hover:bg-gray-100 transition-colors"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="bg-primary text-white px-6 py-2 rounded-lg font-medium hover:opacity-90 transition-all disabled:opacity-50 shadow-sm hover:shadow"
+                            className="bg-primary text-white px-4 py-2 rounded-xl font-medium hover:opacity-90 transition-all disabled:opacity-50 shadow-sm hover:shadow"
                         >
                             {loading ? 'Saving...' : 'Save Changes'}
                         </button>

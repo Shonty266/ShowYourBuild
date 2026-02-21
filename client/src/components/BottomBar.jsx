@@ -46,7 +46,7 @@ const BottomBar = () => {
                         className="text-gray-900 font-bold hover:text-primary transition-colors border-b-2 border-transparent hover:border-primary relative group"
                     >
                         Aryan
-                        <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                        <span className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
                             View Portfolio
                         </span>
                     </a>

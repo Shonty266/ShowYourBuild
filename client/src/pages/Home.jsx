@@ -97,14 +97,14 @@ const Home = () => {
                     className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/5 rounded-full blur-3xl"
                 />
 
-                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-10 md:pt-14 md:pb-14">
+                <div className="relative max-w-7xl mx-auto px-4 sm:px-4 lg:px-4 pt-10 pb-10 md:pt-14 md:pb-14">
                     <div className="max-w-5xl mx-auto text-center">
                         {/* Badge */}
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5 }}
-                            className="inline-flex items-center gap-2 mb-8 px-4 py-2 rounded-full bg-primary/5 border border-primary/10 backdrop-blur-sm"
+                            className="inline-flex items-center gap-2 mb-4 px-4 py-2 rounded-full bg-primary/5 border border-primary/10 backdrop-blur-sm"
                         >
                             <span className="relative flex h-2 w-2">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
@@ -118,7 +118,7 @@ const Home = () => {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.1 }}
-                            className="text-4xl md:text-6xl lg:text-7xl font-black text-gray-900 tracking-tight leading-[1.05] mb-6"
+                            className="text-4xl md:text-6xl lg:text-7xl font-black text-gray-900 tracking-tight leading-[1.05] mb-4"
                         >
                             The All-in-One Platform
                             <span className="block mt-2 bg-primary bg-clip-text text-transparent">
@@ -131,7 +131,7 @@ const Home = () => {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.2 }}
-                            className="text-lg md:text-xl text-gray-600 mb-8 leading-relaxed max-w-3xl mx-auto font-medium"
+                            className="text-lg md:text-xl text-gray-600 mb-4 leading-relaxed max-w-3xl mx-auto font-medium"
                         >
                             Build your legacy, showcase your finest projects, and connect with a global community. ShowYourBuild is where your skills meet opportunity.
                         </motion.p>
@@ -145,7 +145,7 @@ const Home = () => {
                         >
                             <a
                                 href="/explore"
-                                className="group px-8 md:px-12 py-4 bg-primary text-white rounded-lg font-semibold text-lg hover:opacity-90 transition-all shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 inline-flex items-center gap-2"
+                                className="group px-4 md:px-12 py-4 bg-primary text-white rounded-xl font-semibold text-lg hover:opacity-90 transition-all shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 inline-flex items-center gap-2"
                             >
                                 Explore Projects
                                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -154,7 +154,7 @@ const Home = () => {
                             </a>
                             <a
                                 href="/create-project"
-                                className="px-8 md:px-12 py-4 bg-primary/10 text-gray-900 border-2 border-transparent rounded-lg font-semibold text-lg hover:border-primary/30 hover:bg-primary/10 hover:text-primary transition-all inline-flex items-center gap-2"
+                                className="px-4 md:px-12 py-4 bg-primary/10 text-gray-900 border-2 border-transparent rounded-xl font-semibold text-lg hover:border-primary/30 hover:bg-primary/10 hover:text-primary transition-all inline-flex items-center gap-2"
                             >
                                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -169,11 +169,43 @@ const Home = () => {
                 </div>
             </div>
 
-
+            {/* Team Collaboration Feature */}
+            <div className="py-12 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="bg-primary/5 rounded-xl p-4 md:p-12 border border-primary/10 flex flex-col md:flex-row items-center justify-between gap-4"
+                    >
+                        <div className="max-w-2xl">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
+                                Connect & Build
+                            </div>
+                            <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4">
+                                Team Collaboration <span className="text-primary italic">Made Easy.</span>
+                            </h2>
+                            <p className="text-gray-600 text-lg leading-relaxed">
+                                Don't build alone. Add your teammates to your projects, share credit seamlessly, and showcase how well you work in a team environment. Real-world projects require teamwork—your portfolio should reflect that.
+                            </p>
+                        </div>
+                        <div className="shrink-0 flex items-center justify-center -space-x-4">
+                            {[1, 2, 3, 4].map(i => (
+                                <div key={i} className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-primary/10 border-4 border-white shadow-lg flex items-center justify-center text-3xl relative transition-transform duration-300 hover:-translate-y-2 hover:z-20 z-10 cursor-pointer">
+                                    {['👨‍💻', '👩‍💻', '👨‍🎨', '👩‍🔬'][i - 1]}
+                                </div>
+                            ))}
+                            <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-white border-4 border-white shadow-lg flex items-center justify-center text-primary font-black relative transition-transform duration-300 hover:-translate-y-2 hover:z-20 z-10 cursor-pointer text-sm md:text-base">
+                                + Team
+                            </div>
+                        </div>
+                    </motion.div>
+                </div>
+            </div>
 
             {/* Platform Highlights Section - Redesigned */}
             <div className="py-10 bg-gray-50/50 border-y border-gray-100 relative overflow-hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
                         <motion.div
                             initial={{ opacity: 0, x: -30 }}
@@ -181,13 +213,13 @@ const Home = () => {
                             viewport={{ once: true }}
                             transition={{ duration: 0.6 }}
                         >
-                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider mb-6">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider mb-4">
                                 Master Your Brand
                             </div>
-                            <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-6 leading-[1.1]">
+                            <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4 leading-[1.1]">
                                 Your professional <span className="text-primary">identity</span>, <span className="italic font-serif">refined.</span>
                             </h2>
-                            <p className="text-lg text-gray-600 mb-8 leading-relaxed">
+                            <p className="text-lg text-gray-600 mb-4 leading-relaxed">
                                 Beyond just a portfolio, ShowYourBuild is your digital headquarters. We help you synthesize your projects into a cohesive narrative that speaks to recruiters and collaborators.
                             </p>
 
@@ -214,8 +246,8 @@ const Home = () => {
                                         ), desc: 'SEO optimized personal URL.'
                                     }
                                 ].map((feature, i) => (
-                                    <div key={i} className="p-4 rounded-2xl bg-white border border-primary/10 shadow-sm hover:shadow-md transition-all">
-                                        <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-3">
+                                    <div key={i} className="p-4 rounded-xl bg-white border border-primary/10 shadow-sm hover:shadow-md transition-all">
+                                        <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3">
                                             {feature.icon}
                                         </div>
                                         <h4 className="font-bold text-gray-900 mb-1">{feature.title}</h4>
@@ -233,19 +265,19 @@ const Home = () => {
                             className="relative group"
                         >
                             {/* Mockup Profile Card */}
-                            <div className="relative z-10 bg-white rounded-3xl border border-primary/10 shadow-2xl overflow-hidden aspect-[4/3] flex flex-col">
-                                <div className="h-24 bg-gradient-to-r from-primary to-primary/70 p-6 flex justify-between items-start">
-                                    <div className="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-2xl">👤</div>
+                            <div className="relative z-10 bg-white rounded-xl border border-primary/10 shadow-2xl overflow-hidden aspect-[4/3] flex flex-col">
+                                <div className="h-24 bg-gradient-to-r from-primary to-primary/70 p-4 flex justify-between items-start">
+                                    <div className="w-16 h-16 rounded-xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-2xl">👤</div>
                                     <div className="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] text-white font-black uppercase tracking-widest">Live Profile</div>
                                 </div>
-                                <div className="p-6 pt-10 flex-1">
+                                <div className="p-4 pt-10 flex-1">
                                     <div className="mb-4">
                                         <h3 className="text-xl font-black text-gray-900 leading-none">Alex Rivera</h3>
                                         <p className="text-primary text-xs font-bold mt-1">Full Stack Developer & Product Designer</p>
                                     </div>
-                                    <div className="flex gap-2 flex-wrap mb-6">
+                                    <div className="flex gap-2 flex-wrap mb-4">
                                         {['React', 'Node.js', 'Figma', 'UI/UX'].map(tag => (
-                                            <span key={tag} className="px-2 py-1 bg-gray-50 border border-gray-100 rounded-lg text-[10px] font-bold text-gray-600">
+                                            <span key={tag} className="px-2 py-1 bg-gray-50 border border-gray-100 rounded-xl text-[10px] font-bold text-gray-600">
                                                 {tag}
                                             </span>
                                         ))}
@@ -271,7 +303,7 @@ const Home = () => {
                             <motion.div
                                 animate={{ y: [0, -10, 0] }}
                                 transition={{ duration: 4, repeat: Infinity }}
-                                className="absolute -top-8 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl -z-10"
+                                className="absolute -top-4 -right-8 w-32 h-32 bg-primary/10 rounded-full blur-3xl -z-10"
                             />
                             <motion.div
                                 animate={{ y: [0, 10, 0] }}
@@ -284,7 +316,7 @@ const Home = () => {
             </div>
 
             <div className="py-10 bg-white">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4">
                     <div className="text-center mb-12">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                             The Process
@@ -306,7 +338,7 @@ const Home = () => {
                                 transition={{ duration: 0.5, delay: 0.1 }}
                                 className="relative bg-white pt-4"
                             >
-                                <div className="w-24 h-24 mx-auto bg-primary text-white rounded-2xl flex items-center justify-center text-3xl font-bold shadow-xl rotate-3 hover:rotate-6 transition-transform duration-300 mb-8">
+                                <div className="w-24 h-24 mx-auto bg-primary text-white rounded-xl flex items-center justify-center text-3xl font-bold shadow-xl rotate-3 hover:rotate-6 transition-transform duration-300 mb-4">
                                     1
                                 </div>
                                 <h3 className="text-xl font-bold text-gray-900 mb-3 text-center">Create</h3>
@@ -323,7 +355,7 @@ const Home = () => {
                                 transition={{ duration: 0.5, delay: 0.2 }}
                                 className="relative bg-white pt-4"
                             >
-                                <div className="w-24 h-24 mx-auto bg-white border-2 border-primary text-primary rounded-2xl flex items-center justify-center text-3xl font-bold shadow-xl -rotate-3 hover:-rotate-6 transition-transform duration-300 mb-8">
+                                <div className="w-24 h-24 mx-auto bg-white border-2 border-primary text-primary rounded-xl flex items-center justify-center text-3xl font-bold shadow-xl -rotate-3 hover:-rotate-6 transition-transform duration-300 mb-4">
                                     2
                                 </div>
                                 <h3 className="text-xl font-bold text-gray-900 mb-3 text-center">Share</h3>
@@ -340,7 +372,7 @@ const Home = () => {
                                 transition={{ duration: 0.5, delay: 0.3 }}
                                 className="relative bg-white pt-4"
                             >
-                                <div className="w-24 h-24 mx-auto bg-primary text-white rounded-2xl flex items-center justify-center text-3xl font-bold shadow-xl rotate-3 hover:rotate-6 transition-transform duration-300 mb-8">
+                                <div className="w-24 h-24 mx-auto bg-primary text-white rounded-xl flex items-center justify-center text-3xl font-bold shadow-xl rotate-3 hover:rotate-6 transition-transform duration-300 mb-4">
                                     3
                                 </div>
                                 <h3 className="text-xl font-bold text-gray-900 mb-3 text-center">Improve</h3>
@@ -356,7 +388,7 @@ const Home = () => {
 
             {/* Who is it for? Section - Redesigned */}
             <div className="py-10 bg-gray-50/50 border-y border-gray-100">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4">
                     <div className="text-center mb-12">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                             The Audience
@@ -365,7 +397,7 @@ const Home = () => {
                         <p className="text-gray-500 text-lg max-w-2xl mx-auto font-medium">A home for every kind of builder and creator looking to elevate their identity.</p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {[
                             {
                                 title: 'Students',
@@ -422,7 +454,7 @@ const Home = () => {
                                 whileInView={{ opacity: 1, scale: 1 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: i * 0.05 }}
-                                className="group p-6 rounded-2xl bg-white border border-gray-100 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300"
+                                className="group p-4 rounded-xl bg-white border border-gray-100 hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300"
                             >
                                 <div className="flex items-center gap-4 mb-4">
                                     <div className="w-12 h-12 rounded-xl bg-primary/5 text-primary flex items-center justify-center transition-colors group-hover:bg-primary group-hover:text-white">
@@ -445,7 +477,7 @@ const Home = () => {
             {/* Free Forever Mission Section */}
             <div className="py-10 bg-primary relative overflow-hidden">
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:32px_32px]"></div>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4 relative z-10 text-center">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
@@ -453,18 +485,17 @@ const Home = () => {
                         className="max-w-3xl mx-auto"
                     >
                         <h2 className="text-3xl md:text-4xl font-black text-white mb-4">Built for the community, <br /><span className="text-blue-200">free forever.</span></h2>
-                        <p className="text-lg text-blue-100/80 mb-8 leading-relaxed">
+                        <p className="text-lg text-blue-100/80 mb-4 leading-relaxed">
                             We believe that showcasing your work shouldn't come with a price tag. ShowYourBuild is a social mission to empower students and creators with professional tools at zero cost.
                         </p>
-                        <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             {[
                                 { label: 'Unlimited Projects', icon: '♾️' },
                                 { label: 'AI Assistance', icon: '🤖' },
                                 { label: 'Custom Profiles', icon: '🎨' },
-                                { label: 'Global Search', icon: '🌍' },
-                                { label: 'Team Collaboration', icon: '🤝' }
+                                { label: 'Global Search', icon: '🌍' }
                             ].map((item, i) => (
-                                <div key={i} className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10">
+                                <div key={i} className="p-4 rounded-xl bg-white/10 backdrop-blur-md border border-white/10">
                                     <div className="text-2xl mb-2">{item.icon}</div>
                                     <div className="text-xs font-bold text-white uppercase tracking-wider">{item.label}</div>
                                 </div>
@@ -476,7 +507,7 @@ const Home = () => {
 
             {/* Why Join Section */}
             <div className="py-10 bg-white">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4">
                     <div className="text-center mb-12">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                             Community
@@ -485,7 +516,7 @@ const Home = () => {
                         <p className="text-gray-500 text-lg max-w-2xl mx-auto font-medium">Connect with students, creators, and professionals to get feedback and grow together.</p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         {[
                             { title: 'Global Network', desc: 'Connect with builders from top tech hubs and universities worldwide.', icon: '🌐' },
                             { title: 'Rich Feedback', desc: 'Get structural, creative, and technical critiques to improve your builds.', icon: '💬' },
@@ -497,9 +528,9 @@ const Home = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: i * 0.1 }}
-                                className="p-8 rounded-3xl bg-gray-50 border border-gray-100 hover:border-primary/20 transition-all text-center"
+                                className="p-4 rounded-xl bg-gray-50 border border-gray-100 hover:border-primary/20 transition-all text-center"
                             >
-                                <div className="text-4xl mb-6">{item.icon}</div>
+                                <div className="text-4xl mb-4">{item.icon}</div>
                                 <h3 className="text-xl font-bold text-gray-900 mb-3">{item.title}</h3>
                                 <p className="text-gray-500 text-sm leading-relaxed">{item.desc}</p>
                             </motion.div>
@@ -510,7 +541,7 @@ const Home = () => {
 
             {/* Ecosystem & Integrations Section */}
             <div className="py-10 bg-gray-50/50 border-y border-gray-100 relative overflow-hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4">
                     <div className="text-center mb-12">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                             Workflow
@@ -518,7 +549,7 @@ const Home = () => {
                         <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">Ecosystem &amp; Integrations</h2>
                         <p className="text-gray-500 text-lg max-w-2xl mx-auto font-medium">ShowYourBuild seamlessly connects with the tools you already use every day.</p>
                     </div>
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         {[
                             {
                                 name: 'GitHub',
@@ -591,9 +622,9 @@ const Home = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: i * 0.07 }}
-                                className="group p-6 rounded-3xl bg-white border border-gray-100 hover:shadow-2xl hover:shadow-primary/5 transition-all flex flex-col items-center text-center"
+                                className="group p-4 rounded-xl bg-white border border-gray-100 hover:shadow-2xl hover:shadow-primary/5 transition-all flex flex-col items-center text-center"
                             >
-                                <div className={`w-14 h-14 rounded-2xl ${tool.color} text-white flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform`}>
+                                <div className={`w-14 h-14 rounded-xl ${tool.color} text-white flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform`}>
                                     {tool.logo}
                                 </div>
                                 <h3 className="text-base font-bold text-gray-900 mb-1">{tool.name}</h3>
@@ -607,7 +638,7 @@ const Home = () => {
 
             {/* FAQ Section */}
             <div className="py-10 bg-white">
-                <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-3xl mx-auto px-4 sm:px-4 lg:px-4">
                     <div className="text-center mb-12">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                             Information
@@ -628,11 +659,11 @@ const Home = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: i * 0.1 }}
-                                className={`border rounded-2xl overflow-hidden transition-all duration-300 ${activeFaq === i ? 'border-primary shadow-lg shadow-primary/5' : 'border-gray-100 hover:border-gray-200'}`}
+                                className={`border rounded-xl overflow-hidden transition-all duration-300 ${activeFaq === i ? 'border-primary shadow-lg shadow-primary/5' : 'border-gray-100 hover:border-gray-200'}`}
                             >
                                 <button
                                     onClick={() => setActiveFaq(activeFaq === i ? null : i)}
-                                    className="w-full flex items-center justify-between p-6 text-left focus:outline-none"
+                                    className="w-full flex items-center justify-between p-4 text-left focus:outline-none"
                                 >
                                     <span className={`font-bold transition-colors ${activeFaq === i ? 'text-primary' : 'text-gray-900'}`}>{faq.q}</span>
                                     <motion.span
@@ -650,7 +681,7 @@ const Home = () => {
                                             exit={{ height: 0, opacity: 0 }}
                                             transition={{ duration: 0.3, ease: "easeInOut" }}
                                         >
-                                            <div className="p-6 pt-0 text-gray-600 leading-relaxed text-sm bg-gray-50/30">
+                                            <div className="p-4 pt-0 text-gray-600 leading-relaxed text-sm bg-gray-50/30">
                                                 {faq.a}
                                             </div>
                                         </motion.div>
@@ -669,11 +700,11 @@ const Home = () => {
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.5 }}
-                    className="max-w-3xl mx-auto px-6"
+                    className="max-w-3xl mx-auto px-4"
                 >
-                    <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to share your work?</h2>
-                    <p className="text-blue-100/80 text-lg mb-8">Join thousands of students, creators, and professionals building, sharing, and learning together. It's free and takes less than a minute.</p>
-                    <Link to="/sign-up" className="inline-block px-10 py-4 bg-white text-primary rounded-lg font-semibold text-lg hover:bg-blue-50 transition-all transform hover:-translate-y-1">
+                    <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to share your work?</h2>
+                    <p className="text-blue-100/80 text-lg mb-4">Join thousands of students, creators, and professionals building, sharing, and learning together. It's free and takes less than a minute.</p>
+                    <Link to="/sign-up" className="inline-block px-10 py-4 bg-white text-primary rounded-xl font-semibold text-lg hover:bg-blue-50 transition-all transform hover:-translate-y-1">
                         Sign Up for Free
                     </Link>
                 </motion.div>

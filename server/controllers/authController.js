@@ -317,19 +317,11 @@ const logout = (req, res) => {
 
 // @desc    Google Login (Exchange code for token)
 const googleLogin = async (req, res) => {
-    const { code } = req.body;
+    const { code, redirectUri: clientRedirectUri } = req.body;
     try {
         const clientId = process.env.GOOGLE_CLIENT_ID;
         const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-        const redirectUri = `${process.env.CLIENT_URL}/auth/callback/google`;
-
-        console.log('--- Google Login Debug ---');
-        console.log('Client ID:', clientId ? 'Found' : 'Missing');
-        console.log('Redirect URI:', redirectUri);
-        // Do not log the secret for security, but check if it exists
-        console.log('Client Secret:', clientSecret ? 'Found' : 'Missing');
-        console.log('Code received:', code ? 'Yes' : 'No');
-
+        const redirectUri = clientRedirectUri || `${process.env.CLIENT_URL}/auth/callback/google`;
         // Exchange code for tokens
         const { data } = await axios.post('https://oauth2.googleapis.com/token', {
             client_id: clientId,
@@ -392,13 +384,13 @@ const googleLogin = async (req, res) => {
 };
 
 const githubLogin = async (req, res) => {
-    const { code } = req.body;
+    const { code, redirectUri: clientRedirectUri } = req.body;
     try {
         const { data } = await axios.post('https://github.com/login/oauth/access_token', {
             client_id: process.env.GITHUB_CLIENT_ID,
             client_secret: process.env.GITHUB_CLIENT_SECRET,
             code,
-            redirect_uri: `${process.env.CLIENT_URL}/auth/callback/github`
+            redirect_uri: clientRedirectUri || `${process.env.CLIENT_URL}/auth/callback/github`
         }, {
             headers: { Accept: 'application/json' }
         });

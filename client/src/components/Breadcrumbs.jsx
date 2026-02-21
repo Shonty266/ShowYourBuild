@@ -53,7 +53,7 @@ const Breadcrumbs = () => {
 
     return (
         <nav
-            className={`flex px-4 md:px-6 py-3 text-gray-700 border-b border-gray-100 bg-white/50 backdrop-blur-sm z-30 sticky top-16 transition-all duration-300 ease-in-out ${isVisible
+            className={`flex px-4 md:px-4 py-3 text-gray-700 border-b border-gray-100 bg-white/50 backdrop-blur-sm z-30 sticky top-16 transition-all duration-300 ease-in-out ${isVisible
                 ? 'translate-y-0 opacity-100'
                 : '-translate-y-full opacity-0 pointer-events-none'
                 }`}

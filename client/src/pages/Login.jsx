@@ -113,7 +113,7 @@ const Login = () => {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3 }}
-                className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md"
+                className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 w-full max-w-md"
             >
                 <div className="mb-3">
                     <Link to="/" className="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-primary transition-colors">
@@ -132,7 +132,7 @@ const Login = () => {
                 <div className="flex gap-2 mb-3">
                     <button
                         onClick={() => handleSocialLogin('google')}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
+                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
                         aria-label="Continue with Google"
                     >
                         <FcGoogle size={18} />
@@ -140,7 +140,7 @@ const Login = () => {
                     </button>
                     <button
                         onClick={() => handleSocialLogin('github')}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
+                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
                         aria-label="Continue with GitHub"
                     >
                         <FaGithub size={18} className="text-gray-900" />
@@ -165,7 +165,7 @@ const Login = () => {
                             onChange={handleChange}
                             onBlur={handleBlur}
                             placeholder="Enter your email"
-                            className={`w-full px-3 py-2 rounded-lg border ${touched.email && errors.email
+                            className={`w-full px-3 py-2 rounded-xl border ${touched.email && errors.email
                                 ? 'border-red-500 focus:ring-red-500'
                                 : touched.email && !errors.email
                                     ? 'border-green-500 focus:ring-green-500'
@@ -185,7 +185,7 @@ const Login = () => {
                             onChange={handleChange}
                             onBlur={handleBlur}
                             placeholder="Enter your password"
-                            className={`w-full px-3 py-2 rounded-lg border ${touched.password && errors.password
+                            className={`w-full px-3 py-2 rounded-xl border ${touched.password && errors.password
                                 ? 'border-red-500 focus:ring-red-500'
                                 : touched.password && !errors.password
                                     ? 'border-green-500 focus:ring-green-500'
@@ -199,7 +199,7 @@ const Login = () => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:opacity-90 transition-all mt-3 disabled:opacity-50 text-sm"
+                        className="w-full bg-primary text-white py-2 rounded-xl font-medium hover:opacity-90 transition-all mt-3 disabled:opacity-50 text-sm"
                     >
                         {loading ? 'Logging in...' : 'Login'}
                     </button>

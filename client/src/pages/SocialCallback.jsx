@@ -36,12 +36,13 @@ const SocialCallback = () => {
 
             try {
                 const apiUrl = import.meta.env.VITE_API_URL || 'https://show-your-build.onrender.com';
+                const redirectUri = `${window.location.origin}/auth/callback/${provider}`;
 
                 // Exchange code for token/session
                 // We use withCredentials: true if the backend sets a cookie
                 await axios.post(
                     `${apiUrl}/auth/${provider}`,
-                    { code },
+                    { code, redirectUri },
                     { withCredentials: true }
                 );
 

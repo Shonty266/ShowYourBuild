@@ -64,7 +64,7 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
     };
 
     return (
-        <div className="group bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-300 flex flex-col sm:flex-row h-auto relative">
+        <div className="group bg-white rounded-xl border border-gray-100 overflow-hidden hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-300 flex flex-col sm:flex-row h-auto relative">
             <Link to={`/explore/${project._id}`} className="absolute inset-0 z-0" aria-label={`View details for ${project.title}`}></Link>
 
             {/* Image Section */}
@@ -80,12 +80,12 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                 {/* Type & Role Badges */}
                 <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
                     {project.type && (
-                        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm w-fit">
+                        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm w-fit">
                             {project.type}
                         </div>
                     )}
                     {collaborated && (
-                        <div className="bg-primary/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-white shadow-sm w-fit flex items-center gap-1">
+                        <div className="bg-primary/90 backdrop-blur-md px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase tracking-wider text-white shadow-sm w-fit flex items-center gap-1">
                             Collaborated
                         </div>
                     )}
@@ -93,7 +93,7 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
             </div>
 
             {/* Content Section */}
-            <div className="flex-1 p-6 flex flex-col min-w-0 relative z-10 pointer-events-none">
+            <div className="flex-1 p-4 flex flex-col min-w-0 relative z-10 pointer-events-none">
                 {/* Header */}
                 <div className="flex justify-between items-start mb-3">
                     <div className="min-w-0 flex-1 mr-4">
@@ -161,7 +161,7 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Skills & Tools</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {project.skills.slice(0, 4).map((skill, i) => (
-                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-md">
+                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-xl">
                                         {skill}
                                     </span>
                                 ))}
@@ -180,7 +180,7 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tags</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {project.tags.slice(0, 4).map((tag, i) => (
-                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-md">
+                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-xl">
                                         #{tag}
                                     </span>
                                 ))}
@@ -252,7 +252,7 @@ const ProjectBar = ({ project, showAuthor = true, allowEdit = false, onDelete, o
                             title="View Comments"
                         >
                             <FiMessageSquare size={18} />
-                            <span className="text-sm font-medium">0</span>
+                            <span className="text-sm font-medium">{project.comments?.length || 0}</span>
                         </Link>
 
                         <div className="flex items-center gap-1.5 text-gray-400" title="Total Views">

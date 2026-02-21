@@ -161,7 +161,7 @@ const AdminProjects = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="p-4 md:p-6 w-full min-h-screen bg-gray-50/50"
+            className="p-4 md:p-4 w-full min-h-screen bg-gray-50/50"
         >
             <SEO title="Manage Projects - Admin" description="Admin project management" />
 
@@ -171,8 +171,8 @@ const AdminProjects = () => {
             />
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-purple-200 transition-all duration-300 cursor-pointer">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-purple-200 transition-all duration-300 cursor-pointer">
                     <div className="p-3 bg-purple-50 text-purple-600 rounded-xl">
                         <FiLayout className="w-6 h-6" />
                     </div>
@@ -181,7 +181,7 @@ const AdminProjects = () => {
                         <h3 className="text-2xl font-bold text-gray-900">{stats.total}</h3>
                     </div>
                 </div>
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-blue-200 transition-all duration-300 cursor-pointer">
+                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-blue-200 transition-all duration-300 cursor-pointer">
                     <div className="p-3 bg-blue-50 text-blue-600 rounded-xl">
                         <FiEye className="w-6 h-6" />
                     </div>
@@ -190,7 +190,7 @@ const AdminProjects = () => {
                         <h3 className="text-2xl font-bold text-gray-900">{stats.totalViews}</h3>
                     </div>
                 </div>
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-red-200 transition-all duration-300 cursor-pointer">
+                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4 hover:shadow-lg hover:-translate-y-1 hover:border-red-200 transition-all duration-300 cursor-pointer">
                     <div className="p-3 bg-red-50 text-red-600 rounded-xl">
                         <FiHeart className="w-6 h-6" />
                     </div>
@@ -209,7 +209,7 @@ const AdminProjects = () => {
                         <button
                             key={f}
                             onClick={() => setFilter(f)}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium capitalize transition-all flex-1 md:flex-none ${filter === f
+                            className={`px-4 py-2 rounded-xl text-sm font-medium capitalize transition-all flex-1 md:flex-none ${filter === f
                                 ? 'bg-white text-gray-900 shadow-sm'
                                 : 'text-gray-500 hover:text-gray-700'
                                 }`}
@@ -262,7 +262,7 @@ const AdminProjects = () => {
                                         setSortBy(option.value);
                                         setIsSortDropdownOpen(false);
                                     }}
-                                    className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-between ${sortBy === option.value ? 'bg-primary/5 text-primary' : 'text-gray-600 hover:bg-gray-50'
+                                    className={`w-full text-left px-3 py-2 rounded-xl text-sm font-medium transition-colors flex items-center justify-between ${sortBy === option.value ? 'bg-primary/5 text-primary' : 'text-gray-600 hover:bg-gray-50'
                                         }`}
                                 >
                                     {option.label}
@@ -275,27 +275,27 @@ const AdminProjects = () => {
             </div>
 
             {/* Table */}
-            <div className="bg-white border border-gray-200 border-t-0 rounded-b-2xl overflow-hidden shadow-sm min-h-[400px] flex flex-col justify-between mb-26 md:mb-6">
+            <div className="bg-white border border-gray-200 border-t-0 rounded-b-2xl overflow-hidden shadow-sm min-h-[400px] flex flex-col justify-between mb-26 md:mb-4">
                 <div className="overflow-x-auto custom-scrollbar-horizontal">
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-gray-50/50 border-b border-gray-100 text-xs uppercase tracking-wider text-gray-500 font-semibold">
-                                <th className="px-6 py-4">Project</th>
-                                <th className="px-6 py-4">Author</th>
-                                <th className="px-6 py-4">Sector</th>
-                                <th className="px-6 py-4">Engagement</th>
+                                <th className="px-4 py-4">Project</th>
+                                <th className="px-4 py-4">Author</th>
+                                <th className="px-4 py-4">Sector</th>
+                                <th className="px-4 py-4">Engagement</th>
 
-                                <th className="px-6 py-4">Created</th>
-                                <th className="px-6 py-4 text-right">Actions</th>
+                                <th className="px-4 py-4">Created</th>
+                                <th className="px-4 py-4 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
                             {paginatedProjects.length > 0 ? (
                                 paginatedProjects.map((p) => (
                                     <tr key={p._id} className="hover:bg-gray-50/50 transition-colors group">
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-4">
                                             <div className="flex items-center gap-3">
-                                                <div className="h-10 w-16 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 flex-shrink-0">
+                                                <div className="h-10 w-16 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 flex-shrink-0">
                                                     {p.images && p.images[0] ? (
                                                         <img src={p.images[0]} alt="" className="h-full w-full object-cover" />
                                                     ) : (
@@ -314,7 +314,7 @@ const AdminProjects = () => {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-4">
                                             <div className="flex items-center gap-2">
                                                 <img
                                                     src={p.user?.avatar || p.author?.avatar || `https://ui-avatars.com/api/?name=${p.user?.username || p.author?.username || 'U'}`}
@@ -327,32 +327,32 @@ const AdminProjects = () => {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4">
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-700 capitalize border border-gray-100">
+                                        <td className="px-4 py-4">
+                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-xl text-xs font-medium bg-gray-100 text-gray-700 capitalize border border-gray-100">
                                                 {p.type || 'Other'}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-4">
                                             <div className="flex items-center gap-4 text-xs font-medium text-gray-500">
-                                                <span className="flex items-center gap-1.5 bg-red-50 text-red-600 px-2 py-1 rounded-md border border-red-100">
+                                                <span className="flex items-center gap-1.5 bg-red-50 text-red-600 px-2 py-1 rounded-xl border border-red-100">
                                                     <FiHeart className="w-3 h-3" /> {p.likes?.length || 0}
                                                 </span>
-                                                <span className="flex items-center gap-1.5 bg-blue-50 text-blue-600 px-2 py-1 rounded-md border border-blue-100">
+                                                <span className="flex items-center gap-1.5 bg-blue-50 text-blue-600 px-2 py-1 rounded-xl border border-blue-100">
                                                     <FiEye className="w-3 h-3" /> {p.views || 0}
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-500 font-medium">
+                                        <td className="px-4 py-4 text-sm text-gray-500 font-medium">
                                             {new Date(p.createdAt).toLocaleDateString(undefined, {
                                                 year: 'numeric',
                                                 month: 'short'
                                             })}
                                         </td>
-                                        <td className="px-6 py-4 text-right">
+                                        <td className="px-4 py-4 text-right">
                                             <div className="flex items-center justify-end gap-2">
                                                 <button
                                                     onClick={() => handleViewDetails(p)}
-                                                    className="p-2 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
+                                                    className="p-2 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
                                                     title="View Details"
                                                 >
                                                     <FiEye size={16} />
@@ -360,7 +360,7 @@ const AdminProjects = () => {
 
                                                 <button
                                                     onClick={() => handleDeleteClick(p)}
-                                                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+                                                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
                                                     title="Delete Project"
                                                 >
                                                     <FiTrash2 size={16} />
@@ -371,7 +371,7 @@ const AdminProjects = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="6" className="px-6 py-20 text-center text-gray-500">
+                                    <td colSpan="6" className="px-4 py-20 text-center text-gray-500">
                                         <div className="flex flex-col items-center justify-center gap-2">
                                             <div className="p-4 bg-gray-50 rounded-full">
                                                 <FiLayout className="text-gray-300 text-2xl" />
@@ -395,7 +395,7 @@ const AdminProjects = () => {
                         <button
                             onClick={() => handlePageChange(currentPage - 1)}
                             disabled={currentPage === 1}
-                            className="p-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="p-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                             <FiChevronLeft className="w-4 h-4" />
                         </button>
@@ -405,7 +405,7 @@ const AdminProjects = () => {
                                 <button
                                     key={page}
                                     onClick={() => handlePageChange(page)}
-                                    className={`w-8 h-8 rounded-lg text-xs font-medium flex items-center justify-center transition-all ${currentPage === page
+                                    className={`w-8 h-8 rounded-xl text-xs font-medium flex items-center justify-center transition-all ${currentPage === page
                                         ? 'bg-primary text-white shadow-sm'
                                         : 'bg-white border border-gray-200 hover:bg-gray-50 text-gray-600'
                                         }`}
@@ -418,7 +418,7 @@ const AdminProjects = () => {
                         <button
                             onClick={() => handlePageChange(currentPage + 1)}
                             disabled={currentPage === totalPages}
-                            className="p-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="p-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                             <FiChevronRight className="w-4 h-4" />
                         </button>

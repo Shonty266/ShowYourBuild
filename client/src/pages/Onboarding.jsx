@@ -76,7 +76,7 @@ const Onboarding = () => {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3 }}
-                className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative"
+                className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 w-full max-w-md relative"
             >
                 <div className="text-center mb-4 mt-1">
                     <h2 className="text-xl font-bold text-gray-900 mb-0.5">
@@ -117,14 +117,14 @@ const Onboarding = () => {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
+                                className="w-full bg-primary text-white py-2 rounded-xl font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
                             >
                                 {loading ? 'Saving...' : 'Complete Profile'}
                             </button>
                             <button
                                 type="button"
                                 onClick={() => navigate('/')}
-                                className="w-full text-gray-500 py-2 rounded-lg font-medium hover:text-gray-700 transition-all text-sm"
+                                className="w-full text-gray-500 py-2 rounded-xl font-medium hover:text-gray-700 transition-all text-sm"
                             >
                                 Skip for now
                             </button>

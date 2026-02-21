@@ -33,7 +33,7 @@ const CustomSelect = ({ label, name, value, options, onChange, error, required }
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full px-4 py-2.5 rounded-lg border bg-white mt-1 flex items-center justify-between transition-all duration-200 outline-none ${isOpen
+                className={`w-full px-4 py-2.5 rounded-xl border bg-white mt-1 flex items-center justify-between transition-all duration-200 outline-none ${isOpen
                     ? 'border-primary ring-2 ring-primary/20'
                     : 'border-gray-300 hover:border-gray-400'
                     } ${error ? 'border-red-500' : ''}`}
@@ -49,7 +49,7 @@ const CustomSelect = ({ label, name, value, options, onChange, error, required }
 
             {/* Dropdown Menu */}
             <div
-                className={`absolute z-20 w-full mt-1 bg-white rounded-lg shadow-lg border border-gray-100 py-1 transition-all duration-200 h-[200px] overflow-y-auto custom-scrollbar origin-top ${isOpen
+                className={`absolute z-20 w-full mt-1 bg-white rounded-xl shadow-lg border border-gray-100 py-1 transition-all duration-200 h-[200px] overflow-y-auto custom-scrollbar origin-top ${isOpen
                     ? 'opacity-100 transform scale-100 translate-y-0 visible'
                     : 'opacity-0 transform scale-95 -translate-y-2 invisible'
                     }`}

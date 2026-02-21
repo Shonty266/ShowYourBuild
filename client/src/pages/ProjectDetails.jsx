@@ -14,25 +14,25 @@ import SEO from '../components/SEO';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const ProjectDetailsSkeleton = () => (
-    <div className="w-full px-4 md:px-6 py-6 pb-30 md:pb-12 animate-pulse">
+    <div className="w-full px-4 md:px-4 py-6 pb-30 md:pb-12 animate-pulse">
         {/* Header Skeleton */}
-        <div className="h-10 bg-gray-200 rounded-lg w-1/3 mb-4"></div>
+        <div className="h-10 bg-gray-200 rounded-xl w-1/3 mb-4"></div>
         <div className="h-4 bg-gray-200 rounded w-1/4 mb-10"></div>
 
         {/* Compact Header Skeleton */}
         <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex-1">
-                    <div className="h-8 bg-gray-200 rounded-md w-1/2 mb-3"></div>
+                    <div className="h-8 bg-gray-200 rounded-xl w-1/2 mb-3"></div>
                     <div className="flex gap-3">
                         <div className="h-6 bg-gray-200 rounded w-20"></div>
                         <div className="h-6 bg-gray-200 rounded w-24"></div>
                     </div>
                 </div>
                 <div className="flex gap-2">
-                    <div className="h-10 bg-gray-200 rounded-lg w-16"></div>
-                    <div className="h-10 bg-gray-200 rounded-lg w-16"></div>
-                    <div className="h-10 bg-gray-200 rounded-lg w-20"></div>
+                    <div className="h-10 bg-gray-200 rounded-xl w-16"></div>
+                    <div className="h-10 bg-gray-200 rounded-xl w-16"></div>
+                    <div className="h-10 bg-gray-200 rounded-xl w-20"></div>
                 </div>
             </div>
         </div>
@@ -43,7 +43,7 @@ const ProjectDetailsSkeleton = () => (
                 <div className="aspect-video bg-gray-200"></div>
                 <div className="flex gap-2 p-3 bg-gray-50">
                     {[1, 2, 3, 4].map(i => (
-                        <div key={i} className="w-20 h-14 bg-gray-200 rounded-lg"></div>
+                        <div key={i} className="w-20 h-14 bg-gray-200 rounded-xl"></div>
                     ))}
                 </div>
             </div>
@@ -64,7 +64,7 @@ const ProjectDetailsSkeleton = () => (
                         <div className="h-6 bg-gray-200 rounded w-1/4 mb-4"></div>
                         <div className="flex flex-wrap gap-2">
                             {[1, 2, 3, 4, 5].map(i => (
-                                <div key={i} className="h-8 bg-gray-100 rounded-md w-16"></div>
+                                <div key={i} className="h-8 bg-gray-100 rounded-xl w-16"></div>
                             ))}
                         </div>
                     </div>
@@ -74,8 +74,8 @@ const ProjectDetailsSkeleton = () => (
                     <div className="bg-white rounded-xl border border-gray-200 p-4">
                         <div className="h-6 bg-gray-200 rounded w-1/2 mb-4"></div>
                         <div className="flex gap-2">
-                            <div className="h-10 bg-gray-200 rounded-lg flex-1"></div>
-                            <div className="h-10 bg-gray-200 rounded-lg flex-1"></div>
+                            <div className="h-10 bg-gray-200 rounded-xl flex-1"></div>
+                            <div className="h-10 bg-gray-200 rounded-xl flex-1"></div>
                         </div>
                     </div>
                     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden h-72">
@@ -258,6 +258,21 @@ const ProjectDetails = () => {
 
     const formatCommentDate = (dateString) => {
         const date = new Date(dateString);
+        const now = new Date();
+        const diffInSeconds = Math.floor((now - date) / 1000);
+        const diffInMinutes = Math.floor(diffInSeconds / 60);
+        const diffInHours = Math.floor(diffInMinutes / 60);
+
+        if (diffInHours < 24 && diffInSeconds >= 0) {
+            if (diffInHours > 0) {
+                return `${diffInHours} hour${diffInHours > 1 ? 's' : ''} ago`;
+            }
+            if (diffInMinutes > 0) {
+                return `${diffInMinutes} minute${diffInMinutes > 1 ? 's' : ''} ago`;
+            }
+            return 'Just now';
+        }
+
         return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     };
 
@@ -272,7 +287,7 @@ const ProjectDetails = () => {
                 variants={containerVariants}
                 initial="hidden"
                 animate="visible"
-                className="w-full px-4 md:px-6 py-6 pb-30 md:pb-12"
+                className="w-full px-4 md:px-4 py-6 pb-30 md:pb-12"
             >
                 <PageHeader
                     title="Project Details"
@@ -304,7 +319,7 @@ const ProjectDetails = () => {
                         <div className="flex flex-wrap gap-2">
                             <button
                                 onClick={handleLike}
-                                className={`flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium transition-all text-sm ${liked
+                                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl font-medium transition-all text-sm ${liked
                                     ? 'bg-rose-50 text-rose-600 border border-rose-200'
                                     : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
                                     }`}
@@ -312,13 +327,13 @@ const ProjectDetails = () => {
                                 <FiHeart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
                                 <span>{likesCount}</span>
                             </button>
-                            <div className="flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium bg-white text-gray-700 border border-gray-200 text-sm">
+                            <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl font-medium bg-white text-gray-700 border border-gray-200 text-sm">
                                 <FiEye className="w-4 h-4" />
                                 <span>{project.views || 0}</span>
                             </div>
                             <button
                                 onClick={handleShare}
-                                className="flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition-all text-sm"
+                                className="flex items-center gap-1 px-3 py-1.5 rounded-xl font-medium bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition-all text-sm"
                             >
                                 <FiShare2 className="w-4 h-4" />
                                 <span>Share</span>
@@ -375,7 +390,7 @@ const ProjectDetails = () => {
                                     <button
                                         key={idx}
                                         onClick={() => setActiveImage(idx)}
-                                        className={`relative w-20 h-14 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-all ${activeImage === idx ? 'border-primary ring-2 ring-primary/20' : 'border-transparent opacity-70 hover:opacity-100'}`}
+                                        className={`relative w-20 h-14 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${activeImage === idx ? 'border-primary ring-2 ring-primary/20' : 'border-transparent opacity-70 hover:opacity-100'}`}
                                     >
                                         <img src={getImageUrl(img)} alt={`View ${idx + 1}`} className="w-full h-full object-cover" />
                                     </button>
@@ -403,7 +418,7 @@ const ProjectDetails = () => {
                                         </h3>
                                         <div className="flex flex-wrap gap-1.5">
                                             {project.skills.map((skill, index) => (
-                                                <span key={`skill-${index}`} className="px-2.5 py-1 bg-primary text-white rounded-md text-xs font-semibold">{skill}</span>
+                                                <span key={`skill-${index}`} className="px-2.5 py-1 bg-primary text-white rounded-xl text-xs font-semibold">{skill}</span>
                                             ))}
                                         </div>
                                     </div>
@@ -416,14 +431,14 @@ const ProjectDetails = () => {
                                         </h3>
                                         <div className="flex flex-wrap gap-1.5">
                                             {project.tags.map((tag, index) => (
-                                                <span key={`tag-${index}`} className="px-2.5 py-1 bg-gray-100 text-gray-600 rounded-lg text-xs font-medium border border-gray-200">#{tag}</span>
+                                                <span key={`tag-${index}`} className="px-2.5 py-1 bg-gray-100 text-gray-600 rounded-xl text-xs font-medium border border-gray-200">#{tag}</span>
                                             ))}
                                         </div>
                                     </div>
                                 )}
                             </motion.div>
 
-                            <motion.div variants={itemVariants} className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                            <motion.div variants={itemVariants} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
                                 <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
                                     <div className="w-1 h-6 bg-primary rounded-full"></div>
                                     Comments ({project.comments?.length || 0})
@@ -436,20 +451,20 @@ const ProjectDetails = () => {
                                             onChange={(e) => setCommentText(e.target.value)}
                                             placeholder="Share your thoughts..."
                                             rows="3"
-                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none resize-none text-sm"
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary outline-none resize-none text-sm"
                                         />
                                         <div className="flex justify-end mt-3">
                                             <button
                                                 onClick={handlePostComment}
                                                 disabled={commentLoading || !commentText.trim()}
-                                                className="px-6 py-2 bg-primary text-white rounded-lg font-medium shadow-md disabled:opacity-50"
+                                                className="px-4 py-2 bg-primary text-white rounded-xl font-medium shadow-md disabled:opacity-50"
                                             >
                                                 {commentLoading ? 'Posting...' : 'Post Comment'}
                                             </button>
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200 text-center">
+                                    <div className="mb-4 p-4 bg-gray-50 rounded-xl border border-gray-200 text-center">
                                         <p className="text-gray-600 text-sm">
                                             <a href="/login" className="text-primary font-semibold hover:underline">Sign in</a> to leave a comment
                                         </p>
@@ -465,7 +480,7 @@ const ProjectDetails = () => {
                                                         {comment.user?.avatar ? (
                                                             <img src={getAvatarUrl(comment.user.avatar)} alt={comment.user.username} className="w-full h-full object-cover" />
                                                         ) : (
-                                                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold">
+                                                            <div className="w-full h-full flex items-center justify-center bg-[#023E8A] text-white font-semibold">
                                                                 {comment.user?.username?.[0]?.toUpperCase() || 'U'}
                                                             </div>
                                                         )}
@@ -481,7 +496,7 @@ const ProjectDetails = () => {
                                             </div>
                                         ))
                                     ) : (
-                                        <p className="text-gray-500 text-center py-8 text-sm">No comments yet.</p>
+                                        <p className="text-gray-500 text-center py-4 text-sm">No comments yet.</p>
                                     )}
                                 </div>
                             </motion.div>
@@ -495,16 +510,16 @@ const ProjectDetails = () => {
                                 </h3>
                                 <div className="flex gap-2">
                                     {project.liveLink ? (
-                                        <a href={project.liveLink} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full bg-primary text-white py-2.5 rounded-lg font-medium text-sm shadow-md">
+                                        <a href={project.liveLink} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full bg-primary text-white py-2.5 rounded-xl font-medium text-sm shadow-md">
                                             <FiExternalLink className="w-4 h-4" /> Live Site
                                         </a>
                                     ) : (
-                                        <button disabled className="flex items-center justify-center gap-2 w-full bg-gray-100 text-gray-400 py-2.5 rounded-lg font-medium text-sm">
+                                        <button disabled className="flex items-center justify-center gap-2 w-full bg-gray-100 text-gray-400 py-2.5 rounded-xl font-medium text-sm">
                                             <FiExternalLink className="w-4 h-4" /> Live Site
                                         </button>
                                     )}
                                     {project.githubLink && (
-                                        <a href={project.githubLink} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full bg-white text-gray-800 border border-gray-200 py-2.5 rounded-lg font-medium text-sm">
+                                        <a href={project.githubLink} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full bg-white text-gray-800 border border-gray-200 py-2.5 rounded-xl font-medium text-sm">
                                             <FiLayers className="w-4 h-4" /> Assets
                                         </a>
                                     )}
@@ -543,7 +558,7 @@ const ProjectDetails = () => {
                                                 { key: 'youtube', Icon: FiYoutube },
                                                 { key: 'website', Icon: FiGlobe }
                                             ].filter(({ key }) => project.user?.socialLinks?.[key]).map(({ key, Icon }) => (
-                                                <a key={key} href={project.user.socialLinks[key]} target="_blank" rel="noopener noreferrer" className="p-2 text-gray-500 hover:text-white hover:bg-primary rounded-lg transition-all bg-gray-50">
+                                                <a key={key} href={project.user.socialLinks[key]} target="_blank" rel="noopener noreferrer" className="p-2 text-gray-500 hover:text-white hover:bg-primary rounded-xl transition-all bg-gray-50">
                                                     <Icon className="w-4 h-4" />
                                                 </a>
                                             ))}
@@ -587,7 +602,7 @@ const ProjectDetails = () => {
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
                                                                 onClick={e => e.stopPropagation()}
-                                                                className="p-1.5 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
+                                                                className="p-1.5 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
                                                                 title={key}
                                                             >
                                                                 <Icon size={12} />
@@ -615,20 +630,16 @@ const ProjectDetails = () => {
                             {user && !user.isAdmin && project.user && (() => {
                                 const ownerId = project.user._id || project.user;
                                 const isOwner = ownerId && ownerId.toString() === user._id.toString();
-                                const isCollaborator = !isOwner && project.teammates?.some(
-                                    t => t.user?._id?.toString() === user._id.toString() && t.status === 'accepted'
-                                );
-                                if (!isOwner && !isCollaborator) return null;
+
+                                if (!isOwner) return null;
                                 return (
                                     <motion.div variants={itemVariants} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-col gap-3">
-                                        <button onClick={() => setIsEditing(true)} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium bg-primary text-white hover:opacity-90 transition-all shadow-sm">
+                                        <button onClick={() => setIsEditing(true)} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium bg-primary text-white hover:opacity-90 transition-all shadow-sm">
                                             <FiEdit2 className="w-4 h-4" /> Edit Project
                                         </button>
-                                        {isOwner && (
-                                            <button onClick={() => setIsDeleteModalOpen(true)} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium bg-white text-red-600 border border-red-200 hover:bg-red-50 transition-all shadow-sm">
-                                                <FiTrash2 className="w-4 h-4" /> Delete Project
-                                            </button>
-                                        )}
+                                        <button onClick={() => setIsDeleteModalOpen(true)} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium bg-white text-red-600 border border-red-200 hover:bg-red-50 transition-all shadow-sm">
+                                            <FiTrash2 className="w-4 h-4" /> Delete Project
+                                        </button>
                                     </motion.div>
                                 );
                             })()}

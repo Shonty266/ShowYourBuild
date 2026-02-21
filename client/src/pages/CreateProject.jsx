@@ -10,29 +10,29 @@ import PageHeader from '../components/PageHeader';
 import { motion, AnimatePresence, Reorder } from 'framer-motion';
 
 const CreateProjectSkeleton = () => (
-    <div className="w-full px-4 md:px-6 py-6 animate-pulse">
+    <div className="w-full px-4 md:px-4 py-6 animate-pulse">
         {/* Header Skeleton */}
-        <div className="h-10 bg-gray-200 rounded-lg w-1/3 mb-4"></div>
+        <div className="h-10 bg-gray-200 rounded-xl w-1/3 mb-4"></div>
         <div className="h-4 bg-gray-200 rounded w-1/4 mb-10"></div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Left Column Skeleton */}
             <div className="lg:col-span-5 space-y-4">
                 <div className="h-64 bg-gray-200 rounded-xl border-2 border-dashed border-gray-100"></div>
                 <div className="grid grid-cols-3 gap-2">
                     {[1, 2, 3].map(i => (
-                        <div key={i} className="h-20 bg-gray-100 rounded-lg"></div>
+                        <div key={i} className="h-20 bg-gray-100 rounded-xl"></div>
                     ))}
                 </div>
             </div>
 
             {/* Right Column Skeleton */}
-            <div className="lg:col-span-7 space-y-6">
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 space-y-6">
+            <div className="lg:col-span-7 space-y-4">
+                <div className="bg-white p-4 rounded-xl border border-gray-100 space-y-4">
                     {[1, 2, 3, 4].map(i => (
                         <div key={i} className="space-y-2">
                             <div className="h-4 bg-gray-200 rounded w-1/4"></div>
-                            <div className="h-10 bg-gray-50 rounded-lg w-full"></div>
+                            <div className="h-10 bg-gray-50 rounded-xl w-full"></div>
                         </div>
                     ))}
                     <div className="flex gap-4 pt-4">
@@ -406,13 +406,13 @@ const CreateProject = () => {
             transition={{ duration: 0.5 }}
             className="min-h-screen bg-gray-50 pb-26 md:pb-12"
         >
-            <div className="w-full px-4 md:px-6 py-6">
+            <div className="w-full px-4 md:px-4 py-6">
                 <PageHeader
                     title="Create Project"
                     subtitle="Share your latest build with the community."
                 />
 
-                <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                     {/* Left Column - Images */}
                     <div className="lg:col-span-5 space-y-4">
                         <div>
@@ -421,7 +421,7 @@ const CreateProject = () => {
                             </label>
                             <div
                                 {...getRootProps()}
-                                className={`border-2 border-dashed rounded-xl p-8 lg:p-12 text-center cursor-pointer transition-colors  aspect-[4/3] flex flex-col items-center justify-center ${errors.images
+                                className={`border-2 border-dashed rounded-xl p-4 lg:p-12 text-center cursor-pointer transition-colors  aspect-[4/3] flex flex-col items-center justify-center ${errors.images
                                     ? 'border-red-300 bg-red-50'
                                     : isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                                     }`}
@@ -456,7 +456,7 @@ const CreateProject = () => {
                                         <Reorder.Item
                                             key={file.name + file.size + index}
                                             value={file}
-                                            className="relative group aspect-video w-[calc(33.333%-0.5rem)] bg-gray-100 rounded-lg overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing"
+                                            className="relative group aspect-video w-[calc(33.333%-0.5rem)] bg-gray-100 rounded-xl overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing"
                                         >
                                             <img
                                                 src={URL.createObjectURL(file)}
@@ -502,7 +502,7 @@ const CreateProject = () => {
                                     value={formData.title}
                                     onChange={handleInputChange}
                                     onBlur={handleBlur}
-                                    className={`w-full px-4 py-2 rounded-lg border bg-white focus:ring-2 outline-none transition-all ${errors.title && touched.title
+                                    className={`w-full px-4 py-2 rounded-xl border bg-white focus:ring-2 outline-none transition-all ${errors.title && touched.title
                                         ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
                                         : 'border-gray-300 focus:border-primary focus:ring-primary/20'
                                         }`}
@@ -558,7 +558,7 @@ const CreateProject = () => {
                                         exit={{ opacity: 0, height: 0, marginBottom: 0 }}
                                         style={{ overflow: 'hidden' }}
                                         transition={{ duration: 0.4, ease: [0.04, 0.62, 0.23, 0.98] }}
-                                        className="bg-gray-50 rounded-lg border border-gray-200"
+                                        className="bg-gray-50 rounded-xl border border-gray-200"
                                     >
                                         <div className="p-4">
                                             <label className="block text-xs font-semibold text-gray-700 mb-2">
@@ -570,7 +570,7 @@ const CreateProject = () => {
                                                     value={aiPrompt}
                                                     onChange={(e) => setAiPrompt(e.target.value)}
                                                     placeholder="Enter summary..."
-                                                    className="flex-1 text-sm px-3 py-2 rounded-md border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                                    className="flex-1 text-sm px-3 py-2 rounded-xl border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                                                     onKeyDown={(e) => e.key === 'Enter' && handleAiGenerate(e)}
                                                     autoFocus
                                                 />
@@ -578,7 +578,7 @@ const CreateProject = () => {
                                                     type="button"
                                                     onClick={handleAiGenerate}
                                                     disabled={aiLoading || !aiPrompt.trim()}
-                                                    className="bg-primary/80 hover:bg-primary/90 text-white text-xs px-4 py-2 rounded-md font-medium hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm transition-all"
+                                                    className="bg-primary/80 hover:bg-primary/90 text-white text-xs px-4 py-2 rounded-xl font-medium hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm transition-all"
                                                 >
                                                     {aiLoading ? <FiLoader className="animate-spin text-base" /> : <><FiCpu className="text-base" /> Generate</>}
                                                 </button>
@@ -594,7 +594,7 @@ const CreateProject = () => {
                                 value={formData.description}
                                 onChange={handleInputChange}
                                 onBlur={handleBlur}
-                                className={`w-full px-4 py-2 rounded-lg border bg-white focus:ring-2 outline-none transition-all custom-scrollbar resize-none ${errors.description && touched.description
+                                className={`w-full px-4 py-2 rounded-xl border bg-white focus:ring-2 outline-none transition-all custom-scrollbar resize-none ${errors.description && touched.description
                                     ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
                                     : 'border-gray-300 focus:border-primary focus:ring-primary/20'
                                     }`}
@@ -617,7 +617,7 @@ const CreateProject = () => {
                                     name="liveLink"
                                     value={formData.liveLink}
                                     onChange={handleInputChange}
-                                    className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                    className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                                     placeholder="Enter live or portfolio link"
                                 />
                             </div>
@@ -631,7 +631,7 @@ const CreateProject = () => {
                                     name="githubLink"
                                     value={formData.githubLink}
                                     onChange={handleInputChange}
-                                    className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                    className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                                     placeholder="Enter project or source link"
                                 />
                             </div>
@@ -643,12 +643,12 @@ const CreateProject = () => {
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Tags <span className="text-red-500">*</span> <span className="text-xs text-gray-400 font-normal">(Min. 2)</span>
                                 </label>
-                                <div className={`w-full px-3 py-2 pr-10 rounded-lg border focus-within:ring-2 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative ${errors.tags
+                                <div className={`w-full px-3 py-2 pr-10 rounded-xl border focus-within:ring-2 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative ${errors.tags
                                     ? 'border-red-500 focus-within:border-red-500 focus-within:ring-red-200'
                                     : 'border-gray-300 focus-within:border-primary focus-within:ring-primary/20'
                                     }`}>
                                     {formData.tags.map((tag, index) => (
-                                        <span key={index} className="inline-flex items-center gap-1 px-2 bg-gray-100 text-gray-600 text-sm rounded-md">
+                                        <span key={index} className="inline-flex items-center gap-1 px-2 bg-gray-100 text-gray-600 text-sm rounded-xl">
                                             {tag}
                                             <button type="button" onClick={() => removeTag(tag)} className="hover:text-gray-600 text-gray-500">
                                                 <FiX size={14} />
@@ -694,7 +694,7 @@ const CreateProject = () => {
                                                         setTagInput('');
                                                     }
                                                 }}
-                                                className="px-2 py-1 bg-gray-100 hover:bg-gray-200 hover:text-gray-900 text-gray-700 rounded-md transition-colors"
+                                                className="px-2 py-1 bg-gray-100 hover:bg-gray-200 hover:text-gray-900 text-gray-700 rounded-xl transition-colors"
                                             >
                                                 + {tag}
                                             </button>
@@ -708,9 +708,9 @@ const CreateProject = () => {
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Skills & Tools Used
                                 </label>
-                                <div className="w-full px-3 py-2 pr-10 rounded-lg border border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative">
+                                <div className="w-full px-3 py-2 pr-10 rounded-xl border border-gray-300 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all bg-white min-h-[42px] flex flex-wrap gap-2 relative">
                                     {formData.skills.map((skill, index) => (
-                                        <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-primary text-white text-sm rounded-md">
+                                        <span key={index} className="inline-flex items-center gap-1 px-2 py-1 bg-primary text-white text-sm rounded-xl">
                                             {skill}
                                             <button type="button" onClick={() => removeSkill(skill)} className="hover:text-white/80">
                                                 <FiX size={14} />
@@ -750,7 +750,7 @@ const CreateProject = () => {
                                                         setSkillInput('');
                                                     }
                                                 }}
-                                                className="px-2 py-1 bg-primary text-white hover:bg-primary/90 rounded-md transition-colors"
+                                                className="px-2 py-1 bg-primary text-white hover:bg-primary/90 rounded-xl transition-colors"
                                             >
                                                 + {skill}
                                             </button>
@@ -777,7 +777,7 @@ const CreateProject = () => {
                                         value={teammateSearch}
                                         onChange={(e) => handleTeammateSearch(e.target.value)}
                                         placeholder="Search by username or email..."
-                                        className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-sm"
+                                        className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-sm"
                                     />
                                     {isSearchingTeammates && (
                                         <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -862,13 +862,13 @@ const CreateProject = () => {
                             <button
                                 type="button"
                                 onClick={() => navigate(-1)}
-                                className="px-6 py-2.5 rounded-lg font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                                className="px-4 py-2.5 rounded-xl font-medium text-gray-600 hover:bg-gray-100 transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
-                                className="bg-primary text-white px-8 py-2.5 rounded-lg font-medium hover:opacity-90 transition-all shadow-lg shadow-gray-200"
+                                className="bg-primary text-white px-4 py-2.5 rounded-xl font-medium hover:opacity-90 transition-all shadow-lg shadow-gray-200"
                             >
                                 Create Project
                             </button>

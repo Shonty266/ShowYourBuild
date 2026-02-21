@@ -19,24 +19,24 @@ const PublicProfileSkeleton = () => (
         {/* Banner Skeleton */}
         <div className="h-48 md:h-64 bg-gray-200 relative mb-4"></div>
 
-        <div className="w-full px-4 md:px-6 -mt-24 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="w-full px-4 md:px-4 -mt-24 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* Left Column Skeleton */}
                 <div className="lg:col-span-4">
-                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 flex flex-col items-center">
+                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-col items-center">
                         <div className="w-32 h-32 rounded-full bg-gray-200 border-4 border-white shadow-md mb-4"></div>
-                        <div className="h-8 bg-gray-200 rounded-md w-2/3 mb-2"></div>
-                        <div className="h-4 bg-gray-100 rounded w-1/2 mb-6"></div>
+                        <div className="h-8 bg-gray-200 rounded-xl w-2/3 mb-2"></div>
+                        <div className="h-4 bg-gray-100 rounded w-1/2 mb-4"></div>
                         <div className="w-full space-y-3">
                             {[1, 2, 3, 4].map(i => (
-                                <div key={i} className="h-10 bg-gray-50 rounded-lg w-full border border-gray-100"></div>
+                                <div key={i} className="h-10 bg-gray-50 rounded-xl w-full border border-gray-100"></div>
                             ))}
                         </div>
                     </div>
                 </div>
 
                 {/* Right Column Skeleton */}
-                <div className="lg:col-span-8 space-y-6">
+                <div className="lg:col-span-8 space-y-4">
                     <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-gray-100">
                         <div className="h-6 bg-gray-200 rounded w-32"></div>
                     </div>
@@ -119,7 +119,7 @@ const PublicProfile = () => {
                 transition={{ duration: 0.5 }}
                 className="h-48 md:h-64 bg-primary/90 relative mb-4"
             >
-                <div className="w-full px-4 md:px-6 pt-6">
+                <div className="w-full px-4 md:px-4 pt-6">
                     <PageHeader
                         title={`${user.username}'s Profile`}
                         subtitle="View user portfolio and projects."
@@ -129,7 +129,7 @@ const PublicProfile = () => {
                 </div>
             </motion.div>
 
-            <div className="w-full px-4 md:px-6 -mt-24 relative z-10 ">
+            <div className="w-full px-4 md:px-4 -mt-24 relative z-10 ">
                 {user && (
                     <SEO
                         title={`${user.username}'s Profile`}
@@ -137,7 +137,7 @@ const PublicProfile = () => {
                         image={user.avatar || `https://ui-avatars.com/api/?name=${user.username}&background=random`}
                     />
                 )}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
                     {/* Left Column: Profile Card */}
                     <motion.div
@@ -146,8 +146,8 @@ const PublicProfile = () => {
                         animate="visible"
                         variants={containerVariants}
                     >
-                        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-30">
-                            <div className="p-6 text-center border-b border-gray-100">
+                        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden sticky top-30">
+                            <div className="p-4 text-center border-b border-gray-100">
                                 {/* Avatar */}
                                 <motion.div variants={itemVariants} className="relative inline-block mb-4">
                                     <img
@@ -173,7 +173,7 @@ const PublicProfile = () => {
                                 </motion.div>
 
                                 {/* Bio */}
-                                <motion.p variants={itemVariants} className={`text-sm leading-relaxed mb-6 px-2 ${user.bio ? 'text-gray-600' : 'text-gray-400 italic'}`}>
+                                <motion.p variants={itemVariants} className={`text-sm leading-relaxed mb-4 px-2 ${user.bio ? 'text-gray-600' : 'text-gray-400 italic'}`}>
                                     {user.bio || "No bio added yet."}
                                 </motion.p>
 
@@ -257,7 +257,7 @@ const PublicProfile = () => {
 
                         {/* Projects List */}
                         {projectsLoading ? (
-                            <div className="bg-white rounded-2xl p-12 text-center border border-gray-100 shadow-sm">
+                            <div className="bg-white rounded-xl p-12 text-center border border-gray-100 shadow-sm">
                                 <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                                 <p className="text-gray-500">Loading masterpiece...</p>
                             </div>
@@ -291,9 +291,9 @@ const PublicProfile = () => {
                                 initial={{ opacity: 0, scale: 0.97 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 transition={{ duration: 0.4, delay: 0.3 }}
-                                className="bg-white rounded-2xl border border-gray-200 p-16 text-center shadow-sm"
+                                className="bg-white rounded-xl border border-gray-200 p-16 text-center shadow-sm"
                             >
-                                <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm transform -rotate-6">
+                                <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-sm transform -rotate-6">
                                     <FiLayers size={32} />
                                 </div>
                                 <h3 className="text-xl font-bold text-gray-900 mb-2">No projects yet</h3>

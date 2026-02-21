@@ -62,7 +62,7 @@ const VerifyEmail = () => {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3 }}
-                className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative overflow-hidden"
+                className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 w-full max-w-md relative overflow-hidden"
             >
                 <div className="text-center mb-4 mt-1">
                     <div className="flex justify-center mb-3">
@@ -89,7 +89,7 @@ const VerifyEmail = () => {
                             // strictly speaking letting them edit it allows them to fix a typo if they got redirected here manually.
                             // But usually you can't verify an OTP for an email you didn't just register.
                             // However, since we support `resendOtp` taking an email, this works fine.
-                            className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm"
+                            className="w-full px-3 py-2 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm"
                             placeholder="john@example.com"
                             required
                         />
@@ -101,7 +101,7 @@ const VerifyEmail = () => {
                             type="text"
                             value={otp}
                             onChange={(e) => setOtp(e.target.value)}
-                            className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-center text-xl tracking-[0.5em] font-mono"
+                            className="w-full px-4 py-2 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-center text-xl tracking-[0.5em] font-mono"
                             placeholder="••••••"
                             maxLength={6}
                             required
@@ -112,7 +112,7 @@ const VerifyEmail = () => {
                         <button
                             type="submit"
                             disabled={loading || otp.length < 6}
-                            className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
+                            className="w-full bg-primary text-white py-2 rounded-xl font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
                         >
                             {loading ? 'Verifying...' : 'Verify Email'}
                         </button>

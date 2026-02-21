@@ -113,10 +113,10 @@ const ShareModal = ({ isOpen, onClose, shareUrl, title }) => {
         <div className={`fixed inset-0 z-[999] bg-black/60 backdrop-blur-sm flex items-end md:items-center justify-center ${backdropAnimation} duration-200`}>
             <div
                 ref={modalRef}
-                className={`bg-white w-full md:w-[500px] rounded-t-2xl md:rounded-2xl shadow-2xl p-6 ${modalAnimation} duration-300`}
+                className={`bg-white w-full md:w-[500px] rounded-t-2xl md:rounded-xl shadow-2xl p-4 ${modalAnimation} duration-300`}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center justify-between mb-4">
                     <h3 className="text-xl font-bold text-gray-900">Share to...</h3>
                     <button
                         onClick={onClose}
@@ -127,7 +127,7 @@ const ShareModal = ({ isOpen, onClose, shareUrl, title }) => {
                 </div>
 
                 {/* Social Grid */}
-                <div className="grid grid-cols-4 gap-y-6 gap-x-4 mb-8">
+                <div className="grid grid-cols-4 gap-y-6 gap-x-4 mb-4">
                     {shareOptions.map((option) => (
                         <a
                             key={option.name}
@@ -151,7 +151,7 @@ const ShareModal = ({ isOpen, onClose, shareUrl, title }) => {
                     </div>
                     <button
                         onClick={handleCopy}
-                        className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center gap-2 shadow-sm whitespace-nowrap"
+                        className="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center gap-2 shadow-sm whitespace-nowrap"
                     >
                         <FiCopy /> Copy
                     </button>

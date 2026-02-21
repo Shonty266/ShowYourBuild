@@ -66,7 +66,6 @@ const createProject = async (req, res) => {
         });
 
         // Create notifications for teammates
-        console.log('[createProject] project.teammates:', JSON.stringify(project.teammates));
         if (project.teammates && project.teammates.length > 0) {
             const notifications = project.teammates.map(t => ({
                 recipient: t.user,
@@ -74,11 +73,7 @@ const createProject = async (req, res) => {
                 project: project._id,
                 type: 'collaboration'
             }));
-            console.log('[createProject] Inserting notifications:', JSON.stringify(notifications));
-            const inserted = await Notification.insertMany(notifications);
-            console.log('[createProject] Notifications inserted:', inserted.length);
-        } else {
-            console.log('[createProject] No teammates, skipping notifications');
+            await Notification.insertMany(notifications);
         }
 
         res.status(201).json(project);
@@ -262,7 +257,6 @@ const updateProject = async (req, res) => {
                 project.teammates = updatedTeammates;
 
                 // Send notifications only to truly new teammates
-                console.log('[updateProject] trulyNewTeammates:', JSON.stringify(trulyNewTeammates));
                 if (trulyNewTeammates.length > 0) {
                     const notifications = trulyNewTeammates.map(t => ({
                         recipient: t.user._id || t.user,
@@ -270,11 +264,7 @@ const updateProject = async (req, res) => {
                         project: project._id,
                         type: 'collaboration'
                     }));
-                    console.log('[updateProject] Inserting notifications:', JSON.stringify(notifications));
-                    const inserted = await Notification.insertMany(notifications);
-                    console.log('[updateProject] Notifications inserted:', inserted.length);
-                } else {
-                    console.log('[updateProject] No new teammates to notify');
+                    await Notification.insertMany(notifications);
                 }
             } catch (e) {
                 console.error('Error parsing teammates in update:', e);

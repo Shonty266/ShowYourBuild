@@ -6,7 +6,7 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, isLoadi
 
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl animate-in fade-in zoom-in-95 duration-200 relative overflow-hidden">
+            <div className="bg-white rounded-xl w-full max-w-md shadow-2xl animate-in fade-in zoom-in-95 duration-200 relative overflow-hidden">
                 {/* Close Button */}
                 <button
                     onClick={onClose}
@@ -15,7 +15,7 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, isLoadi
                     <FiX className="w-5 h-5" />
                 </button>
 
-                <div className="p-6">
+                <div className="p-4">
                     <div className="flex items-start gap-4">
                         {/* Icon */}
                         <div className="flex-shrink-0 w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">

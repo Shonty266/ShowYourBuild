@@ -201,7 +201,7 @@ const AdminProfile = () => {
         >
             {/* Banner Section */}
             <div className="h-48 md:h-64 bg-primary/90 relative mb-4">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+                <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4 pt-6">
                     <PageHeader
                         title="Admin Profile"
                         subtitle="Manage your admin account details."
@@ -212,12 +212,12 @@ const AdminProfile = () => {
                 </div>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4 -mt-24 relative z-10">
                 <div className="flex justify-center">
                     {/* Centered Profile Card */}
                     <div className="w-full max-w-3xl">
-                        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-24">
-                            <div className="p-8 text-center border-b border-gray-100">
+                        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden sticky top-24">
+                            <div className="p-4 text-center border-b border-gray-100">
                                 <div className="relative inline-block mb-4 group">
                                     <img
                                         src={getImageUrl(user.avatar)}
@@ -243,14 +243,14 @@ const AdminProfile = () => {
                                 </div>
 
                                 {user.bio ? (
-                                    <p className="text-gray-600 text-base leading-relaxed mb-6 px-4 max-w-2xl mx-auto">
+                                    <p className="text-gray-600 text-base leading-relaxed mb-4 px-4 max-w-2xl mx-auto">
                                         {user.bio}
                                     </p>
                                 ) : (
-                                    <p className="text-gray-400 text-sm italic mb-6">No bio added yet.</p>
+                                    <p className="text-gray-400 text-sm italic mb-4">No bio added yet.</p>
                                 )}
 
-                                <div className="flex justify-center flex-wrap gap-3 mb-8">
+                                <div className="flex justify-center flex-wrap gap-3 mb-4">
                                     <a
                                         href={user.socialLinks?.github || '#'}
                                         target={user.socialLinks?.github ? "_blank" : "_self"}
@@ -322,8 +322,8 @@ const AdminProfile = () => {
             {/* Edit Profile Modal */}
             {isEditing && (
                 <div className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 ${isClosing ? 'animate-out fade-out' : 'animate-in fade-in'}`}>
-                    <div className={`bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar ${isClosing ? 'animate-out zoom-out-95' : 'animate-in zoom-in-95'}`}>
-                        <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex justify-between items-center z-10">
+                    <div className={`bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar ${isClosing ? 'animate-out zoom-out-95' : 'animate-in zoom-in-95'}`}>
+                        <div className="sticky top-0 bg-white border-b border-gray-100 px-4 py-4 flex justify-between items-center z-10">
                             <h2 className="text-xl font-bold">Edit Admin Profile</h2>
                             <button
                                 onClick={handleCloseModal}
@@ -333,12 +333,12 @@ const AdminProfile = () => {
                             </button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className={`p-6 space-y-6 ${wasValidated ? 'was-validated' : ''}`} noValidate>
+                        <form onSubmit={handleSubmit} className={`p-4 space-y-4 ${wasValidated ? 'was-validated' : ''}`} noValidate>
 
                             {/* Profile Image Dropzone */}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Profile Image</label>
-                                <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+                                <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
                                     <img
                                         src={getImageUrl(formData.avatar)}
                                         alt="Preview"
@@ -346,7 +346,7 @@ const AdminProfile = () => {
                                     />
                                     <div
                                         {...getRootProps()}
-                                        className={`hidden sm:block w-full sm:flex-1 border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
+                                        className={`hidden sm:block w-full sm:flex-1 border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
                                             }`}
                                     >
                                         <input {...getInputProps()} />
@@ -374,7 +374,7 @@ const AdminProfile = () => {
                                         onChange={handleChange}
                                         onBlur={handleBlur}
                                         required
-                                        className={`w-full px-4 py-2.5 rounded-lg border ${touched.username && errors.username ? 'border-red-500' : touched.username && !errors.username ? 'border-green-500' : 'border-gray-300'} bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all`}
+                                        className={`w-full px-4 py-2.5 rounded-xl border ${touched.username && errors.username ? 'border-red-500' : touched.username && !errors.username ? 'border-green-500' : 'border-gray-300'} bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all`}
                                         placeholder="Enter your username"
                                     />
                                     {touched.username && errors.username && <p className="text-red-500 text-xs mt-1">{errors.username}</p>}
@@ -388,7 +388,7 @@ const AdminProfile = () => {
                                         type="email"
                                         value={user?.email || ''}
                                         disabled
-                                        className="w-full px-4 py-2.5 rounded-lg border border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed outline-none transition-all"
+                                        className="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed outline-none transition-all"
                                     />
                                 </div>
                             </div>
@@ -418,7 +418,7 @@ const AdminProfile = () => {
                                     onChange={handleChange}
                                     rows="3"
                                     maxLength="160"
-                                    className="w-full px-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none transition-all"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none transition-all"
                                     placeholder="Tell us about yourself..."
                                 />
                                 <p className="text-xs text-gray-400 mt-1 text-right">{formData.bio.length}/160</p>
@@ -437,7 +437,7 @@ const AdminProfile = () => {
                                             value={formData.socialLinks.twitter}
                                             onChange={handleChange}
                                             placeholder="Twitter URL"
-                                            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+                                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
                                         />
                                     </div>
                                     <div className="relative">
@@ -450,7 +450,7 @@ const AdminProfile = () => {
                                             value={formData.socialLinks.linkedin}
                                             onChange={handleChange}
                                             placeholder="LinkedIn URL"
-                                            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+                                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
                                         />
                                     </div>
                                     <div className="relative">
@@ -463,7 +463,7 @@ const AdminProfile = () => {
                                             value={formData.socialLinks.github}
                                             onChange={handleChange}
                                             placeholder="GitHub URL"
-                                            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+                                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
                                         />
                                     </div>
                                     <div className="relative">
@@ -476,7 +476,7 @@ const AdminProfile = () => {
                                             value={formData.socialLinks.website}
                                             onChange={handleChange}
                                             placeholder="Personal Website"
-                                            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+                                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
                                         />
                                     </div>
                                 </div>
@@ -486,14 +486,14 @@ const AdminProfile = () => {
                                 <button
                                     type="button"
                                     onClick={handleCloseModal}
-                                    className="px-6 py-2.5 rounded-lg font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                                    className="px-4 py-2.5 rounded-xl font-medium text-gray-600 hover:bg-gray-100 transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={loading}
-                                    className="bg-primary text-white px-6 py-2.5 rounded-lg font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-lg shadow-primary/20"
+                                    className="bg-primary text-white px-4 py-2.5 rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-lg shadow-primary/20"
                                 >
                                     {loading ? 'Saving...' : 'Save Changes'}
                                 </button>

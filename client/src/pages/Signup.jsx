@@ -130,7 +130,7 @@ const Signup = () => {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3 }}
-                className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full max-w-md relative overflow-hidden"
+                className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 w-full max-w-md relative overflow-hidden"
             >
                 {/* Progress Bar */}
                 <div className="absolute top-0 left-0 w-full h-1 bg-gray-100">
@@ -170,7 +170,7 @@ const Signup = () => {
                                     <button
                                         type="button"
                                         onClick={() => handleSocialLogin('google')}
-                                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
+                                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
                                     >
                                         <FcGoogle size={18} />
                                         <span className="text-xs font-medium text-gray-700">Google</span>
@@ -178,7 +178,7 @@ const Signup = () => {
                                     <button
                                         type="button"
                                         onClick={() => handleSocialLogin('github')}
-                                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
+                                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
                                     >
                                         <FaGithub size={18} className="text-gray-900" />
                                         <span className="text-xs font-medium text-gray-700">GitHub</span>
@@ -199,7 +199,7 @@ const Signup = () => {
                                         name="username"
                                         value={formData.username}
                                         onChange={handleChange}
-                                        className={`w-full px-3 py-2 rounded-lg border ${errors.username ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm`}
+                                        className={`w-full px-3 py-2 rounded-xl border ${errors.username ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm`}
                                         placeholder="johndoe"
                                     />
                                     {errors.username && <p className="mt-0.5 text-xs text-red-500">{errors.username}</p>}
@@ -211,7 +211,7 @@ const Signup = () => {
                                         name="email"
                                         value={formData.email}
                                         onChange={handleChange}
-                                        className={`w-full px-3 py-2 rounded-lg border ${errors.email ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm`}
+                                        className={`w-full px-3 py-2 rounded-xl border ${errors.email ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm`}
                                         placeholder="john@example.com"
                                     />
                                     {errors.email && <p className="mt-0.5 text-xs text-red-500">{errors.email}</p>}
@@ -223,7 +223,7 @@ const Signup = () => {
                                         name="password"
                                         value={formData.password}
                                         onChange={handleChange}
-                                        className={`w-full px-3 py-2 rounded-lg border ${errors.password ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm`}
+                                        className={`w-full px-3 py-2 rounded-xl border ${errors.password ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm`}
                                         placeholder="••••••••"
                                     />
                                     {formData.password && (
@@ -256,7 +256,7 @@ const Signup = () => {
                                 <button
                                     type="button"
                                     onClick={handleNext}
-                                    className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:opacity-90 transition-all flex items-center justify-center gap-2 mt-3 text-sm"
+                                    className="w-full bg-primary text-white py-2 rounded-xl font-medium hover:opacity-90 transition-all flex items-center justify-center gap-2 mt-3 text-sm"
                                 >
                                     Continue <FiArrowRight />
                                 </button>
@@ -298,14 +298,14 @@ const Signup = () => {
                                     <button
                                         type="button"
                                         onClick={handleBack}
-                                        className="flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg font-medium hover:bg-gray-200 transition-all flex items-center justify-center gap-1.5 text-sm"
+                                        className="flex-1 bg-gray-100 text-gray-700 py-2 rounded-xl font-medium hover:bg-gray-200 transition-all flex items-center justify-center gap-1.5 text-sm"
                                     >
                                         <FiArrowLeft /> Back
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={loading}
-                                        className="flex-[2] bg-primary text-white py-2 rounded-lg font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 text-sm"
+                                        className="flex-[2] bg-primary text-white py-2 rounded-xl font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 text-sm"
                                     >
                                         {loading ? 'Sending OTP...' : 'Send OTP & Signup'}
                                     </button>
