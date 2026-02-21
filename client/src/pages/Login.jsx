@@ -24,15 +24,8 @@ const Login = () => {
             const hours = istTime.getHours();
 
             if (hours >= 22 || hours < 10) {
-                toast("Connecting to Server... It might take 30-60s to wake up.", {
-                    icon: '⏳',
+                toast("⏳ Connecting to Server...", {
                     duration: 6000,
-                    style: {
-                        borderRadius: '12px',
-                        background: '#333',
-                        color: '#fff',
-                        fontSize: '12px'
-                    },
                 });
             }
         };
