@@ -4,6 +4,9 @@ const userSchema = new mongoose.Schema({
     username: {
         type: String,
         required: true,
+        unique: true,
+        trim: true,
+        lowercase: true
     },
     email: {
         type: String,
@@ -66,6 +69,18 @@ const userSchema = new mongoose.Schema({
     seenProjects: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Project'
+    }],
+    bookmarks: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Project'
+    }],
+    following: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    }],
+    followers: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
     }],
     googleId: String,
     githubId: String,

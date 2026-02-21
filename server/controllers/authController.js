@@ -122,11 +122,17 @@ const register = async (req, res) => {
         return res.status(400).json({ message: 'Please add all fields' });
     }
 
-    // Check if user exists
+    // Check if user exists by email
     let user = await User.findOne({ email });
 
     if (user && user.isVerified) {
-        return res.status(400).json({ message: 'User already exists' });
+        return res.status(400).json({ message: 'Email already registered' });
+    }
+
+    // Check if username is taken
+    const usernameExists = await User.findOne({ username: username.toLowerCase() });
+    if (usernameExists && (!user || usernameExists._id.toString() !== user._id.toString())) {
+        return res.status(400).json({ message: 'Username is already taken' });
     }
 
     // Hash password
@@ -346,8 +352,17 @@ const googleLogin = async (req, res) => {
                 user.googleId = profile.id;
                 await user.save();
             } else {
+                // Generate unique username for social login
+                let baseUsername = (profile.name || profile.email.split('@')[0]).toLowerCase().replace(/[^a-z0-9]/g, '');
+                let username = baseUsername;
+                let counter = 1;
+                while (await User.findOne({ username })) {
+                    username = `${baseUsername}${counter}`;
+                    counter++;
+                }
+
                 user = await User.create({
-                    username: profile.name,
+                    username,
                     email: profile.email,
                     googleId: profile.id,
                     avatar: profile.picture,
@@ -419,8 +434,17 @@ const githubLogin = async (req, res) => {
                 user.githubId = userProfile.id.toString();
                 await user.save();
             } else {
+                // Generate unique username for social login
+                let baseUsername = (userProfile.login || userProfile.name || primaryEmail.split('@')[0]).toLowerCase().replace(/[^a-z0-9]/g, '');
+                let username = baseUsername;
+                let counter = 1;
+                while (await User.findOne({ username })) {
+                    username = `${baseUsername}${counter}`;
+                    counter++;
+                }
+
                 user = await User.create({
-                    username: userProfile.login,
+                    username,
                     email: primaryEmail,
                     githubId: userProfile.id.toString(),
                     avatar: userProfile.avatar_url,
@@ -454,12 +478,34 @@ const githubLogin = async (req, res) => {
     }
 };
 
+// @desc    Get user by Username
+// @route   GET /auth/user/username/:username
+// @access  Public
+const getUserByUsername = async (req, res) => {
+    try {
+        const user = await User.findOne({ username: req.params.username.toLowerCase() })
+            .populate('followers', 'username avatar profession')
+            .populate('following', 'username avatar profession')
+            .select('-password');
+        if (user) {
+            res.json(user);
+        } else {
+            res.status(404).json({ message: 'User not found' });
+        }
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
 // @desc    Get user by ID
 // @route   GET /auth/user/:id
 // @access  Public
 const getUserById = async (req, res) => {
     try {
-        const user = await User.findById(req.params.id).select('-password');
+        const user = await User.findById(req.params.id)
+            .populate('followers', 'username avatar profession')
+            .populate('following', 'username avatar profession')
+            .select('-password');
         if (user) {
             res.json(user);
         } else {
@@ -478,8 +524,16 @@ const updateProfile = async (req, res) => {
         const user = await User.findById(req.user._id);
 
         if (user) {
-            user.username = req.body.username || user.username;
-            user.bio = req.body.bio || user.bio;
+            // Check if username is changing and if new username is taken
+            if (req.body.username && req.body.username.toLowerCase() !== user.username.toLowerCase()) {
+                const existingUser = await User.findOne({ username: req.body.username.toLowerCase() });
+                if (existingUser) {
+                    return res.status(400).json({ message: 'Username is already taken' });
+                }
+                user.username = req.body.username.toLowerCase();
+            }
+
+            user.bio = req.body.bio !== undefined ? req.body.bio : user.bio;
             user.profession = req.body.profession || user.profession;
             user.experience = req.body.experience || user.experience;
             user.goal = req.body.goal || user.goal;
@@ -587,11 +641,70 @@ const searchUsers = async (req, res) => {
     }
 };
 
+const toggleFollow = async (req, res) => {
+    try {
+        const userToFollowId = req.params.id;
+        const currentUserId = req.user._id;
+
+        if (userToFollowId === currentUserId.toString()) {
+            return res.status(400).json({ message: "You cannot follow yourself" });
+        }
+
+        const userToFollow = await User.findById(userToFollowId);
+        const currentUser = await User.findById(currentUserId);
+
+        if (!userToFollow || !currentUser) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        const isFollowing = currentUser.following.includes(userToFollowId);
+
+        if (isFollowing) {
+            // Unfollow
+            currentUser.following.pull(userToFollowId);
+            userToFollow.followers.pull(currentUserId);
+        } else {
+            // Follow
+            currentUser.following.push(userToFollowId);
+            userToFollow.followers.push(currentUserId);
+
+            // Notify user
+            await Notification.create({
+                recipient: userToFollowId,
+                sender: currentUserId,
+                type: 'follow'
+            });
+        }
+
+        await currentUser.save();
+        await userToFollow.save();
+
+        res.json({ message: isFollowing ? 'Unfollowed successfully' : 'Followed successfully', following: currentUser.following });
+    } catch (error) {
+        console.error('Error toggling follow:', error);
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+const checkUsernameAvailability = async (req, res) => {
+    try {
+        const username = req.params.username.toLowerCase();
+        const user = await User.findOne({ username });
+        if (user) {
+            return res.json({ available: false });
+        }
+        res.json({ available: true });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
 module.exports = {
     register,
     login,
     getMe,
     getUserById,
+    getUserByUsername,
     logout,
     googleLogin,
     githubLogin,
@@ -600,5 +713,7 @@ module.exports = {
     resendOtp,
     getAllUsers,
     deleteUser,
-    searchUsers
+    searchUsers,
+    toggleFollow,
+    checkUsernameAvailability
 };

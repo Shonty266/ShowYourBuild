@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { Link, useNavigate, Navigate } from 'react-router-dom';
-import { FiEdit2, FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiX, FiLayers, FiPlus, FiBriefcase, FiCalendar, FiUploadCloud, FiShare2, FiUser, FiUsers, FiUserPlus, FiYoutube, FiInstagram } from 'react-icons/fi';
+import { FiEdit2, FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiX, FiLayers, FiPlus, FiBriefcase, FiCalendar, FiUploadCloud, FiShare2, FiUser, FiUsers, FiUserPlus, FiYoutube, FiInstagram, FiCheckCircle } from 'react-icons/fi';
 import { SiBehance, SiDribbble } from 'react-icons/si';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
@@ -67,6 +67,10 @@ const Profile = () => {
     const [isEditingProject, setIsEditingProject] = useState(false);
     const [projectToEdit, setProjectToEdit] = useState(null);
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+    const [fullUser, setFullUser] = useState(null);
+    const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
+    const [followModalType, setFollowModalType] = useState('followers');
+    const [isCheckingUsername, setIsCheckingUsername] = useState(false);
 
     const getImageUrl = (path) => {
         if (!path) return `https://ui-avatars.com/api/?name=${user?.username || 'User'}&background=random`;
@@ -122,12 +126,22 @@ const Profile = () => {
     const [adminUsers, setAdminUsers] = useState([]);
 
     useEffect(() => {
+        const fetchFullUser = async () => {
+            try {
+                const { data } = await axios.get(`/auth/user/${user._id}`);
+                setFullUser(data);
+            } catch (error) {
+                console.error('Error fetching full user:', error);
+            }
+        };
+
         if (user) {
             if (user.isAdmin) {
                 fetchAdminUsers();
             } else {
                 fetchUserProjects();
             }
+            if (user._id) fetchFullUser();
             // Reset form data logic...
             setFormData({
                 username: user.username || '',
@@ -138,11 +152,56 @@ const Profile = () => {
                     twitter: user.socialLinks?.twitter || '',
                     linkedin: user.socialLinks?.linkedin || '',
                     github: user.socialLinks?.github || '',
-                    website: user.socialLinks?.website || ''
+                    website: user.socialLinks?.website || '',
+                    instagram: user.socialLinks?.instagram || '',
+                    behance: user.socialLinks?.behance || '',
+                    dribbble: user.socialLinks?.dribbble || '',
+                    youtube: user.socialLinks?.youtube || ''
                 }
             });
         }
-    }, [user]);
+    }, [user, isEditing]);
+
+    useEffect(() => {
+        const checkUsername = async () => {
+            if (!formData.username || (user && formData.username.toLowerCase() === user.username.toLowerCase())) {
+                setErrors(prev => ({ ...prev, username: '' }));
+                return;
+            }
+
+            if (formData.username.length < 3) {
+                setErrors(prev => ({ ...prev, username: 'Username must be at least 3 characters' }));
+                return;
+            }
+
+            if (!/^[a-zA-Z0-9_]+$/.test(formData.username)) {
+                setErrors(prev => ({ ...prev, username: 'Username can only contain letters, numbers, and underscores' }));
+                return;
+            }
+
+            setIsCheckingUsername(true);
+            try {
+                const { data } = await axios.get(`/auth/check-username/${formData.username}`);
+                if (!data.available) {
+                    setErrors(prev => ({ ...prev, username: 'Username is already taken' }));
+                } else {
+                    setErrors(prev => ({ ...prev, username: '' }));
+                }
+            } catch (error) {
+                console.error('Error checking username:', error);
+            } finally {
+                setIsCheckingUsername(false);
+            }
+        };
+
+        const timeoutId = setTimeout(() => {
+            if (isEditing && formData.username) {
+                checkUsername();
+            }
+        }, 500);
+
+        return () => clearTimeout(timeoutId);
+    }, [formData.username, user?.username, isEditing]);
 
     const fetchAdminUsers = async () => {
         try {
@@ -303,9 +362,18 @@ const Profile = () => {
             newTouched.profession = true;
         }
 
+        if (formData.username && errors.username) {
+            newErrors.username = errors.username;
+        }
+
+        if (isCheckingUsername) {
+            toast.error('Checking username availability...');
+            return;
+        }
+
         if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors);
-            setTouched(newTouched);
+            setErrors(prev => ({ ...prev, ...newErrors }));
+            setTouched(prev => ({ ...prev, ...newTouched }));
             setLoading(false);
             return;
         }
@@ -317,7 +385,16 @@ const Profile = () => {
             data.append('username', formData.username);
             data.append('bio', formData.bio);
             data.append('profession', formData.profession);
-            data.append('socialLinks', JSON.stringify(formData.socialLinks));
+            data.append('socialLinks', JSON.stringify({
+                github: formData.socialLinks.github || '',
+                linkedin: formData.socialLinks.linkedin || '',
+                twitter: formData.socialLinks.twitter || '',
+                website: formData.socialLinks.website || '',
+                instagram: formData.socialLinks.instagram || '',
+                behance: formData.socialLinks.behance || '',
+                dribbble: formData.socialLinks.dribbble || '',
+                youtube: formData.socialLinks.youtube || ''
+            }));
 
             // Only append avatar if a new file was selected
             if (avatarFile) {
@@ -377,6 +454,19 @@ const Profile = () => {
 
     const handleShare = () => {
         setIsShareModalOpen(true);
+    };
+
+    const handleUnfollow = async (targetUserId) => {
+        try {
+            await axios.post(`/auth/user/${targetUserId}/follow`);
+            setFullUser(prev => ({
+                ...prev,
+                following: prev.following.filter(f => f._id !== targetUserId)
+            }));
+            toast.success("Unfollowed successfully");
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to unfollow');
+        }
     };
 
 
@@ -473,14 +563,14 @@ const Profile = () => {
                                 <div className="flex flex-col gap-3">
                                     <div className="flex items-center gap-3">
                                         <Link
-                                            to={`/profile/${user._id}`}
+                                            to={`/profile/${user.username}`}
                                             className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
                                         >
                                             <FiUser size={16} /> View Public Profile
                                         </Link>
                                         <button
                                             onClick={handleShare}
-                                            className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-500 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
+                                            className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
                                             title="Share Profile"
                                         >
                                             <FiShare2 size={18} />
@@ -497,7 +587,7 @@ const Profile = () => {
                             </div>
 
                             {/* Profile Stats */}
-                            <div className="grid grid-cols-2 divide-x divide-gray-100 bg-gray-50/50">
+                            <div className="grid grid-cols-4 divide-x divide-gray-100 bg-gray-50/50">
                                 <div className="p-4 text-center hover:bg-gray-50 transition-colors">
                                     <span className="block text-2xl font-bold text-gray-900">{projects.length}</span>
                                     <span className="text-xs text-uppercase font-bold tracking-wider text-gray-500">PROJECTS</span>
@@ -507,6 +597,20 @@ const Profile = () => {
                                         {projects.reduce((total, project) => total + (project.likes ? project.likes.length : 0), 0)}
                                     </span>
                                     <span className="text-xs text-uppercase font-bold tracking-wider text-gray-500">LIKES</span>
+                                </div>
+                                <div
+                                    className="p-4 text-center hover:bg-gray-50 transition-colors cursor-pointer"
+                                    onClick={() => { setFollowModalType('followers'); setIsFollowModalOpen(true); }}
+                                >
+                                    <span className="block text-2xl font-bold text-gray-900">{fullUser?.followers?.length || 0}</span>
+                                    <span className="text-xs text-uppercase font-bold tracking-wider text-gray-500">FOLLOWERS</span>
+                                </div>
+                                <div
+                                    className="p-4 text-center hover:bg-gray-50 transition-colors cursor-pointer"
+                                    onClick={() => { setFollowModalType('following'); setIsFollowModalOpen(true); }}
+                                >
+                                    <span className="block text-2xl font-bold text-gray-900">{fullUser?.following?.length || 0}</span>
+                                    <span className="text-xs text-uppercase font-bold tracking-wider text-gray-500">FOLLOWING</span>
                                 </div>
                             </div>
                         </div>
@@ -606,7 +710,7 @@ const Profile = () => {
                                                 </span>
                                             </div>
                                             <Link
-                                                to={`/profile/${teammate._id}`}
+                                                to={`/profile/${teammate.username}`}
                                                 className="text-[10px] font-bold text-primary hover:text-white hover:bg-primary border border-primary/20 bg-primary/5 px-2.5 py-1 rounded-xl transition-all flex items-center gap-1"
                                             >
                                                 <FiUser size={10} /> View Profile
@@ -678,18 +782,33 @@ const Profile = () => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         Username <span className="text-red-500">*</span>
                                     </label>
-                                    <input
-                                        type="text"
-                                        name="username"
-                                        value={formData.username}
-                                        onChange={handleChange}
-                                        onBlur={handleBlur}
-                                        required
-                                        className={`w-full px-4 py-2.5 rounded-xl border ${touched.username && errors.username ? 'border-red-500' : touched.username && !errors.username ? 'border-green-500' : 'border-gray-300'} bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all`}
-                                        placeholder="Enter your username"
-                                    />
-                                    {touched.username && errors.username && <p className="text-red-500 text-xs mt-1">{errors.username}</p>}
-                                    {touched.username && !errors.username}
+                                    <div className="relative">
+                                        <input
+                                            type="text"
+                                            name="username"
+                                            value={formData.username}
+                                            onChange={handleChange}
+                                            onBlur={handleBlur}
+                                            required
+                                            className={`w-full px-4 py-2.5 rounded-xl border ${touched.username && errors.username ? 'border-red-500' : touched.username && !errors.username && formData.username.toLowerCase() !== user?.username.toLowerCase() ? 'border-green-500' : 'border-gray-300'} bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all`}
+                                            placeholder="Enter your username"
+                                        />
+                                        {isCheckingUsername && (
+                                            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                                                <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                                            </div>
+                                        )}
+                                        {touched.username && !errors.username && formData.username && user && formData.username.toLowerCase() !== user.username.toLowerCase() && !isCheckingUsername && (
+                                            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500">
+                                                <FiCheckCircle size={16} />
+                                            </div>
+                                        )}
+                                    </div>
+                                    {touched.username && errors.username ? (
+                                        <p className="text-red-500 text-xs mt-1">{errors.username}</p>
+                                    ) : touched.username && !errors.username && formData.username && user && formData.username.toLowerCase() !== user.username.toLowerCase() && !isCheckingUsername ? (
+                                        <p className="text-green-600 text-[10px] font-bold uppercase mt-1">Username is available</p>
+                                    ) : null}
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -815,9 +934,63 @@ const Profile = () => {
             <ShareModal
                 isOpen={isShareModalOpen}
                 onClose={() => setIsShareModalOpen(false)}
-                shareUrl={`${window.location.origin}/profile/${user._id}`}
+                shareUrl={`${window.location.origin}/profile/${user.username}`}
                 title={`Check out ${user.username}'s profile on ShowYourBuild`}
             />
+
+            {/* Follow/Following Modal */}
+            {isFollowModalOpen && fullUser && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[999] flex items-center justify-center p-4">
+                    <div className="bg-white rounded-xl w-full max-w-sm max-h-[80vh] flex flex-col shadow-2xl animate-in zoom-in-95">
+                        <div className="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-white sticky top-0 rounded-t-xl z-10">
+                            <h3 className="font-bold text-gray-900 capitalize text-lg">{followModalType}</h3>
+                            <button
+                                onClick={() => setIsFollowModalOpen(false)}
+                                className="p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors"
+                            >
+                                <FiX size={20} />
+                            </button>
+                        </div>
+                        <div className="overflow-y-auto p-2 custom-scrollbar flex-1">
+                            {fullUser[followModalType]?.length === 0 ? (
+                                <div className="p-8 text-center text-gray-400 text-sm italic">
+                                    No {followModalType} yet.
+                                </div>
+                            ) : (
+                                <div className="flex flex-col gap-1">
+                                    {fullUser[followModalType]?.map(f => (
+                                        <div key={f._id} className="flex items-center justify-between gap-3 p-2 hover:bg-gray-50 rounded-xl transition-colors group">
+                                            <Link
+                                                to={`/profile/${f.username}`}
+                                                onClick={() => setIsFollowModalOpen(false)}
+                                                className="flex flex-1 items-center gap-3 overflow-hidden"
+                                            >
+                                                <img
+                                                    src={f.avatar || `https://ui-avatars.com/api/?name=${f.username}&background=random`}
+                                                    alt={f.username}
+                                                    className="w-10 h-10 rounded-full flex-shrink-0 object-cover border border-gray-200"
+                                                />
+                                                <div className="flex-1 min-w-0">
+                                                    <h4 className="font-bold text-gray-900 text-sm truncate group-hover:text-primary transition-colors">{f.username}</h4>
+                                                    {f.profession && <p className="text-xs text-gray-500 truncate">{f.profession}</p>}
+                                                </div>
+                                            </Link>
+                                            {followModalType === 'following' && (
+                                                <button
+                                                    onClick={() => handleUnfollow(f._id)}
+                                                    className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-xl transition-colors flex-shrink-0"
+                                                >
+                                                    Unfollow
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
 
 
         </motion.div>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { FiTwitter, FiLinkedin, FiGithub, FiUser, FiGlobe, FiLayers, FiMapPin, FiCalendar, FiBriefcase, FiShare2, FiEdit2, FiYoutube, FiInstagram } from 'react-icons/fi';
+import { FiTwitter, FiLinkedin, FiGithub, FiUser, FiGlobe, FiLayers, FiMapPin, FiCalendar, FiBriefcase, FiShare2, FiEdit2, FiYoutube, FiInstagram, FiUserPlus, FiUserCheck, FiX } from 'react-icons/fi';
 import { SiBehance, SiDribbble } from 'react-icons/si';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
@@ -50,19 +50,26 @@ const PublicProfileSkeleton = () => (
 );
 
 const PublicProfile = () => {
-    const { id } = useParams();
+    const { username } = useParams();
     const { user: currentUser } = useAuth(); // rename to currentUser to avoid collision with profile user state
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [projects, setProjects] = useState([]);
     const [projectsLoading, setProjectsLoading] = useState(true);
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+    const [isFollowing, setIsFollowing] = useState(false);
+    const [followLoading, setFollowLoading] = useState(false);
+    const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
+    const [followModalType, setFollowModalType] = useState('followers'); // 'followers' or 'following'
 
     useEffect(() => {
         const fetchUserData = async () => {
             try {
-                const { data } = await axios.get(`/auth/user/${id}`);
+                const { data } = await axios.get(`/auth/user/username/${username}`);
                 setUser(data);
+                if (currentUser && data.followers?.some(f => (f._id || f) === currentUser._id)) {
+                    setIsFollowing(true);
+                }
                 fetchUserProjects(data._id);
             } catch (error) {
                 console.error('Error fetching user:', error);
@@ -70,10 +77,10 @@ const PublicProfile = () => {
             }
         };
 
-        if (id) {
+        if (username) {
             fetchUserData();
         }
-    }, [id]);
+    }, [username]);
 
     const fetchUserProjects = async (userId) => {
         try {
@@ -90,6 +97,30 @@ const PublicProfile = () => {
 
     const handleShare = () => {
         setIsShareModalOpen(true);
+    };
+
+    const handleFollow = async () => {
+        if (!currentUser) {
+            toast.error('Please login to follow users');
+            return;
+        }
+        if (followLoading) return;
+        try {
+            setFollowLoading(true);
+            const { data } = await axios.post(`/auth/user/${user._id}/follow`);
+            toast.success(data.message);
+
+            // Refresh data from server to ensure perfect sync
+            const userRes = await axios.get(`/auth/user/username/${username}`);
+            setUser(userRes.data);
+            if (currentUser) {
+                setIsFollowing(userRes.data.followers?.some(f => (f._id || f) === currentUser._id));
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to toggle follow');
+        } finally {
+            setFollowLoading(false);
+        }
     };
 
     const containerVariants = {
@@ -159,7 +190,12 @@ const PublicProfile = () => {
 
                                 {/* Name + meta */}
                                 <motion.div variants={itemVariants}>
-                                    <h1 className="text-2xl font-bold text-gray-900 mb-0">{user.username}</h1>
+                                    <h1 className="text-2xl font-bold text-gray-900 mb-0 flex items-center justify-center gap-2">
+                                        {user.username}
+                                        {currentUser && user.following?.some(f => f._id === currentUser._id) && (
+                                            <span className="text-[10px] font-medium bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full uppercase tracking-wider">Follows You</span>
+                                        )}
+                                    </h1>
                                     <p className="text-sm text-gray-500 mb-3">{user.email}</p>
                                     <div className="flex items-center justify-center gap-2 text-sm text-gray-500 mb-4">
                                         <span className="flex items-center gap-1">
@@ -203,20 +239,31 @@ const PublicProfile = () => {
 
                                 {/* Action buttons */}
                                 <motion.div variants={itemVariants} className="mt-6 pt-6 border-t border-gray-100 flex gap-3">
-                                    {currentUser && user && currentUser._id === user._id && (
+                                    {currentUser && user && currentUser._id === user._id ? (
                                         <Link
                                             to="/profile"
                                             className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
                                         >
                                             <FiEdit2 size={16} /> Manage Profile
                                         </Link>
+                                    ) : (
+                                        <button
+                                            onClick={handleFollow}
+                                            disabled={followLoading}
+                                            className={`flex-[2] py-2.5 rounded-xl font-medium transition-all flex items-center justify-center gap-1.5 text-sm w-full ${isFollowing
+                                                ? ' text-gray-700 border border-gray-200 hover:bg-gray-50 hover:text-black'
+                                                : 'bg-primary text-white hover:opacity-90 disabled:opacity-50'
+                                                }`}
+                                        >
+                                            {isFollowing ? <><FiUserCheck size={16} /> Following</> : <><FiUserPlus size={16} /> Follow</>}
+                                        </button>
                                     )}
                                     <button
                                         onClick={handleShare}
-                                        className={`${currentUser && user && currentUser._id === user._id ? 'px-4' : 'w-full'} py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2`}
+                                        className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
                                         title="Share Profile"
                                     >
-                                        <FiShare2 size={18} /> {!(currentUser && user && currentUser._id === user._id) && 'Share Profile'}
+                                        <FiShare2 size={18} />
                                     </button>
                                 </motion.div>
                             </div>
@@ -224,7 +271,7 @@ const PublicProfile = () => {
                             {/* Profile Stats */}
                             <motion.div
                                 variants={itemVariants}
-                                className="grid grid-cols-2 divide-x divide-gray-100 bg-gray-50/50"
+                                className="grid grid-cols-3 divide-x divide-gray-100 bg-gray-50/50"
                             >
                                 <div className="p-4 text-center hover:bg-gray-50 transition-colors">
                                     <span className="block text-2xl font-bold text-gray-900">{projects.length}</span>
@@ -235,6 +282,13 @@ const PublicProfile = () => {
                                         {projects.reduce((total, project) => total + (project.likes ? project.likes.length : 0), 0)}
                                     </span>
                                     <span className="text-xs text-uppercase font-bold tracking-wider text-gray-500">LIKES</span>
+                                </div>
+                                <div
+                                    className="p-4 text-center hover:bg-gray-50 transition-colors cursor-pointer"
+                                    onClick={() => { setFollowModalType('followers'); setIsFollowModalOpen(true); }}
+                                >
+                                    <span className="block text-2xl font-bold text-gray-900">{user.followers?.length || 0}</span>
+                                    <span className="text-xs text-uppercase font-bold tracking-wider text-gray-500">FOLLOWERS</span>
                                 </div>
                             </motion.div>
                         </div>
@@ -315,6 +369,52 @@ const PublicProfile = () => {
                     />
                 )
             }
+
+            {/* Follow/Following Modal */}
+            {isFollowModalOpen && user && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[999] flex items-center justify-center p-4">
+                    <div className="bg-white rounded-xl w-full max-w-sm max-h-[80vh] flex flex-col shadow-2xl animate-in zoom-in-95">
+                        <div className="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-white sticky top-0 rounded-t-xl z-10">
+                            <h3 className="font-bold text-gray-900 capitalize text-lg">{followModalType}</h3>
+                            <button
+                                onClick={() => setIsFollowModalOpen(false)}
+                                className="p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors"
+                            >
+                                <FiX size={20} />
+                            </button>
+                        </div>
+                        <div className="overflow-y-auto p-2 custom-scrollbar flex-1">
+                            {user[followModalType]?.length === 0 ? (
+                                <div className="p-8 text-center text-gray-400 text-sm italic">
+                                    No {followModalType} yet.
+                                </div>
+                            ) : (
+                                <div className="flex flex-col gap-1">
+                                    {user[followModalType]?.map(f => (
+                                        <Link
+                                            key={f._id}
+                                            to={`/profile/${f.username}`}
+                                            onClick={() => setIsFollowModalOpen(false)}
+                                            className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-xl transition-colors group"
+                                        >
+                                            <img
+                                                src={f.avatar || `https://ui-avatars.com/api/?name=${f.username}&background=random`}
+                                                alt={f.username}
+                                                className="w-10 h-10 rounded-full object-cover border border-gray-200"
+                                            />
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className="font-bold text-gray-900 text-sm truncate group-hover:text-primary transition-colors">{f.username}</h4>
+                                                {f.profession && <p className="text-xs text-gray-500 truncate">{f.profession}</p>}
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
         </motion.div>
     );
 };

@@ -194,7 +194,7 @@ const UserDetailsModal = ({ isOpen, onClose, user, onDelete }) => {
 
                                 <div className="flex items-center gap-2 w-full md:w-auto">
                                     <Link
-                                        to={`/profile/${user._id}`}
+                                        to={`/profile/${user.username}`}
                                         target="_blank"
                                         className="flex items-center justify-center gap-2 text-gray-500 hover:text-primary hover:bg-primary/5 px-4 py-2 rounded-xl transition-colors text-sm font-medium flex-1 sm:flex-none"
                                         title="View Public Profile"

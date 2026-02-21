@@ -43,7 +43,9 @@ const Navbar = () => {
     const fetchNotifications = async () => {
         try {
             const { data } = await axios.get('/api/notifications');
-            setNotifications(data);
+            // Show only the 10 most recent notifications
+            setNotifications(data.slice(0, 10));
+            // Keep unread count accurate for all fetched notifications
             setUnreadCount(data.filter(n => !n.read).length);
         } catch (error) {
             console.error('Error fetching notifications');
@@ -175,7 +177,7 @@ const Navbar = () => {
                                                     className={`px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0 relative ${!notification.read ? (notification.type === 'collaboration' ? 'bg-violet-50/40' : 'bg-blue-50/30') : ''}`}
                                                 >
                                                     <div className="flex gap-3">
-                                                        <Link to={`/profile/${notification.sender?._id}`}>
+                                                        <Link to={`/profile/${notification.sender?.username}`}>
                                                             <img
                                                                 src={notification.sender?.avatar || `https://ui-avatars.com/api/?name=${notification.sender?.username || 'User'}`}
                                                                 alt="sender"
@@ -184,11 +186,13 @@ const Navbar = () => {
                                                         </Link>
                                                         <div className="flex-1 min-w-0">
                                                             <p className="text-sm text-gray-800">
-                                                                <Link to={`/profile/${notification.sender?._id}`} className="font-semibold hover:underline decoration-primary underline-offset-2">
+                                                                <Link to={`/profile/${notification.sender?.username}`} className="font-semibold hover:underline decoration-primary underline-offset-2">
                                                                     {notification.sender?.username}
                                                                 </Link>
                                                                 {notification.type === 'like' && ' liked your project '}
                                                                 {notification.type === 'comment' && ' commented on your project '}
+                                                                {notification.type === 'reply' && ' replied to your comment on '}
+                                                                {notification.type === 'follow' && ' started following you'}
                                                                 {notification.type === 'signup' && ' joined the platform'}
                                                                 {notification.type === 'collaboration' && ' invited you to collaborate on '}
                                                                 {notification.project && (

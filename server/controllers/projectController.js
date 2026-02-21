@@ -511,36 +511,45 @@ const deleteProject = async (req, res) => {
 // @access  Private
 const addComment = async (req, res) => {
     try {
-        const { text } = req.body;
+        const { text, parentId } = req.body;
         const project = await Project.findById(req.params.id);
 
         if (!project) {
             return res.status(404).json({ message: 'Project not found' });
         }
 
-        const comment = {
-            user: req.user._id,
-            text,
-        };
+        let isReply = false;
+        let recipientId = null;
 
-        project.comments.push(comment);
+        if (parentId) {
+            const parentComment = project.comments.id(parentId);
+            if (!parentComment) return res.status(404).json({ message: 'Comment not found' });
+
+            parentComment.replies.push({ user: req.user._id, text });
+            isReply = true;
+            recipientId = parentComment.user;
+        } else {
+            project.comments.push({ user: req.user._id, text });
+            recipientId = project.user;
+        }
+
         await project.save();
 
         // Create Notification if not self-commenting
-        if (project.user.toString() !== req.user._id.toString()) {
+        if (recipientId && recipientId.toString() !== req.user._id.toString()) {
             await Notification.create({
-                recipient: project.user,
+                recipient: recipientId,
                 sender: req.user._id,
                 project: project._id,
-                type: 'comment'
+                type: isReply ? 'reply' : 'comment'
             });
         }
 
-        // Populate the user details for the new comment
         // We need to re-fetch or use populate on the project
         const updatedProject = await Project.findById(req.params.id)
             .populate('user', 'username avatar')
-            .populate('comments.user', 'username avatar');
+            .populate('comments.user', 'username avatar')
+            .populate('comments.replies.user', 'username avatar');
 
         res.json(updatedProject.comments);
     } catch (error) {
@@ -652,6 +661,32 @@ const respondToCollaboration = async (req, res) => {
     }
 };
 
+const toggleBookmark = async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id);
+        const projectId = req.params.id;
+
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        const isBookmarked = user.bookmarks.includes(projectId);
+
+        if (isBookmarked) {
+            user.bookmarks.pull(projectId);
+        } else {
+            user.bookmarks.push(projectId);
+        }
+
+        await user.save();
+
+        res.json({ message: isBookmarked ? 'Project removed from bookmarks' : 'Project bookmarked successfully', bookmarks: user.bookmarks });
+    } catch (error) {
+        console.error('Error toggling bookmark:', error);
+        res.status(500).json({ message: 'Server error while toggling bookmark' });
+    }
+};
+
 module.exports = {
     createProject,
     getProjects,
@@ -664,5 +699,6 @@ module.exports = {
     incrementView,
     getRecommendations,
     getPersonalizedFeed,
-    respondToCollaboration
+    respondToCollaboration,
+    toggleBookmark
 };

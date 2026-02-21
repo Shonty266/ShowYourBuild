@@ -199,7 +199,7 @@ function App() {
               }
             />
             <Route path="/auth/callback/:provider" element={<SocialCallback />} />
-            <Route path="/profile/:id" element={<PublicProfile />} />
+            <Route path="/profile/:username" element={<PublicProfile />} />
             <Route
               path="/onboarding"
               element={

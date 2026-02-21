@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const path = require('path');
 const { protect } = require('../middleware/authMiddleware');
-const { createProject, getProjects, getUserProjects, toggleLike, getRecommendations, getPersonalizedFeed } = require('../controllers/projectController');
+const { createProject, getProjects, getUserProjects, toggleLike, getRecommendations, getPersonalizedFeed, toggleBookmark } = require('../controllers/projectController');
 const upload = require('../utils/uploadConfig');
 
 // Routes
@@ -12,6 +12,7 @@ router.get('/', getProjects);
 router.get('/feed', protect, getPersonalizedFeed);
 router.get('/user/:userId', getUserProjects);
 router.put('/:id/like', protect, toggleLike);
+router.put('/:id/bookmark', protect, toggleBookmark);
 router.put('/:id', protect, upload.array('images', 5), require('../controllers/projectController').updateProject);
 router.delete('/:id', protect, require('../controllers/projectController').deleteProject);
 router.put('/:id/teammates/respond', protect, require('../controllers/projectController').respondToCollaboration);

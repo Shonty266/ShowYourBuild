@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { FiGithub, FiExternalLink, FiHeart, FiShare2, FiUser, FiUsers, FiCalendar, FiTag, FiEdit2, FiTrash2, FiLinkedin, FiTwitter, FiGlobe, FiEye, FiLayers, FiChevronLeft, FiChevronRight, FiYoutube, FiInstagram } from 'react-icons/fi';
+import { FiGithub, FiExternalLink, FiHeart, FiShare2, FiUser, FiUsers, FiCalendar, FiTag, FiEdit2, FiTrash2, FiLinkedin, FiTwitter, FiGlobe, FiEye, FiLayers, FiChevronLeft, FiChevronRight, FiYoutube, FiInstagram, FiBookmark, FiCornerDownRight } from 'react-icons/fi';
 import { SiBehance, SiDribbble } from 'react-icons/si';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
@@ -109,6 +109,13 @@ const ProjectDetails = () => {
     const [commentText, setCommentText] = useState('');
     const [commentLoading, setCommentLoading] = useState(false);
 
+    const [replyingTo, setReplyingTo] = useState(null);
+    const [replyText, setReplyText] = useState('');
+    const [replyLoading, setReplyLoading] = useState(false);
+
+    const [bookmarked, setBookmarked] = useState(false);
+    const [bookmarkLoading, setBookmarkLoading] = useState(false);
+
     const [direction, setDirection] = useState(0);
     const hasViewedRef = useRef(false);
 
@@ -159,6 +166,9 @@ const ProjectDetails = () => {
                 setLikesCount(data.likes?.length || 0);
                 if (user && data.likes?.includes(user._id)) {
                     setLiked(true);
+                }
+                if (user && user.bookmarks?.includes(data._id)) {
+                    setBookmarked(true);
                 }
             } catch (error) {
                 console.error('Error fetching project:', error);
@@ -212,6 +222,24 @@ const ProjectDetails = () => {
         }
     };
 
+    const handleBookmark = async () => {
+        if (!user) {
+            toast.error('Please login to bookmark projects');
+            return;
+        }
+        if (bookmarkLoading) return;
+        try {
+            setBookmarkLoading(true);
+            const { data } = await axios.put(`/api/projects/${id}/bookmark`);
+            setBookmarked(data.bookmarks.includes(id));
+            toast.success(data.message);
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to toggle bookmark');
+        } finally {
+            setBookmarkLoading(false);
+        }
+    };
+
     const handleShare = () => setIsShareModalOpen(true);
 
     const handleDeleteProject = async () => {
@@ -240,6 +268,22 @@ const ProjectDetails = () => {
             toast.error(error.response?.data?.message || 'Failed to post comment');
         } finally {
             setCommentLoading(false);
+        }
+    };
+
+    const handlePostReply = async (parentId) => {
+        if (!replyText.trim()) return;
+        try {
+            setReplyLoading(true);
+            const { data } = await axios.post(`/api/projects/${id}/comment`, { text: replyText, parentId });
+            setProject(prev => ({ ...prev, comments: data }));
+            setReplyText('');
+            setReplyingTo(null);
+            toast.success('Reply posted!');
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to post reply');
+        } finally {
+            setReplyLoading(false);
         }
     };
 
@@ -326,6 +370,16 @@ const ProjectDetails = () => {
                             >
                                 <FiHeart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
                                 <span>{likesCount}</span>
+                            </button>
+                            <button
+                                onClick={handleBookmark}
+                                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl font-medium transition-all text-sm ${bookmarked
+                                    ? 'bg-blue-50 text-blue-600 border border-blue-200'
+                                    : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+                                    }`}
+                            >
+                                <FiBookmark className={`w-4 h-4 ${bookmarked ? 'fill-current' : ''}`} />
+                                <span>Save</span>
                             </button>
                             <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl font-medium bg-white text-gray-700 border border-gray-200 text-sm">
                                 <FiEye className="w-4 h-4" />
@@ -491,6 +545,62 @@ const ProjectDetails = () => {
                                                             <span className="text-xs text-gray-500">{formatCommentDate(comment.createdAt)}</span>
                                                         </div>
                                                         <p className="text-gray-600 text-sm">{comment.text}</p>
+
+                                                        {user && (
+                                                            <button
+                                                                onClick={() => setReplyingTo(replyingTo === comment._id ? null : comment._id)}
+                                                                className="text-xs font-semibold text-gray-500 hover:text-primary mt-2 flex items-center gap-1"
+                                                            >
+                                                                <FiCornerDownRight className="w-3 h-3" /> Reply
+                                                            </button>
+                                                        )}
+
+                                                        {replyingTo === comment._id && (
+                                                            <div className="mt-3">
+                                                                <textarea
+                                                                    value={replyText}
+                                                                    onChange={(e) => setReplyText(e.target.value)}
+                                                                    placeholder={`Replying to ${comment.user?.username}...`}
+                                                                    rows="2"
+                                                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none resize-none text-sm"
+                                                                />
+                                                                <div className="flex justify-end gap-2 mt-2">
+                                                                    <button onClick={() => setReplyingTo(null)} className="px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100 rounded-lg font-medium">Cancel</button>
+                                                                    <button
+                                                                        onClick={() => handlePostReply(comment._id)}
+                                                                        disabled={replyLoading || !replyText.trim()}
+                                                                        className="px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-medium disabled:opacity-50"
+                                                                    >
+                                                                        Post Reply
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+                                                        {comment.replies && comment.replies.length > 0 && (
+                                                            <div className="mt-4 space-y-3 pl-3 border-l-2 border-gray-100">
+                                                                {comment.replies.map(reply => (
+                                                                    <div key={reply._id} className="flex items-start gap-2">
+                                                                        <div className="w-8 h-8 rounded-full overflow-hidden bg-gray-100 border border-gray-200 mt-0.5 shrink-0">
+                                                                            {reply.user?.avatar ? (
+                                                                                <img src={getAvatarUrl(reply.user.avatar)} alt={reply.user.username} className="w-full h-full object-cover" />
+                                                                            ) : (
+                                                                                <div className="w-full h-full flex items-center justify-center bg-[#023E8A] text-white text-xs font-semibold">
+                                                                                    {reply.user?.username?.[0]?.toUpperCase() || 'U'}
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+                                                                        <div className="bg-gray-50 rounded-xl rounded-tl-sm p-3 flex-1">
+                                                                            <div className="flex items-center gap-2 mb-1">
+                                                                                <span className="font-semibold text-gray-900 text-xs">{reply.user?.username || 'Anonymous'}</span>
+                                                                                <span className="text-[10px] text-gray-500">{formatCommentDate(reply.createdAt)}</span>
+                                                                            </div>
+                                                                            <p className="text-gray-600 text-sm whitespace-pre-wrap">{reply.text}</p>
+                                                                        </div>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </div>
@@ -531,7 +641,7 @@ const ProjectDetails = () => {
                                     <div className="absolute inset-0 bg-white/10" ></div>
                                 </div>
                                 <div className="px-4 pb-4 -mt-10 flex flex-col items-center text-center">
-                                    <Link to={user && project.user._id === (user._id || user) ? '/profile' : `/profile/${project.user._id || project.user}`} className="group flex flex-col items-center w-full relative z-10">
+                                    <Link to={user && project.user._id === (user._id || user) ? '/profile' : `/profile/${project.user.username}`} className="group flex flex-col items-center w-full relative z-10">
                                         <div className="w-20 h-20 rounded-full overflow-hidden bg-white border-4 border-white shadow-sm group-hover:scale-105 transition-transform">
                                             {project.user?.avatar ? (
                                                 <img src={getAvatarUrl(project.user.avatar)} alt={project.user.username} className="w-full h-full object-cover" />
@@ -611,7 +721,7 @@ const ProjectDetails = () => {
                                                     })}
                                                 </div>
                                                 <Link
-                                                    to={`/profile/${teammate.user._id}`}
+                                                    to={`/profile/${teammate.user.username}`}
                                                     className="flex-1 min-w-0"
                                                 >
                                                     <h4 className="text-sm font-bold text-gray-900 group-hover:text-primary transition-colors truncate">

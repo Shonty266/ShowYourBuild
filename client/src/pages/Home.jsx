@@ -1,7 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiGithub, FiLinkedin, FiTwitter, FiYoutube, FiInstagram } from 'react-icons/fi';
+import { FiGithub, FiLinkedin, FiTwitter, FiYoutube, FiInstagram, FiUserPlus } from 'react-icons/fi';
 import { SiBehance, SiDribbble } from 'react-icons/si';
 import { Link } from 'react-router-dom';
 import Loader from '../components/Loader';
@@ -118,11 +118,11 @@ const Home = () => {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.1 }}
-                            className="text-4xl md:text-6xl lg:text-7xl font-black text-gray-900 tracking-tight leading-[1.05] mb-4"
+                            className="text-4xl md:text-7xl font-black text-gray-900 tracking-tight leading-[1.05] mb-4"
                         >
                             The All-in-One Platform
                             <span className="block mt-2 bg-primary bg-clip-text text-transparent">
-                                for your Proof of Work.
+                                for your <span className="italic font-serif">Proof of Work.</span>
                             </span>
                         </motion.h1>
 
@@ -183,10 +183,10 @@ const Home = () => {
                                 Connect & Build
                             </div>
                             <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4">
-                                Team Collaboration <span className="text-primary italic">Made Easy.</span>
+                                Team Collaboration <span className="text-primary italic font-serif">Made Easy.</span>
                             </h2>
                             <p className="text-gray-600 text-lg leading-relaxed">
-                                Don't build alone. Add your teammates to your projects, share credit seamlessly, and showcase how well you work in a team environment. Real-world projects require teamwork—your portfolio should reflect that.
+                                Don't build alone. Add your teammates to your projects, share credit seamlessly, and showcase how well you work in a team environment. Engage with the community by commenting on inspiring projects and replying to real-time feedback. Real-world projects require teamwork and communication—your portfolio should reflect that.
                             </p>
                         </div>
                         <div className="shrink-0 flex items-center justify-center -space-x-4">
@@ -220,7 +220,7 @@ const Home = () => {
                                 Your professional <span className="text-primary">identity</span>, <span className="italic font-serif">refined.</span>
                             </h2>
                             <p className="text-lg text-gray-600 mb-4 leading-relaxed">
-                                Beyond just a portfolio, ShowYourBuild is your digital headquarters. We help you synthesize your projects into a cohesive narrative that speaks to recruiters and collaborators.
+                                Beyond just a portfolio, ShowYourBuild is your digital headquarters. Build your personal audience by allowing others to follow your journey, and follow top creators to stay inspired. We help you synthesize your projects into a cohesive narrative that speaks to recruiters and collaborators.
                             </p>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -241,9 +241,9 @@ const Home = () => {
                                         ), desc: 'Verified links and live demos.'
                                     },
                                     {
-                                        title: 'Global Reach', icon: (
-                                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9-3-9" /></svg>
-                                        ), desc: 'SEO optimized personal URL.'
+                                        title: 'Social Network', icon: (
+                                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                                        ), desc: 'Follow creators & real-time alerts.'
                                     }
                                 ].map((feature, i) => (
                                     <div key={i} className="p-4 rounded-xl bg-white border border-primary/10 shadow-sm hover:shadow-md transition-all">
@@ -271,9 +271,14 @@ const Home = () => {
                                     <div className="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] text-white font-black uppercase tracking-widest">Live Profile</div>
                                 </div>
                                 <div className="p-4 pt-10 flex-1">
-                                    <div className="mb-4">
-                                        <h3 className="text-xl font-black text-gray-900 leading-none">Alex Rivera</h3>
-                                        <p className="text-primary text-xs font-bold mt-1">Full Stack Developer & Product Designer</p>
+                                    <div className="mb-4 flex justify-between items-start">
+                                        <div>
+                                            <h3 className="text-xl font-black text-gray-900 leading-none">Alex Rivera</h3>
+                                            <p className="text-primary text-xs font-bold mt-1">Full Stack Developer & Product Designer</p>
+                                        </div>
+                                        <button className="px-3 py-1.5 bg-primary text-white rounded-lg text-[10px] font-bold flex items-center gap-1 shadow-sm hover:opacity-90 transition-opacity">
+                                            <FiUserPlus size={12} /> Follow
+                                        </button>
                                     </div>
                                     <div className="flex gap-2 flex-wrap mb-4">
                                         {['React', 'Node.js', 'Figma', 'UI/UX'].map(tag => (
@@ -291,15 +296,40 @@ const Home = () => {
                                 <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-between items-center mt-auto">
                                     <div className="flex -space-x-2">
                                         {[1, 2, 3].map(i => (
-                                            <div key={i} className="w-6 h-6 rounded-full bg-primary/10 border-2 border-white" />
+                                            <div key={i} className="w-6 h-6 rounded-full bg-primary/10 border-2 border-white overflow-hidden">
+                                                <img src={`https://ui-avatars.com/api/?name=User+${i}&background=random`} alt="User" />
+                                            </div>
                                         ))}
-                                        <div className="w-6 h-6 rounded-full bg-primary text-[8px] text-white flex items-center justify-center border-2 border-white">+12</div>
+                                        <div className="w-6 h-6 rounded-full bg-primary text-[8px] text-white flex items-center justify-center border-2 border-white font-bold">+12</div>
                                     </div>
-                                    <div className="text-[10px] font-bold text-gray-400 italic font-mono">showyourbuild.com/alex-r</div>
+                                    <div className="flex items-center gap-2">
+                                        <div className="flex flex-col items-end">
+                                            <span className="text-[10px] font-black text-gray-900">2.4k</span>
+                                            <span className="text-[8px] text-gray-400 font-bold uppercase tracking-tighter">Followers</span>
+                                        </div>
+                                        <div className="w-px h-6 bg-gray-200" />
+                                        <div className="text-[10px] font-bold text-gray-400 italic font-mono lowercase">@alex_r</div>
+                                    </div>
                                 </div>
                             </div>
 
                             {/* Decorative Floating Elements */}
+                            <motion.div
+                                initial={{ opacity: 0, x: 20 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: 0.5 }}
+                                className="absolute -top-6 -left-12 z-20 bg-white/90 backdrop-blur-md p-3 rounded-xl border border-primary/20 shadow-xl flex items-center gap-3"
+                            >
+                                <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-xs">
+                                    <FiUserPlus size={14} />
+                                </div>
+                                <div className="flex flex-col">
+                                    <span className="text-[10px] font-black text-gray-900">New Follower!</span>
+                                    <span className="text-[8px] text-gray-500 font-bold">@sarah_dev started following you</span>
+                                </div>
+                            </motion.div>
+
                             <motion.div
                                 animate={{ y: [0, -10, 0] }}
                                 transition={{ duration: 4, repeat: Infinity }}
@@ -321,7 +351,7 @@ const Home = () => {
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                             The Process
                         </div>
-                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">How it works</h2>
+                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">How it <span className="text-primary italic font-serif">works</span></h2>
                         <p className="text-gray-500 text-lg max-w-2xl mx-auto">Three simple steps to supercharge your creative and professional journey.</p>
                     </div>
 
@@ -393,7 +423,7 @@ const Home = () => {
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                             The Audience
                         </div>
-                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">Who is it for?</h2>
+                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">Who is it <span className="text-primary italic font-serif">for?</span></h2>
                         <p className="text-gray-500 text-lg max-w-2xl mx-auto font-medium">A home for every kind of builder and creator looking to elevate their identity.</p>
                     </div>
 
@@ -484,7 +514,7 @@ const Home = () => {
                         viewport={{ once: true }}
                         className="max-w-3xl mx-auto"
                     >
-                        <h2 className="text-3xl md:text-4xl font-black text-white mb-4">Built for the community, <br /><span className="text-blue-200">free forever.</span></h2>
+                        <h2 className="text-3xl md:text-4xl font-black text-white mb-4">Built for the community, <br /><span className="text-blue-200 italic font-serif">free forever.</span></h2>
                         <p className="text-lg text-blue-100/80 mb-4 leading-relaxed">
                             We believe that showcasing your work shouldn't come with a price tag. ShowYourBuild is a social mission to empower students and creators with professional tools at zero cost.
                         </p>
@@ -512,13 +542,13 @@ const Home = () => {
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                             Community
                         </div>
-                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">Why join the community?</h2>
+                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">Why join the <span className="text-primary italic font-serif">community?</span></h2>
                         <p className="text-gray-500 text-lg max-w-2xl mx-auto font-medium">Connect with students, creators, and professionals to get feedback and grow together.</p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         {[
-                            { title: 'Global Network', desc: 'Connect with builders from top tech hubs and universities worldwide.', icon: '🌐' },
+                            { title: 'Build Your Audience', desc: 'Follow inspiring creators, build your own following, and stay updated with real-time notifications.', icon: '👥' },
                             { title: 'Rich Feedback', desc: 'Get structural, creative, and technical critiques to improve your builds.', icon: '💬' },
                             { title: 'Real Growth', desc: 'Build your identity and track your professional evolution over time.', icon: '📈' }
                         ].map((item, i) => (
@@ -546,7 +576,7 @@ const Home = () => {
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                             Workflow
                         </div>
-                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">Ecosystem &amp; Integrations</h2>
+                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">Ecosystem &amp; <span className="text-primary italic font-serif">Integrations</span></h2>
                         <p className="text-gray-500 text-lg max-w-2xl mx-auto font-medium">ShowYourBuild seamlessly connects with the tools you already use every day.</p>
                     </div>
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -643,7 +673,7 @@ const Home = () => {
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
                             Information
                         </div>
-                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">Frequently Asked Questions</h2>
+                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">Frequently Asked <span className="text-primary italic font-serif">Questions</span></h2>
                         <p className="text-gray-500 text-lg max-w-2xl mx-auto font-medium">Everything you need to know about the platform.</p>
                     </div>
                     <div className="space-y-4">
@@ -651,7 +681,8 @@ const Home = () => {
                             { q: "Is ShowYourBuild really free?", a: "Yes! Our Starter plan is free forever. It's designed for students and creators who want to showcase their primary builds without any cost." },
                             { q: "Can I use my portfolio for job applications?", a: "Absolutely. ShowYourBuild profiles are designed to act as a professional 'Proof of Work' that you can share with recruiters and clients." },
                             { q: "How does the AI generation work?", a: "Our AI helps you draft compelling project descriptions and 'Project Stories' by analyzing your technical inputs and goals." },
-                            { q: "Can I collaborate with other users?", a: "Yes, you can find teammates, leave feedback, and follow other creators to build your professional network." }
+                            { q: "How do the new social features work?", a: "You can seamlessly follow other builders, explore detailed follower/following lists, and receive instant real-time notifications when people interact with you or your projects." },
+                            { q: "Can I collaborate with other users?", a: "Yes, you can find teammates, invite them to your projects, leave feedback, and grow your professional network." }
                         ].map((faq, i) => (
                             <motion.div
                                 key={i}

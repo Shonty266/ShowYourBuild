@@ -114,7 +114,7 @@ const Signup = () => {
     };
 
     const handleSocialLogin = (provider) => {
-        const redirectUri = `${window.location.origin} /auth/callback / ${provider} `;
+        const redirectUri = `${window.location.origin}/auth/callback/${provider}`;
         if (provider === 'google') {
             const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
             window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=profile email&access_type=offline`;
