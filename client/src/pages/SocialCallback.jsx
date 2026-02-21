@@ -35,7 +35,10 @@ const SocialCallback = () => {
             }
 
             try {
-                const apiUrl = import.meta.env.VITE_API_URL || 'https://show-your-build.onrender.com';
+                const isLocal = window.location.hostname === 'localhost';
+                const apiUrl = isLocal
+                    ? (import.meta.env.VITE_API_URL || 'http://localhost:5000')
+                    : 'https://show-your-build.onrender.com';
                 const redirectUri = `${window.location.origin}/auth/callback/${provider}`;
 
                 // Exchange code for token/session
