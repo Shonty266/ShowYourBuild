@@ -84,7 +84,7 @@ app.use(express.static(path.join(__dirname, '../client/dist')));
 
 // The "catchall" handler: for any request that doesn't
 // match one above, send back React's index.html file.
-app.get('/*', (req, res) => {
+app.get(/.*/, (req, res) => {
     // If it's an API route that didn't match, don't serve HTML
     if (req.path.startsWith('/api') || req.path.startsWith('/auth')) {
         return res.status(404).json({ message: `Cannot ${req.method} ${req.url}` });
