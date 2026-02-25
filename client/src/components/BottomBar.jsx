@@ -40,7 +40,7 @@ const BottomBar = () => {
                     <span className="text-gray-400">&lt;/&gt;</span>
                     <span>by</span>
                     <a
-                        href="https://a-portfolioo.netlify.app"
+                        href="https://a-portfolioo.vercel.app"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-gray-900 font-bold hover:text-primary transition-colors border-b-2 border-transparent hover:border-primary relative group"
