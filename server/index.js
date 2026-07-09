@@ -23,7 +23,7 @@ const allowedOrigins = [
     'https://show-your-build.vercel.app',
 
     // Backend
-    'https://show-your-build.onrender.com'
+    'https://show-your-build-server.vercel.app'
 ];
 
 app.use(cors({
@@ -123,7 +123,7 @@ cron.schedule('*/14 * * * *', async () => {
         const hours = istTime.getHours();
 
         if (hours >= 10 && hours < 22) {
-            const url = 'https://show-your-build.onrender.com';
+            const url = 'https://show-your-build-server.vercel.app';
             await axios.get(url);
         }
     } catch (error) {

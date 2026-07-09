@@ -14,7 +14,7 @@ export const AuthProvider = ({ children }) => {
     axios.defaults.withCredentials = true;
     const API_URL = window.location.hostname === 'localhost'
         ? (import.meta.env.VITE_API_URL || 'http://localhost:5000')
-        : 'https://show-your-build.onrender.com';
+        : 'https://show-your-build-server.vercel.app';
     axios.defaults.baseURL = API_URL;
 
     useEffect(() => {

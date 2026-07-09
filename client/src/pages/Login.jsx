@@ -120,7 +120,7 @@ const Login = () => {
                 toast.error('GitHub Login not configured');
                 return;
             }
-            const url = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=user:email`;
+            const url = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=user:email`;
             window.location.href = url;
         }
     };

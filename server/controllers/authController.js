@@ -78,7 +78,7 @@ const sendOtpEmail = async (email, otp) => {
 };
 
 const sendWelcomeEmail = async (email, username) => {
-    const clientUrl = process.env.CLIENT_URL || 'https://show-your-build.netlify.app';
+    const clientUrl = process.env.CLIENT_URL || 'https://showyourbuild.aryanh.online';
 
     const htmlContent = `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden;">

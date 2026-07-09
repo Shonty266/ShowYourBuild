@@ -30,7 +30,7 @@ const SEO = ({ title, description, image, url }) => {
         };
 
         const currentUrl = url || window.location.href;
-        const defaultImage = 'https://show-your-build.onrender.com/uploads/default-og.png'; // Should replace with a real default
+        const defaultImage = 'https://show-your-build-server.vercel.app/uploads/default-og.png'; // Should replace with a real default
 
         updateMeta('meta[property="og:title"]', fullTitle);
         updateMeta('meta[property="og:description"]', description || 'Showcase your projects and connect with other builders.');

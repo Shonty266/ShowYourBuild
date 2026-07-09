@@ -38,7 +38,7 @@ const SocialCallback = () => {
                 const isLocal = window.location.hostname === 'localhost';
                 const apiUrl = isLocal
                     ? (import.meta.env.VITE_API_URL || 'http://localhost:5000')
-                    : 'https://show-your-build.onrender.com';
+                    : 'https://show-your-build-server.vercel.app';
                 const redirectUri = `${window.location.origin}/auth/callback/${provider}`;
 
                 // Exchange code for token/session
