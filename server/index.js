@@ -134,3 +134,5 @@ cron.schedule('*/14 * * * *', async () => {
 app.listen(PORT, "0.0.0.0", () => {
 });
 
+module.exports = app;
+
