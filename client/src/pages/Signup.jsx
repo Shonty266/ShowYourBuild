@@ -117,6 +117,10 @@ const Signup = () => {
         const redirectUri = `${window.location.origin}/auth/callback/${provider}`;
         if (provider === 'google') {
             const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+            if (!clientId || clientId === 'your_google_client_id') {
+                toast.error('Google Login not configured');
+                return;
+            }
             window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=profile email&access_type=offline`;
         } else if (provider === 'github') {
             const clientId = import.meta.env.VITE_GITHUB_CLIENT_ID;
