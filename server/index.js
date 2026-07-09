@@ -17,8 +17,12 @@ connectDB();
 const allowedOrigins = [
     'http://localhost:5173',
     'http://localhost:5174',
-    'https://show-your-build.netlify.app',
-    'https://www.show-your-build.netlify.app',
+
+    // Production Frontends
+    'https://showyourbuild.aryanh.online',
+    'https://show-your-build.vercel.app',
+
+    // Backend
     'https://show-your-build.onrender.com'
 ];
 
