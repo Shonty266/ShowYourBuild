@@ -20,7 +20,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: process.env.VITE_API_URL || 'https://show-your-build.onrender.com',
+        target: process.env.VITE_API_URL || 'https://show-your-build-server.vercel.app/',
         changeOrigin: true,
       }
     }
