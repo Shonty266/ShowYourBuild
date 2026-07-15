@@ -286,15 +286,14 @@ const Signup = () => {
                                                 value={formData.username}
                                                 onChange={handleChange}
                                                 placeholder="johndoe"
-                                                className={`w-full px-3 pr-9 h-10 rounded-md border ${
-                                                    errors.username
+                                                className={`w-full px-3 pr-9 h-10 rounded-md border ${errors.username
                                                         ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500'
                                                         : usernameStatus === 'available'
-                                                        ? 'border-green-400 focus:ring-green-400/20 focus:border-green-400'
-                                                        : usernameStatus === 'taken'
-                                                        ? 'border-red-400 focus:ring-red-400/20 focus:border-red-400'
-                                                        : 'border-gray-200 focus:ring-primary/20 focus:border-primary'
-                                                } focus:ring-4 outline-none transition-all text-xs bg-gray-50/50 hover:bg-white`}
+                                                            ? 'border-green-400 focus:ring-green-400/20 focus:border-green-400'
+                                                            : usernameStatus === 'taken'
+                                                                ? 'border-red-400 focus:ring-red-400/20 focus:border-red-400'
+                                                                : 'border-gray-200 focus:ring-primary/20 focus:border-primary'
+                                                    } focus:ring-4 outline-none transition-all text-xs bg-gray-50/50 hover:bg-white`}
                                             />
                                             {/* Status icon inside input */}
                                             {formData.username.length >= 3 && (
