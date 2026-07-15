@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
 import { FaGithub } from 'react-icons/fa';
-import { FiArrowRight, FiArrowLeft, FiBriefcase, FiTarget, FiActivity, FiUser, FiCode, FiPenTool, FiCpu, FiTrendingUp, FiZap, FiUsers, FiFolder, FiMoreHorizontal, FiGlobe } from 'react-icons/fi';
+import { FiArrowRight, FiArrowLeft, FiBriefcase, FiTarget, FiActivity, FiUser, FiCode, FiPenTool, FiCpu, FiTrendingUp, FiZap, FiUsers, FiFolder, FiMoreHorizontal, FiGlobe, FiCheck, FiX, FiLoader } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import AnimatedDropdown from '../components/AnimatedDropdown';
+import axios from 'axios';
 
 const Signup = () => {
     const [step, setStep] = useState(1);
@@ -20,9 +21,38 @@ const Signup = () => {
     });
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
+    // Username availability: 'idle' | 'checking' | 'available' | 'taken'
+    const [usernameStatus, setUsernameStatus] = useState('idle');
+    const usernameDebounceRef = useRef(null);
 
     const { register } = useAuth();
     const navigate = useNavigate();
+
+    // Debounced username availability check
+    useEffect(() => {
+        const username = formData.username.trim().toLowerCase();
+
+        // Reset status for short/empty inputs
+        if (username.length < 3) {
+            setUsernameStatus('idle');
+            clearTimeout(usernameDebounceRef.current);
+            return;
+        }
+
+        setUsernameStatus('checking');
+        clearTimeout(usernameDebounceRef.current);
+
+        usernameDebounceRef.current = setTimeout(async () => {
+            try {
+                const res = await axios.get(`/auth/check-username/${username}`);
+                setUsernameStatus(res.data.available ? 'available' : 'taken');
+            } catch {
+                setUsernameStatus('idle');
+            }
+        }, 500);
+
+        return () => clearTimeout(usernameDebounceRef.current);
+    }, [formData.username]);
 
     // Dropdown Options
     const professionOptions = [
@@ -249,15 +279,46 @@ const Signup = () => {
 
                                     <div>
                                         <label className="block text-[10px] font-semibold text-gray-700 mb-1 uppercase tracking-wider">Username</label>
-                                        <input
-                                            type="text"
-                                            name="username"
-                                            value={formData.username}
-                                            onChange={handleChange}
-                                            placeholder="johndoe"
-                                            className={`w-full px-3 h-10 rounded-md border ${errors.username ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500' : 'border-gray-200 focus:ring-primary/20 focus:border-primary'} focus:ring-4 outline-none transition-all text-xs bg-gray-50/50 hover:bg-white`}
-                                        />
-                                        {errors.username && <p className="mt-1 text-[10px] text-red-500 font-medium">{errors.username}</p>}
+                                        <div className="relative">
+                                            <input
+                                                type="text"
+                                                name="username"
+                                                value={formData.username}
+                                                onChange={handleChange}
+                                                placeholder="johndoe"
+                                                className={`w-full px-3 pr-9 h-10 rounded-md border ${
+                                                    errors.username
+                                                        ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500'
+                                                        : usernameStatus === 'available'
+                                                        ? 'border-green-400 focus:ring-green-400/20 focus:border-green-400'
+                                                        : usernameStatus === 'taken'
+                                                        ? 'border-red-400 focus:ring-red-400/20 focus:border-red-400'
+                                                        : 'border-gray-200 focus:ring-primary/20 focus:border-primary'
+                                                } focus:ring-4 outline-none transition-all text-xs bg-gray-50/50 hover:bg-white`}
+                                            />
+                                            {/* Status icon inside input */}
+                                            {formData.username.length >= 3 && (
+                                                <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                                                    {usernameStatus === 'checking' && (
+                                                        <span className="block w-3.5 h-3.5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
+                                                    )}
+                                                    {usernameStatus === 'available' && (
+                                                        <FiCheck className="text-green-500 w-3.5 h-3.5" />
+                                                    )}
+                                                    {usernameStatus === 'taken' && (
+                                                        <FiX className="text-red-500 w-3.5 h-3.5" />
+                                                    )}
+                                                </span>
+                                            )}
+                                        </div>
+                                        {/* Status hint text */}
+                                        {errors.username ? (
+                                            <p className="mt-1 text-[10px] text-red-500 font-medium">{errors.username}</p>
+                                        ) : usernameStatus === 'available' ? (
+                                            <p className="mt-1 text-[10px] text-green-600 font-medium">✓ Username is available</p>
+                                        ) : usernameStatus === 'taken' ? (
+                                            <p className="mt-1 text-[10px] text-red-500 font-medium">✗ Username is already taken</p>
+                                        ) : null}
                                     </div>
 
                                     <div>
