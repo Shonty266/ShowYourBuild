@@ -81,7 +81,6 @@ const SocialCallback = () => {
             className="flex flex-col items-center justify-center min-h-screen"
         >
             <Loader />
-            <p className="mt-4 text-gray-500">Completing login...</p>
         </motion.div>
     );
 };
