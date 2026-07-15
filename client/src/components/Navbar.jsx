@@ -118,11 +118,11 @@ const Navbar = () => {
         <header className={`sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-blue-100 px-10 py-3 flex items-center ${user ? 'justify-between' : 'justify-center'} md:justify-between transition-all duration-300 relative`}>
             <div className="flex items-center gap-4">
                 <Link to="/" className="text-xl font-bold tracking-tight text-gray-900 no-underline flex items-center gap-2">
-                    <img src={logo} alt="ShowYourBuild Logo" className="h-12 md:h-12 rounded-xl object-contain mix-blend-multiply" />
+                    <img src={logo} alt="ShowYourBuild Logo" className="h-12 md:h-12 rounded-md object-contain mix-blend-multiply" />
                 </Link>
 
                 <nav className="items-center gap-4 hidden md:flex">
-                    <Link to="/explore" className={`text-sm font-medium text-gray-500 transition-colors hover:text-primary hover:bg-primary/5 px-4 py-2 rounded-xl ${location.pathname === '/explore' ? 'text-primary bg-primary/5' : 'text-gray-600'}`}>
+                    <Link to="/explore" className={`text-sm font-medium text-gray-500 transition-colors hover:text-primary hover:bg-primary/5 px-4 py-2 rounded-md ${location.pathname === '/explore' ? 'text-primary bg-primary/5' : 'text-gray-600'}`}>
                         Explore
                     </Link>
                 </nav>
@@ -132,12 +132,12 @@ const Navbar = () => {
                 {user ? (
                     <>
                         {user.isAdmin ? (
-                            <Link to="/admin" className="hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-primary/5 hover:text-primary transition-colors">
+                            <Link to="/admin" className="hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/5 hover:text-primary transition-colors">
                                 <FiGrid size={16} />
                                 <span>Dashboard</span>
                             </Link>
                         ) : (
-                            <Link to="/create-project" className={`hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-primary/5 hover:text-primary transition-colors ${location.pathname === '/create-project' ? 'text-primary bg-primary/5' : 'text-gray-600'}`}>
+                            <Link to="/create-project" className={`hidden md:flex items-center gap-2 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/5 hover:text-primary transition-colors ${location.pathname === '/create-project' ? 'text-primary bg-primary/5' : 'text-gray-600'}`}>
                                 <FiPlus size={16} />
                                 <span>Post</span>
                             </Link>
@@ -156,7 +156,7 @@ const Navbar = () => {
                             </button>
 
                             {isNotificationOpen && (
-                                <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl shadow-blue-100/50 border border-blue-100 py-2 overflow-hidden animate-in slide-in-from-top-2 fade-in duration-200 z-50">
+                                <div className="absolute right-0 mt-2 w-80 bg-white rounded-md shadow-xl border border-blue-100 py-2 overflow-hidden animate-in slide-in-from-top-2 fade-in duration-200 z-50">
                                     <div className="px-4 py-3 border-b border-blue-50 mb-1 flex justify-between items-center">
                                         <p className="text-sm font-semibold text-gray-900">Notifications</p>
                                         {unreadCount > 0 && (
@@ -205,13 +205,13 @@ const Navbar = () => {
                                                                 <div className="mt-2 flex gap-2" onClick={e => e.stopPropagation()}>
                                                                     <button
                                                                         onClick={(e) => { e.stopPropagation(); handleCollaborationResponse(notification.project?._id, 'accepted', notification._id); }}
-                                                                        className="px-3 py-1 bg-primary text-white text-xs font-bold rounded-xl hover:opacity-90 transition-all"
+                                                                        className="px-3 py-1 bg-primary text-white text-xs font-bold rounded-md hover:opacity-90 transition-all"
                                                                     >
                                                                         ✓ Accept
                                                                     </button>
                                                                     <button
                                                                         onClick={(e) => { e.stopPropagation(); handleCollaborationResponse(notification.project?._id, 'declined', notification._id); }}
-                                                                        className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-xl hover:bg-gray-200 transition-all"
+                                                                        className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-md hover:bg-gray-200 transition-all"
                                                                     >
                                                                         ✗ Decline
                                                                     </button>
@@ -248,7 +248,7 @@ const Navbar = () => {
                             </button>
 
                             {isDropdownOpen && (
-                                <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl shadow-blue-100/50 border border-blue-100 py-2 overflow-hidden animate-in slide-in-from-top-2 fade-in duration-200">
+                                <div className="absolute right-0 mt-2 w-56 bg-white rounded-md shadow-xl border border-blue-100 py-2 overflow-hidden animate-in slide-in-from-top-2 fade-in duration-200">
                                     <div className="px-4 py-3 border-b border-blue-50 mb-1">
                                         <p className="text-sm font-medium text-gray-900 truncate">{user.username}</p>
                                         <p className="text-xs text-gray-500 truncate">{user.email}</p>
@@ -292,7 +292,7 @@ const Navbar = () => {
                     <div className="hidden md:flex items-center gap-3">
                         <Link to="/explore" className="md:hidden text-sm font-medium text-gray-600 hover:text-black transition-colors">Explore</Link>
                         <Link to="/login" className="text-sm font-medium text-gray-600 hover:text-black transition-colors">Login</Link>
-                        <Link to="/sign-up" className="bg-primary text-white px-5 py-2 rounded-xl text-sm font-medium hover:scale-105 active:scale-95 transition-transform shadow-md hover:shadow-lg">Sign Up</Link>
+                        <Link to="/sign-up" className="bg-primary text-white px-5 py-2 rounded-md text-sm font-medium hover:opacity-90 transition-all">Sign Up</Link>
                     </div>
                 )}
             </div>

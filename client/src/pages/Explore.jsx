@@ -11,46 +11,46 @@ import PageHeader from '../components/PageHeader';
 import ProjectBar from '../components/ProjectBar';
 
 const ExploreSkeleton = () => (
-    <div className="w-full px-4 md:px-4 py-6 font-primary animate-pulse">
+    <div className="w-full px-4 md:px-6 py-8 max-w-7xl mx-auto font-primary animate-pulse">
         {/* Header Skeleton */}
-        <div className="h-10 bg-gray-200 rounded-xl w-1/3 mb-4"></div>
-        <div className="h-4 bg-gray-200 rounded w-1/4 mb-10"></div>
+        <div className="h-8 bg-gray-200 rounded-md w-1/3 mb-2"></div>
+        <div className="h-4 bg-gray-200 rounded-md w-1/4 mb-8"></div>
 
         {/* Tabs Skeleton */}
-        <div className="flex justify-center mb-4">
-            <div className="bg-white p-1 rounded-xl shadow-sm border border-gray-100 inline-flex">
-                <div className="h-10 bg-gray-200 rounded-xl w-32"></div>
-                <div className="h-10 bg-gray-100 rounded-xl w-32 ml-1"></div>
+        <div className="flex justify-center mb-6">
+            <div className="bg-gray-200/50 p-1 rounded-md border border-gray-200 inline-flex">
+                <div className="h-8 bg-gray-200 rounded-md w-32"></div>
+                <div className="h-8 bg-gray-150 rounded-md w-32 ml-1"></div>
             </div>
         </div>
 
         {/* Search Bar Skeleton */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-4">
-            <div className="flex flex-col lg:flex-row items-center gap-4">
-                <div className="h-11 bg-gray-100 rounded-xl w-full lg:flex-1"></div>
-                <div className="h-11 bg-gray-100 rounded-xl w-full lg:w-48"></div>
-                <div className="h-11 bg-gray-100 rounded-xl w-full lg:w-48"></div>
+        <div className="bg-white rounded-md border border-gray-200 p-3 mb-6">
+            <div className="flex flex-col lg:flex-row items-center gap-3">
+                <div className="h-10 bg-gray-100 rounded-md w-full lg:flex-1"></div>
+                <div className="h-10 bg-gray-100 rounded-md w-full lg:w-48"></div>
+                <div className="h-10 bg-gray-100 rounded-md w-full lg:w-48"></div>
             </div>
         </div>
 
         {/* List Skeleton - Horizontal Cards */}
         <div className="space-y-4">
             {[1, 2, 3, 4, 5].map(i => (
-                <div key={i} className="flex flex-col md:flex-row gap-4 bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
-                    <div className="w-full md:w-80 aspect-video md:h-48 bg-gray-200 rounded-xl shrink-0"></div>
+                <div key={i} className="flex flex-col md:flex-row gap-4 bg-white p-5 rounded-md border border-gray-200 shadow-sm">
+                    <div className="w-full md:w-80 aspect-video md:h-48 bg-gray-200 rounded-md shrink-0"></div>
                     <div className="flex-1 space-y-4 flex flex-col justify-center">
                         <div className="flex justify-between items-start">
-                            <div className="h-8 bg-gray-200 rounded-xl w-2/3"></div>
-                            <div className="h-6 bg-gray-100 rounded-full w-20"></div>
+                            <div className="h-8 bg-gray-200 rounded-md w-2/3"></div>
+                            <div className="h-6 bg-gray-150 rounded-full w-20"></div>
                         </div>
                         <div className="space-y-2">
-                            <div className="h-4 bg-gray-100 rounded w-full"></div>
-                            <div className="h-4 bg-gray-100 rounded w-4/5"></div>
+                            <div className="h-4 bg-gray-100 rounded-md w-full"></div>
+                            <div className="h-4 bg-gray-100 rounded-md w-4/5"></div>
                         </div>
                         <div className="pt-4 flex items-center justify-between border-t border-gray-50">
                             <div className="flex gap-2">
-                                <div className="h-8 bg-gray-50 rounded-xl w-24"></div>
-                                <div className="h-8 bg-gray-50 rounded-xl w-24"></div>
+                                <div className="h-8 bg-gray-50 rounded-md w-24"></div>
+                                <div className="h-8 bg-gray-50 rounded-md w-24"></div>
                             </div>
                             <div className="flex gap-2">
                                 <div className="h-9 bg-gray-200 rounded-full w-9"></div>
@@ -357,52 +357,48 @@ const Explore = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="min-h-screen bg-gray-50"
+            className="min-h-screen bg-slate-50/50"
         >
-            <div className="w-full px-4 md:px-4 py-6">
+            <div className="w-full px-4 md:px-6 py-8 max-w-7xl mx-auto">
                 {/* Header */}
                 <PageHeader
                     title="Explore Projects"
                     subtitle="Discover amazing builds from the community"
-
                 />
 
-                {/* Tabs */}
-                <div className="flex justify-center mb-4">
-                    <div className="bg-white p-1 rounded-xl shadow-sm border border-gray-200 inline-flex">
-                        <button
-                            onClick={() => setActiveTab('explore')}
-                            className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${activeTab === 'explore' ? 'bg-primary text-white shadow-md' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
-                        >
-                            <FiGrid size={16} />
-                            Explore
-                        </button>
-                        <button
-                            onClick={() => {
-                                if (!user) {
-                                    toast.error('Please login to view personalized feed');
-                                    return;
-                                }
-                                setActiveTab('foryou');
-                            }}
-                            className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${activeTab === 'foryou' ? 'bg-primary text-white shadow-md' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
-                        >
-                            <FiZap size={16} />
-                            For You
-                        </button>
-                    </div>
-                </div>
+                {/* Unified Search, Tabs and Filters Bar */}
+                <div className="bg-white rounded-md border border-gray-200/80 p-3 mb-6">
+                    <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+                        {/* Tabs */}
+                        <div className="bg-gray-100/80 p-1 rounded-md border border-gray-200/50 flex items-center gap-1 shrink-0 self-stretch lg:self-auto">
+                            <button
+                                onClick={() => setActiveTab('explore')}
+                                className={`flex-1 lg:flex-none px-4 h-8 rounded-md text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${activeTab === 'explore' ? 'bg-white text-primary border border-gray-200/50 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
+                            >
+                                <FiGrid size={13} />
+                                Explore
+                            </button>
+                            <button
+                                onClick={() => {
+                                    if (!user) {
+                                        toast.error('Please login to view personalized feed');
+                                        return;
+                                    }
+                                    setActiveTab('foryou');
+                                }}
+                                className={`flex-1 lg:flex-none px-4 h-8 rounded-md text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${activeTab === 'foryou' ? 'bg-white text-primary border border-gray-200/50 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
+                            >
+                                <FiZap size={13} />
+                                For You
+                            </button>
+                        </div>
 
-
-                {/* Advanced Search and Filters Bar */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 ">
-                    <div className="flex flex-col lg:flex-row items-center gap-4">
                         {/* Advanced Search with Autocomplete */}
-                        <div className="flex-1 relative mt-1" ref={searchInputRef}>
-                            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10" size={20} />
+                        <div className="flex-1 relative" ref={searchInputRef}>
+                            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10" size={16} />
                             <input
                                 type="text"
-                                placeholder="Search projects, tags, tech stack, or keywords..."
+                                placeholder="Search projects, tags, tech stack..."
                                 value={searchQuery}
                                 onChange={handleSearchChange}
                                 onFocus={() => setShowSuggestions(true)}
@@ -411,7 +407,7 @@ const Explore = () => {
                                         handleSearchSubmit(searchQuery);
                                     }
                                 }}
-                                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                className="w-full pl-9 pr-8 h-10 rounded-md border border-gray-200 bg-gray-50/50 hover:bg-white focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-xs"
                             />
                             {searchQuery && (
                                 <button
@@ -421,7 +417,7 @@ const Explore = () => {
                                     }}
                                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 z-10"
                                 >
-                                    <FiX size={18} />
+                                    <FiX size={14} />
                                 </button>
                             )}
 
@@ -429,16 +425,16 @@ const Explore = () => {
                             {showSuggestions && (searchSuggestions.length > 0 || searchHistory.length > 0 || (!searchQuery && popularItems.length > 0)) && (
                                 <div
                                     ref={suggestionsRef}
-                                    className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-lg border border-gray-200 z-50 max-h-96 overflow-y-auto"
+                                    className="absolute top-full left-0 right-0 mt-1.5 bg-white rounded-md shadow-xl border border-gray-200/60 z-50 max-h-80 overflow-y-auto p-1.5 space-y-1"
                                 >
                                     {/* Search History */}
                                     {!searchQuery && searchHistory.length > 0 && (
-                                        <div className="p-2 border-b border-gray-100">
+                                        <div className="p-1 border-b border-gray-100 pb-2 mb-1">
                                             <div className="flex items-center justify-between px-2 py-1 mb-1">
-                                                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Recent Searches</span>
+                                                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">Recent Searches</span>
                                                 <button
                                                     onClick={clearSearchHistory}
-                                                    className="text-xs text-gray-400 hover:text-red-500 transition-colors"
+                                                    className="text-[9px] font-bold text-red-500 hover:underline"
                                                 >
                                                     Clear
                                                 </button>
@@ -447,10 +443,10 @@ const Explore = () => {
                                                 <button
                                                     key={index}
                                                     onClick={() => handleSearchSubmit(query)}
-                                                    className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded-xl transition-colors text-left"
+                                                    className="w-full flex items-center gap-2 px-2.5 py-1.5 hover:bg-gray-50 rounded-md transition-colors text-left"
                                                 >
-                                                    <FiClock size={14} className="text-gray-400" />
-                                                    <span className="text-sm text-gray-700">{query}</span>
+                                                    <FiClock size={12} className="text-gray-400" />
+                                                    <span className="text-xs text-gray-700">{query}</span>
                                                 </button>
                                             ))}
                                         </div>
@@ -458,22 +454,22 @@ const Explore = () => {
 
                                     {/* Suggestions */}
                                     {searchSuggestions.length > 0 && (
-                                        <div className="p-2 border-b border-gray-100">
+                                        <div className="p-1 border-b border-gray-100 pb-2 mb-1">
                                             <div className="px-2 py-1 mb-1">
-                                                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Suggestions</span>
+                                                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">Suggestions</span>
                                             </div>
                                             {searchSuggestions.map((suggestion, index) => (
                                                 <button
                                                     key={index}
                                                     onClick={() => handleSearchSubmit(suggestion.value)}
-                                                    className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded-xl transition-colors text-left"
+                                                    className="w-full flex items-center gap-2 px-2.5 py-1.5 hover:bg-gray-50 rounded-md transition-colors text-left"
                                                 >
-                                                    {suggestion.type === 'tag' && <span className="text-primary">#</span>}
-                                                    {suggestion.type === 'tech' && <FiCode size={14} className="text-primary" />}
-                                                    {suggestion.type === 'project' && <FiSearch size={14} className="text-gray-400" />}
+                                                    {suggestion.type === 'tag' && <span className="text-primary font-bold">#</span>}
+                                                    {suggestion.type === 'tech' && <FiCode size={12} className="text-primary" />}
+                                                    {suggestion.type === 'project' && <FiSearch size={12} className="text-gray-400" />}
                                                     {suggestion.type === 'user' && <span className="text-gray-400">@</span>}
-                                                    <span className="text-sm text-gray-700">{suggestion.value}</span>
-                                                    <span className="ml-auto text-xs text-gray-400 capitalize">{suggestion.type}</span>
+                                                    <span className="text-xs text-gray-700">{suggestion.value}</span>
+                                                    <span className="ml-auto text-[9px] font-bold text-gray-400 uppercase">{suggestion.type}</span>
                                                 </button>
                                             ))}
                                         </div>
@@ -481,17 +477,17 @@ const Explore = () => {
 
                                     {/* Popular Tags */}
                                     {!searchQuery && popularItems.length > 0 && (
-                                        <div className="p-3">
-                                            <div className="px-2 py-1 mb-2 flex items-center gap-2">
-                                                <FiTrendingUp size={14} className="text-gray-400" />
-                                                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Popular Tags</span>
+                                        <div className="p-1">
+                                            <div className="px-2 py-1 mb-1.5 flex items-center gap-1.5">
+                                                <FiTrendingUp size={12} className="text-gray-400" />
+                                                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">Popular Tags</span>
                                             </div>
-                                            <div className="flex flex-wrap gap-2">
+                                            <div className="flex flex-wrap gap-1 px-1">
                                                 {popularItems.map((item, index) => (
                                                     <button
                                                         key={index}
                                                         onClick={() => handleSearchSubmit(item)}
-                                                        className="px-3 py-1.5 bg-primary/10 text-primary text-xs font-medium rounded-full hover:from-primary/20 hover:to-purple-500/20 transition-all"
+                                                        className="px-2.5 py-1 bg-primary/5 text-primary text-[10px] font-bold rounded-md hover:bg-primary/10 transition-all uppercase tracking-wider border border-primary/5"
                                                     >
                                                         {item}
                                                     </button>
@@ -504,7 +500,7 @@ const Explore = () => {
                         </div>
 
                         {/* Category Dropdown */}
-                        <div className="lg:w-48 w-full">
+                        <div className="lg:w-48 w-full shrink-0">
                             <CustomSelect
                                 label=""
                                 name="category"
@@ -515,7 +511,7 @@ const Explore = () => {
                         </div>
 
                         {/* Sort Dropdown */}
-                        <div className="lg:w-48 w-full">
+                        <div className="lg:w-48 w-full shrink-0">
                             <CustomSelect
                                 label=""
                                 name="sort"
@@ -526,56 +522,50 @@ const Explore = () => {
                         </div>
 
                         {/* View Mode Toggle */}
-                        <div className="flex gap-2 bg-gray-100 p-1.5 mt-1 rounded-xl hidden lg:flex">
+                        <div className="flex gap-1 bg-gray-100/80 p-1 rounded-md border border-gray-200/50 hidden lg:flex h-10 items-center shrink-0">
                             <button
                                 onClick={() => setViewMode('grid')}
-                                className={`p-2 rounded transition-colors ${viewMode === 'grid' ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                                className={`h-8 w-8 rounded-md transition-all flex items-center justify-center ${viewMode === 'grid' ? 'bg-white text-primary border border-gray-200/50 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
                                 title="Grid View"
                             >
-                                <FiGrid size={19} />
+                                <FiGrid size={15} />
                             </button>
                             <button
                                 onClick={() => setViewMode('list')}
-                                className={`p-2 rounded transition-colors ${viewMode === 'list' ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                                className={`h-8 w-8 rounded-md transition-all flex items-center justify-center ${viewMode === 'list' ? 'bg-white text-primary border border-gray-200/50 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
                                 title="List View"
                             >
-                                <FiList size={19} />
+                                <FiList size={15} />
                             </button>
                         </div>
-
-
-
-
                     </div>
 
                     {/* Active Filters Summary */}
                     {(searchQuery || selectedSector !== 'All') && (
-                        <div className="mt-4 pt-4 border-t border-gray-200">
-                            <div className="flex items-center gap-2 mb-2">
-                                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Active Filters:</span>
-                            </div>
-                            <div className="flex flex-wrap gap-2">
+                        <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-2 flex-wrap">
+                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Active:</span>
+                            <div className="flex flex-wrap gap-1.5">
                                 {searchQuery && (
-                                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 text-primary border border-primary/10 rounded-full text-sm font-medium">
-                                        <FiSearch size={12} />
+                                    <div className="flex items-center gap-1.5 px-2.5 py-1 bg-primary/5 text-primary border border-primary/10 rounded-md text-[10px] font-bold uppercase tracking-wider">
+                                        <FiSearch size={10} />
                                         <span>"{searchQuery}"</span>
                                         <button
                                             onClick={() => setSearchQuery('')}
-                                            className="hover:text-primary/80 transition-colors ml-1"
+                                            className="hover:text-primary/80 transition-colors ml-0.5"
                                         >
-                                            <FiX size={14} />
+                                            <FiX size={12} />
                                         </button>
                                     </div>
                                 )}
                                 {selectedSector !== 'All' && (
-                                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 text-primary border border-primary/10 rounded-full text-sm font-medium">
-                                        <FiFilter size={12} />
+                                    <div className="flex items-center gap-1.5 px-2.5 py-1 bg-primary/5 text-primary border border-primary/10 rounded-md text-[10px] font-bold uppercase tracking-wider">
+                                        <FiFilter size={10} />
                                         <span>{selectedSector}</span>
                                         <button
                                             onClick={() => setSelectedSector('All')}
-                                            className="hover:text-primary/80 transition-colors ml-1"
+                                            className="hover:text-primary/80 transition-colors ml-0.5"
                                         >
-                                            <FiX size={14} />
+                                            <FiX size={12} />
                                         </button>
                                     </div>
                                 )}
@@ -584,13 +574,12 @@ const Explore = () => {
                     )}
                 </div>
 
-
                 {/* Unified Results Container */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-26 md:mb-0">
+                <div className="bg-white rounded-md border border-gray-200/80 p-4 mb-26 md:mb-0 shadow-sm">
                     {/* Results Count Heading */}
-                    <div className="flex items-center justify-between mb-2">
-                        <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
-                            Projects <span className="text-gray-400 font-normal text-lg">({filteredProjects.length})</span>
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-bold text-gray-900 tracking-tight flex items-center gap-2">
+                            Projects <span className="text-gray-400 font-medium text-sm">({filteredProjects.length})</span>
                         </h2>
 
                         {(searchQuery || selectedSector !== 'All') && (
@@ -599,7 +588,7 @@ const Explore = () => {
                                     setSearchQuery('');
                                     setSelectedSector('All');
                                 }}
-                                className="text-sm text-primary hover:text-primary/80 font-medium bg-gray-50 px-4 py-2 rounded-xl border border-gray-200 hover:border-gray-300 transition-all"
+                                className="text-xs text-primary hover:underline font-bold transition-all"
                             >
                                 Clear filters
                             </button>
@@ -672,7 +661,7 @@ const Explore = () => {
                                                     >
                                                         <Link
                                                             to={`/explore/${project._id}`}
-                                                            className="group bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-lg transition-all duration-300 flex flex-col h-full"
+                                                            className="group bg-white rounded-md overflow-hidden shadow-sm border border-gray-200 hover:shadow-lg transition-all duration-300 flex flex-col h-full"
                                                         >
                                                             {/* Image */}
                                                             <div className="relative overflow-hidden bg-gray-100 w-full aspect-video">
@@ -694,12 +683,12 @@ const Explore = () => {
                                                                 {/* Type Badge */}
                                                                 <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
                                                                     {project.type && (
-                                                                        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm w-fit">
+                                                                        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm w-fit">
                                                                             {project.type}
                                                                         </div>
                                                                     )}
                                                                     {user && project.teammates?.some(t => ((t.user?._id || t.user)?.toString() === user._id?.toString()) && t.status === 'accepted') && (
-                                                                        <div className="bg-primary/90 backdrop-blur-md px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase tracking-wider text-white shadow-sm w-fit flex items-center gap-1">
+                                                                        <div className="bg-primary/90 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-white shadow-sm w-fit flex items-center gap-1">
                                                                             Collaborated
                                                                         </div>
                                                                     )}
@@ -733,20 +722,19 @@ const Explore = () => {
                                                                     {project.description}
                                                                 </p>
 
-                                                                {/* Tech Stack & Tags - Compact */}
-                                                                <div className="mt-auto mb-5 space-y-2.5">
+                                                                {/* Tech Stack & Tags - Compact */}                                                                 <div className="mt-auto mb-5 space-y-2.5">
                                                                     {/* Tech Stack / Skills */}
                                                                     {project.skills && project.skills.length > 0 && (
                                                                         <div className="flex items-start gap-2">
                                                                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Skills & Tools</span>
                                                                             <div className="flex flex-wrap gap-1.5">
                                                                                 {project.skills.slice(0, 4).map((skill, i) => (
-                                                                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-xl">
+                                                                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-md">
                                                                                         {skill}
                                                                                     </span>
                                                                                 ))}
                                                                                 {project.skills.length > 4 && (
-                                                                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">
+                                                                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-md">
                                                                                         +{project.skills.length - 4}
                                                                                     </span>
                                                                                 )}
@@ -760,12 +748,12 @@ const Explore = () => {
                                                                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tags</span>
                                                                             <div className="flex flex-wrap gap-1.5">
                                                                                 {project.tags.slice(0, 4).map((tag, i) => (
-                                                                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-xl">
+                                                                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-md">
                                                                                         #{tag}
                                                                                     </span>
                                                                                 ))}
                                                                                 {project.tags.length > 4 && (
-                                                                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full">
+                                                                                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-md">
                                                                                         +{project.tags.length - 4}
                                                                                     </span>
                                                                                 )}
@@ -784,7 +772,7 @@ const Explore = () => {
                                                                                 target="_blank"
                                                                                 rel="noopener noreferrer"
                                                                                 onClick={(e) => e.stopPropagation()}
-                                                                                className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-all"
+                                                                                className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all"
                                                                                 title="Project Assets"
                                                                             >
                                                                                 <FiLayers size={16} />
@@ -796,7 +784,7 @@ const Explore = () => {
                                                                                 target="_blank"
                                                                                 rel="noopener noreferrer"
                                                                                 onClick={(e) => e.stopPropagation()}
-                                                                                className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-all"
+                                                                                className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all"
                                                                                 title="Live Demo"
                                                                             >
                                                                                 <FiExternalLink size={16} />
@@ -869,7 +857,7 @@ const Explore = () => {
                                             setSearchQuery('');
                                             setSelectedSector('All');
                                         }}
-                                        className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-xl font-medium hover:opacity-90 transition-all shadow-lg shadow-primary/20"
+                                        className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-md font-medium hover:opacity-90 transition-all"
                                     >
                                         Clear all filters
                                     </button>

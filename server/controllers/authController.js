@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const axios = require('axios');
 const nodemailer = require('nodemailer');
+const { generateUniqueSubdomain } = require('../utils/subdomain');
 
 const generateToken = (id) => {
     return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -142,6 +143,8 @@ const register = async (req, res) => {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
 
+    const subdomain = await generateUniqueSubdomain(username);
+
     if (user && !user.isVerified) {
         // Update existing unverified user
         user.username = username;
@@ -151,11 +154,13 @@ const register = async (req, res) => {
         user.goal = goal;
         user.otp = otp;
         user.otpExpires = otpExpires;
+        user.subdomain = subdomain;
         await user.save();
     } else {
         // Create new unverified user
         user = await User.create({
             username,
+            subdomain,
             email,
             password: hashedPassword,
             profession,
@@ -223,9 +228,9 @@ const verifyOtp = async (req, res) => {
         _id: user.id,
         username: user.username,
         email: user.email,
+        subdomain: user.subdomain,
         avatar: user.avatar,
         profession: user.profession,
-        experience: user.experience,
         experience: user.experience,
         goal: user.goal,
         isAdmin: user.isAdmin
@@ -290,6 +295,7 @@ const login = async (req, res) => {
             _id: user.id,
             username: user.username,
             email: user.email,
+            subdomain: user.subdomain,
             avatar: user.avatar,
             isAdmin: user.isAdmin,
         });
@@ -352,24 +358,26 @@ const googleLogin = async (req, res) => {
                 user.googleId = profile.id;
                 await user.save();
             } else {
-                // Generate unique username for social login
-                let baseUsername = (profile.name || profile.email.split('@')[0]).toLowerCase().replace(/[^a-z0-9]/g, '');
-                let username = baseUsername;
-                let counter = 1;
-                while (await User.findOne({ username })) {
-                    username = `${baseUsername}${counter}`;
-                    counter++;
-                }
-
-                user = await User.create({
-                    username,
-                    email: profile.email,
-                    googleId: profile.id,
-                    avatar: profile.picture,
-                    provider: 'google',
-                    isVerified: true
-                });
-                await notifyAdminsOfSignup(user);
+                 // Generate unique username for social login
+                 let baseUsername = (profile.name || profile.email.split('@')[0]).toLowerCase().replace(/[^a-z0-9]/g, '');
+                 let username = baseUsername;
+                 let counter = 1;
+                 while (await User.findOne({ username })) {
+                     username = `${baseUsername}${counter}`;
+                     counter++;
+                 }
+ 
+                 const subdomain = await generateUniqueSubdomain(username);
+                 user = await User.create({
+                     username,
+                     subdomain,
+                     email: profile.email,
+                     googleId: profile.id,
+                     avatar: profile.picture,
+                     provider: 'google',
+                     isVerified: true
+                 });
+                 await notifyAdminsOfSignup(user);
             }
         }
 
@@ -387,6 +395,7 @@ const googleLogin = async (req, res) => {
             _id: user.id,
             username: user.username,
             email: user.email,
+            subdomain: user.subdomain,
             avatar: user.avatar,
             isAdmin: user.isAdmin,
         });
@@ -443,8 +452,10 @@ const githubLogin = async (req, res) => {
                     counter++;
                 }
 
+                const subdomain = await generateUniqueSubdomain(username);
                 user = await User.create({
                     username,
+                    subdomain,
                     email: primaryEmail,
                     githubId: userProfile.id.toString(),
                     avatar: userProfile.avatar_url,
@@ -467,6 +478,7 @@ const githubLogin = async (req, res) => {
             _id: user.id,
             username: user.username,
             email: user.email,
+            subdomain: user.subdomain,
             avatar: user.avatar,
             isAdmin: user.isAdmin,
         });
@@ -533,6 +545,26 @@ const updateProfile = async (req, res) => {
                 user.username = req.body.username.toLowerCase();
             }
 
+            if (req.body.subdomain && req.body.subdomain.toLowerCase() !== user.subdomain?.toLowerCase()) {
+                const cleanSub = req.body.subdomain
+                    .toLowerCase()
+                    .replace(/[^a-z0-9-]/g, '')
+                    .replace(/-+/g, '-')
+                    .replace(/^-+|-+$/g, '');
+                
+                if (cleanSub.length < 3) {
+                    return res.status(400).json({ message: 'Subdomain must be at least 3 characters and contain only letters, numbers, and hyphens' });
+                }
+
+                const existingUser = await User.findOne({ subdomain: cleanSub });
+                if (existingUser && existingUser._id.toString() !== user._id.toString()) {
+                    return res.status(400).json({ message: 'Subdomain is already taken' });
+                }
+                user.subdomain = cleanSub;
+            } else if (!user.subdomain) {
+                user.subdomain = await generateUniqueSubdomain(user.username);
+            }
+
             user.bio = req.body.bio !== undefined ? req.body.bio : user.bio;
             user.profession = req.body.profession || user.profession;
             user.experience = req.body.experience || user.experience;
@@ -568,12 +600,12 @@ const updateProfile = async (req, res) => {
                 _id: updatedUser._id,
                 username: updatedUser.username,
                 email: updatedUser.email,
+                subdomain: updatedUser.subdomain,
                 avatar: updatedUser.avatar,
                 bio: updatedUser.bio,
                 socialLinks: updatedUser.socialLinks,
                 provider: updatedUser.provider,
                 profession: updatedUser.profession,
-                experience: updatedUser.experience,
                 experience: updatedUser.experience,
                 goal: updatedUser.goal,
                 isAdmin: updatedUser.isAdmin
@@ -699,6 +731,46 @@ const checkUsernameAvailability = async (req, res) => {
     }
 };
 
+const getUserBySubdomain = async (req, res) => {
+    try {
+        const user = await User.findOne({ subdomain: req.params.subdomain.toLowerCase() })
+            .populate('followers', 'username avatar profession')
+            .populate('following', 'username avatar profession')
+            .select('-password');
+        if (user) {
+            res.json(user);
+        } else {
+            res.status(404).json({ message: 'User not found' });
+        }
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+const checkSubdomainAvailability = async (req, res) => {
+    try {
+        const subdomain = req.params.subdomain.toLowerCase();
+        
+        // Clean it first to see if it's safe
+        const cleanSub = subdomain
+            .replace(/[^a-z0-9-]/g, '')
+            .replace(/-+/g, '-')
+            .replace(/^-+|-+$/g, '');
+
+        if (cleanSub !== subdomain || subdomain.length < 3) {
+            return res.json({ available: false, message: 'Invalid subdomain format' });
+        }
+
+        const user = await User.findOne({ subdomain });
+        if (user) {
+            return res.json({ available: false, message: 'Subdomain is already taken' });
+        }
+        res.json({ available: true });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+};
+
 module.exports = {
     register,
     login,
@@ -715,5 +787,7 @@ module.exports = {
     deleteUser,
     searchUsers,
     toggleFollow,
-    checkUsernameAvailability
+    checkUsernameAvailability,
+    getUserBySubdomain,
+    checkSubdomainAvailability
 };

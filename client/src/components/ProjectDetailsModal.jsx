@@ -87,7 +87,7 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
             />
 
             {/* Modal Container */}
-            <div className="relative w-full max-w-2xl bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-scale-in overflow-y-auto custom-scrollbar">
+            <div className="relative w-full max-w-2xl bg-white rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-scale-in overflow-y-auto custom-scrollbar">
 
                 {/* Close Button (Absolute) */}
                 <button
@@ -100,11 +100,11 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
                 {/* Meta Badges */}
                 <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
                     {/* Type Badge */}
-                    <div className="bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-xl text-sm font-semibold text-gray-800 shadow-sm border border-white/50 flex items-center gap-1.5">
+                    <div className="bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-md text-sm font-semibold text-gray-800 shadow-sm border border-white/50 flex items-center gap-1.5">
                         {project.type || 'Other'}
                     </div>
                     {/* Date Badge */}
-                    <div className="bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-xl text-sm font-semibold text-gray-800 shadow-sm border border-white/50 flex items-center gap-1.5">
+                    <div className="bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-md text-sm font-semibold text-gray-800 shadow-sm border border-white/50 flex items-center gap-1.5">
                         <FiCalendar className="w-3.5 h-3.5" />
                         Created {formattedDate}
                     </div>
@@ -149,7 +149,7 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
                                     </button>
 
                                     {/* Image Counter */}
-                                    <div className="absolute bottom-4 right-4 bg-black/50 backdrop-blur-sm px-2 py-1 rounded-xl text-xs font-medium text-white">
+                                    <div className="absolute bottom-4 right-4 bg-black/50 backdrop-blur-sm px-2 py-1 rounded-md text-xs font-medium text-white">
                                         {currentImageIndex + 1} / {project.images.length}
                                     </div>
                                 </>
@@ -208,7 +208,7 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
                                         <FiHash className="w-4 h-4 text-gray-400" />
                                         <div className="flex gap-2 flex-wrap">
                                             {project.tags.map(tag => (
-                                                <span key={tag} className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-xl text-xs font-medium  tracking-wide">
+                                                <span key={tag} className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md text-xs font-medium tracking-wide">
                                                     {tag}
                                                 </span>
                                             ))}
@@ -222,7 +222,7 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
                                         <FiLayers className="w-4 h-4 text-gray-400" />
                                         <div className="flex gap-2 flex-wrap">
                                             {project.skills.map(skill => (
-                                                <span key={skill} className="bg-primary text-white px-2 py-0.5 rounded-xl text-xs font-semibold">
+                                                <span key={skill} className="bg-primary text-white px-2 py-0.5 rounded-md text-xs font-semibold">
                                                     {skill}
                                                 </span>
                                             ))}
@@ -246,7 +246,7 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
                                     href={project.liveLink}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-4 py-3.5 rounded-xl font-semibold transition-all shadow-sm hover:shadow-primary/30 hover:-translate-y-0.5"
+                                    className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-4 py-3.5 rounded-md font-semibold transition-all"
                                 >
                                     <FiExternalLink /> Live Demo
                                 </a>
@@ -256,7 +256,7 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
                                     href={project.githubLink || project.sourceLink}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white px-4 py-3.5 rounded-xl font-semibold transition-all shadow-sm hover:shadow-gray-200 hover:-translate-y-0.5"
+                                    className="flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white px-4 py-3.5 rounded-md font-semibold transition-all"
                                 >
                                     <FiGithub /> Source Code
                                 </a>
@@ -279,7 +279,7 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
                                 <Link
                                     to={`/explore/${project._id}`}
                                     target="_blank"
-                                    className="flex items-center justify-center gap-2 text-gray-500 hover:text-primary hover:bg-primary/5 px-4 py-2 rounded-xl transition-colors text-sm font-medium w-full sm:w-auto"
+                                    className="flex items-center justify-center gap-2 text-gray-500 hover:text-primary hover:bg-primary/5 px-4 py-2 rounded-md transition-colors text-sm font-medium w-full sm:w-auto"
                                     title="View Project Details Page"
                                 >
                                     <FiExternalLink className="w-4 h-4" />
@@ -288,7 +288,7 @@ const ProjectDetailsModal = ({ isOpen, onClose, project, onDelete }) => {
 
                                 <button
                                     onClick={() => onDelete(project)}
-                                    className="group flex items-center justify-center gap-2 text-red-500 hover:text-red-600 hover:bg-red-50 px-4 py-2 rounded-xl transition-colors text-sm font-medium w-full sm:w-auto"
+                                    className="group flex items-center justify-center gap-2 text-red-500 hover:text-red-600 hover:bg-red-50 px-4 py-2 rounded-md transition-colors text-sm font-medium w-full sm:w-auto"
                                 >
                                     <FiTrash2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
                                     Delete Project

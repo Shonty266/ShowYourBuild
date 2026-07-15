@@ -6,7 +6,7 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, isLoadi
 
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-            <div className="bg-white rounded-xl w-full max-w-md shadow-2xl animate-in fade-in zoom-in-95 duration-200 relative overflow-hidden">
+            <div className="bg-white rounded-md w-full max-w-md shadow-2xl animate-in fade-in zoom-in-95 duration-200 relative overflow-hidden">
                 {/* Close Button */}
                 <button
                     onClick={onClose}
@@ -33,14 +33,14 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, isLoadi
                     <div className="flex justify-end gap-3 mt-8">
                         <button
                             onClick={onClose}
-                            className="px-5 py-2.5 rounded-xl font-medium text-gray-700 hover:bg-gray-100 transition-colors border border-gray-200"
+                            className="px-5 py-2.5 rounded-md font-medium text-gray-700 hover:bg-gray-100 transition-colors border border-gray-200"
                         >
                             Cancel
                         </button>
                         <button
                             onClick={onConfirm}
                             disabled={isLoading}
-                            className="px-5 py-2.5 rounded-xl font-medium bg-red-600 text-white hover:bg-red-700 transition-colors shadow-lg shadow-red-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-5 py-2.5 rounded-md font-medium bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {isLoading ? 'Deleting...' : 'Delete'}
                         </button>

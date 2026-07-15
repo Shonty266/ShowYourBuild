@@ -7,7 +7,7 @@ const Tooltip = ({ text, children, className = '' }) => {
             {/* Tooltip Popup */}
             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-[60] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                 <div className="relative flex flex-col items-center">
-                    <div className="bg-gray-900/90 backdrop-blur-sm text-white text-[10px] font-medium py-1.5 px-3 rounded-xl shadow-xl whitespace-nowrap">
+                    <div className="bg-gray-900/90 backdrop-blur-sm text-white text-[10px] font-medium py-1.5 px-3 rounded-md shadow-xl whitespace-nowrap">
                         {text}
                     </div>
                     {/* Arrow */}

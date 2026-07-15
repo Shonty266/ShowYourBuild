@@ -363,7 +363,7 @@ const ProjectDetails = () => {
                         <div className="flex flex-wrap gap-2">
                             <button
                                 onClick={handleLike}
-                                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl font-medium transition-all text-sm ${liked
+                                className={`flex items-center gap-1 px-3 py-1.5 rounded-md font-medium transition-all text-sm ${liked
                                     ? 'bg-rose-50 text-rose-600 border border-rose-200'
                                     : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
                                     }`}
@@ -373,7 +373,7 @@ const ProjectDetails = () => {
                             </button>
                             <button
                                 onClick={handleBookmark}
-                                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl font-medium transition-all text-sm ${bookmarked
+                                className={`flex items-center gap-1 px-3 py-1.5 rounded-md font-medium transition-all text-sm ${bookmarked
                                     ? 'bg-blue-50 text-blue-600 border border-blue-200'
                                     : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
                                     }`}
@@ -381,13 +381,13 @@ const ProjectDetails = () => {
                                 <FiBookmark className={`w-4 h-4 ${bookmarked ? 'fill-current' : ''}`} />
                                 <span>Save</span>
                             </button>
-                            <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl font-medium bg-white text-gray-700 border border-gray-200 text-sm">
+                            <div className="flex items-center gap-1 px-3 py-1.5 rounded-md font-medium bg-white text-gray-700 border border-gray-200 text-sm">
                                 <FiEye className="w-4 h-4" />
                                 <span>{project.views || 0}</span>
                             </div>
                             <button
                                 onClick={handleShare}
-                                className="flex items-center gap-1 px-3 py-1.5 rounded-xl font-medium bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition-all text-sm"
+                                className="flex items-center gap-1 px-3 py-1.5 rounded-md font-medium bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition-all text-sm"
                             >
                                 <FiShare2 className="w-4 h-4" />
                                 <span>Share</span>
@@ -444,7 +444,7 @@ const ProjectDetails = () => {
                                     <button
                                         key={idx}
                                         onClick={() => setActiveImage(idx)}
-                                        className={`relative w-20 h-14 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${activeImage === idx ? 'border-primary ring-2 ring-primary/20' : 'border-transparent opacity-70 hover:opacity-100'}`}
+                                        className={`relative w-20 h-14 rounded-md overflow-hidden flex-shrink-0 border-2 transition-all ${activeImage === idx ? 'border-primary ring-2 ring-primary/20' : 'border-transparent opacity-70 hover:opacity-100'}`}
                                     >
                                         <img src={getImageUrl(img)} alt={`View ${idx + 1}`} className="w-full h-full object-cover" />
                                     </button>
@@ -472,7 +472,7 @@ const ProjectDetails = () => {
                                         </h3>
                                         <div className="flex flex-wrap gap-1.5">
                                             {project.skills.map((skill, index) => (
-                                                <span key={`skill-${index}`} className="px-2.5 py-1 bg-primary text-white rounded-xl text-xs font-semibold">{skill}</span>
+                                                <span key={`skill-${index}`} className="px-2.5 py-1 bg-primary text-white rounded-md text-xs font-semibold">{skill}</span>
                                             ))}
                                         </div>
                                     </div>
@@ -485,7 +485,7 @@ const ProjectDetails = () => {
                                         </h3>
                                         <div className="flex flex-wrap gap-1.5">
                                             {project.tags.map((tag, index) => (
-                                                <span key={`tag-${index}`} className="px-2.5 py-1 bg-gray-100 text-gray-600 rounded-xl text-xs font-medium border border-gray-200">#{tag}</span>
+                                                <span key={`tag-${index}`} className="px-2.5 py-1 bg-gray-100 text-gray-600 rounded-md text-xs font-medium border border-gray-200">#{tag}</span>
                                             ))}
                                         </div>
                                     </div>
@@ -505,20 +505,20 @@ const ProjectDetails = () => {
                                             onChange={(e) => setCommentText(e.target.value)}
                                             placeholder="Share your thoughts..."
                                             rows="3"
-                                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary outline-none resize-none text-sm"
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary outline-none resize-none text-sm"
                                         />
                                         <div className="flex justify-end mt-3">
                                             <button
                                                 onClick={handlePostComment}
                                                 disabled={commentLoading || !commentText.trim()}
-                                                className="px-4 py-2 bg-primary text-white rounded-xl font-medium shadow-md disabled:opacity-50"
+                                                className="px-4 py-2 bg-primary text-white rounded-md font-medium disabled:opacity-50"
                                             >
                                                 {commentLoading ? 'Posting...' : 'Post Comment'}
                                             </button>
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="mb-4 p-4 bg-gray-50 rounded-xl border border-gray-200 text-center">
+                                    <div className="mb-4 p-4 bg-gray-50 rounded-md border border-gray-200 text-center">
                                         <p className="text-gray-600 text-sm">
                                             <a href="/login" className="text-primary font-semibold hover:underline">Sign in</a> to leave a comment
                                         </p>
@@ -562,14 +562,14 @@ const ProjectDetails = () => {
                                                                     onChange={(e) => setReplyText(e.target.value)}
                                                                     placeholder={`Replying to ${comment.user?.username}...`}
                                                                     rows="2"
-                                                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none resize-none text-sm"
+                                                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary outline-none resize-none text-sm"
                                                                 />
                                                                 <div className="flex justify-end gap-2 mt-2">
-                                                                    <button onClick={() => setReplyingTo(null)} className="px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100 rounded-lg font-medium">Cancel</button>
+                                                                    <button onClick={() => setReplyingTo(null)} className="px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100 rounded-md font-medium">Cancel</button>
                                                                     <button
                                                                         onClick={() => handlePostReply(comment._id)}
                                                                         disabled={replyLoading || !replyText.trim()}
-                                                                        className="px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-medium disabled:opacity-50"
+                                                                        className="px-3 py-1.5 bg-primary text-white rounded-md text-xs font-medium disabled:opacity-50"
                                                                     >
                                                                         Post Reply
                                                                     </button>
@@ -590,7 +590,7 @@ const ProjectDetails = () => {
                                                                                 </div>
                                                                             )}
                                                                         </div>
-                                                                        <div className="bg-gray-50 rounded-xl rounded-tl-sm p-3 flex-1">
+                                                                        <div className="bg-gray-50 rounded-md rounded-tl-sm p-3 flex-1">
                                                                             <div className="flex items-center gap-2 mb-1">
                                                                                 <span className="font-semibold text-gray-900 text-xs">{reply.user?.username || 'Anonymous'}</span>
                                                                                 <span className="text-[10px] text-gray-500">{formatCommentDate(reply.createdAt)}</span>
@@ -620,16 +620,16 @@ const ProjectDetails = () => {
                                 </h3>
                                 <div className="flex gap-2">
                                     {project.liveLink ? (
-                                        <a href={project.liveLink} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full bg-primary text-white py-2.5 rounded-xl font-medium text-sm shadow-md">
+                                        <a href={project.liveLink} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full bg-primary text-white py-2.5 rounded-md font-medium text-sm">
                                             <FiExternalLink className="w-4 h-4" /> Live Site
                                         </a>
                                     ) : (
-                                        <button disabled className="flex items-center justify-center gap-2 w-full bg-gray-100 text-gray-400 py-2.5 rounded-xl font-medium text-sm">
+                                        <button disabled className="flex items-center justify-center gap-2 w-full bg-gray-100 text-gray-400 py-2.5 rounded-md font-medium text-sm">
                                             <FiExternalLink className="w-4 h-4" /> Live Site
                                         </button>
                                     )}
                                     {project.githubLink && (
-                                        <a href={project.githubLink} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full bg-white text-gray-800 border border-gray-200 py-2.5 rounded-xl font-medium text-sm">
+                                        <a href={project.githubLink} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full bg-white text-gray-800 border border-gray-200 py-2.5 rounded-md font-medium text-sm">
                                             <FiLayers className="w-4 h-4" /> Assets
                                         </a>
                                     )}
@@ -668,7 +668,7 @@ const ProjectDetails = () => {
                                                 { key: 'youtube', Icon: FiYoutube },
                                                 { key: 'website', Icon: FiGlobe }
                                             ].filter(({ key }) => project.user?.socialLinks?.[key]).map(({ key, Icon }) => (
-                                                <a key={key} href={project.user.socialLinks[key]} target="_blank" rel="noopener noreferrer" className="p-2 text-gray-500 hover:text-white hover:bg-primary rounded-xl transition-all bg-gray-50">
+                                                <a key={key} href={project.user.socialLinks[key]} target="_blank" rel="noopener noreferrer" className="p-2 text-gray-500 hover:text-white hover:bg-primary rounded-md transition-all bg-gray-50">
                                                     <Icon className="w-4 h-4" />
                                                 </a>
                                             ))}
@@ -685,7 +685,7 @@ const ProjectDetails = () => {
                                     </h3>
                                     <div className="space-y-3">
                                         {project.teammates.filter(t => t.status === 'accepted').map((teammate) => (
-                                            <div key={teammate.user._id} className="flex items-center gap-3 p-2 rounded-xl border border-gray-50 hover:bg-gray-50 transition-all group">
+                                            <div key={teammate.user._id} className="flex items-center gap-3 p-2 rounded-md border border-gray-50 hover:bg-gray-50 transition-all group">
                                                 <img
                                                     src={teammate.user.avatar || `https://ui-avatars.com/api/?name=${teammate.user.username}&background=random`}
                                                     alt={teammate.user.username}
@@ -712,7 +712,7 @@ const ProjectDetails = () => {
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
                                                                 onClick={e => e.stopPropagation()}
-                                                                className="p-1.5 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
+                                                                className="p-1.5 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-md transition-all"
                                                                 title={key}
                                                             >
                                                                 <Icon size={12} />
@@ -744,10 +744,10 @@ const ProjectDetails = () => {
                                 if (!isOwner) return null;
                                 return (
                                     <motion.div variants={itemVariants} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-col gap-3">
-                                        <button onClick={() => setIsEditing(true)} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium bg-primary text-white hover:opacity-90 transition-all shadow-sm">
+                                        <button onClick={() => setIsEditing(true)} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-md font-medium bg-primary text-white hover:opacity-90 transition-all">
                                             <FiEdit2 className="w-4 h-4" /> Edit Project
                                         </button>
-                                        <button onClick={() => setIsDeleteModalOpen(true)} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium bg-white text-red-600 border border-red-200 hover:bg-red-50 transition-all shadow-sm">
+                                        <button onClick={() => setIsDeleteModalOpen(true)} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-md font-medium bg-white text-red-600 border border-red-200 hover:bg-red-50 transition-all">
                                             <FiTrash2 className="w-4 h-4" /> Delete Project
                                         </button>
                                     </motion.div>

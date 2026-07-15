@@ -43,35 +43,28 @@ const Footer = () => {
                     </div>
 
                     {/* Links Section */}
-                    <div className="col-span-1 md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <div className="col-span-1 md:col-span-7 grid grid-cols-2 gap-8">
                         {/* Platform */}
                         <div>
                             <h3 className="text-gray-900 font-bold mb-4 tracking-tight">Platform</h3>
                             <ul className="space-y-4">
                                 <li>
-                                    <Link to="/explore" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium">
+                                    <Link to="/explore" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium text-sm">
                                         Explore Projects
                                         <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link to="/create-project" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium">
+                                    <Link to="/create-project" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium text-sm">
                                         Share Project
                                         <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link to="/profile" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium">
+                                    <Link to="/profile" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium text-sm">
                                         My Profile
                                         <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
                                     </Link>
-                                </li>
-                                <li>
-                                    <a href="#" className="text-gray-500 hover:text-primary transition-colors inline-flex items-center relative group font-medium">
-                                        Leaderboard
-                                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-                                        <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-primary/10 text-primary">New</span>
-                                    </a>
                                 </li>
                             </ul>
                         </div>
@@ -81,51 +74,8 @@ const Footer = () => {
                             <h3 className="text-gray-900 font-bold mb-4 tracking-tight">Resources</h3>
                             <ul className="space-y-4">
                                 <li>
-                                    <a href="#" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium">
-                                        About Us
-                                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium">
-                                        Blog & News
-                                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium">
-                                        Contact Support
-                                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium">
+                                    <a href="#faq" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium text-sm">
                                         FAQ
-                                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-
-                        {/* Legal */}
-                        <div>
-                            <h3 className="text-gray-900 font-bold mb-4 tracking-tight">Legal</h3>
-                            <ul className="space-y-4">
-                                <li>
-                                    <a href="#" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium">
-                                        Privacy Policy
-                                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium">
-                                        Terms of Service
-                                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" className="text-gray-500 hover:text-primary transition-colors inline-block relative group font-medium">
-                                        Cookie Guidelines
                                         <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
                                     </a>
                                 </li>
@@ -140,7 +90,16 @@ const Footer = () => {
                         © {new Date().getFullYear()} ShowYourBuild. All rights reserved.
                     </p>
                     <p className="text-gray-500 text-sm font-medium flex items-center gap-1.5">
-                        Made with <FiHeart className="text-rose-500 fill-rose-500 animate-pulse" /> for the developer community
+                        Developed by{' '}
+                        <a 
+                            href="https://aryanh.online" 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            className="text-primary hover:underline font-bold transition-all"
+                        >
+                            Aryan
+                        </a>
+                        {' '}with <FiHeart className="text-rose-500 fill-rose-500 animate-pulse" /> for the developer community
                     </p>
                 </div>
             </div>

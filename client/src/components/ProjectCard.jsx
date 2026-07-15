@@ -66,7 +66,7 @@ const ProjectCard = ({ project, showAuthor = true }) => {
     };
 
     return (
-        <div className="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full">
+        <div className="group bg-white rounded-md border border-gray-200 overflow-hidden shadow-sm transition-all duration-300 flex flex-col h-full">
             {/* Image Section */}
             <div className="relative aspect-[4/3] bg-gray-50 overflow-hidden border-b border-gray-100">
                 <img
@@ -80,7 +80,7 @@ const ProjectCard = ({ project, showAuthor = true }) => {
 
                 {/* Floating Badge (Project Type) */}
                 {project.type && (
-                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm z-10">
+                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm z-10">
                         {project.type}
                     </div>
                 )}
@@ -134,7 +134,7 @@ const ProjectCard = ({ project, showAuthor = true }) => {
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Skills & Tools</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {project.skills.slice(0, 4).map((skill, i) => (
-                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-xl">
+                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-md">
                                         {skill}
                                     </span>
                                 ))}
@@ -153,7 +153,7 @@ const ProjectCard = ({ project, showAuthor = true }) => {
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Tags</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {project.tags.slice(0, 4).map((tag, i) => (
-                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-xl">
+                                    <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-md">
                                         #{tag}
                                     </span>
                                 ))}

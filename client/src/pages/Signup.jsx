@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
 import { FaGithub } from 'react-icons/fa';
-import { FiArrowRight, FiArrowLeft, FiBriefcase, FiTarget, FiActivity, FiUser, FiCode, FiPenTool, FiCpu, FiTrendingUp, FiZap, FiUsers, FiFolder, FiMoreHorizontal } from 'react-icons/fi';
+import { FiArrowRight, FiArrowLeft, FiBriefcase, FiTarget, FiActivity, FiUser, FiCode, FiPenTool, FiCpu, FiTrendingUp, FiZap, FiUsers, FiFolder, FiMoreHorizontal, FiGlobe } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
@@ -39,7 +39,6 @@ const Signup = () => {
         { label: 'Advanced (3-5 yrs)', value: 'Advanced', icon: <FiActivity className="w-4 h-4" /> },
         { label: 'Expert (5+ yrs)', value: 'Expert', icon: <FiActivity className="w-4 h-4" /> },
     ];
-
 
     const goalOptions = [
         { label: 'Build Portfolio', value: 'Build Portfolio', icon: <FiTrendingUp className="w-4 h-4" /> },
@@ -129,198 +128,258 @@ const Signup = () => {
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-6">
+        <div className="flex items-center justify-center min-h-screen bg-slate-50/50 p-4 md:p-6">
             <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3 }}
-                className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 w-full max-w-md relative overflow-hidden"
+                transition={{ duration: 0.4, ease: 'easeOut' }}
+                className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden grid grid-cols-1 md:grid-cols-10 max-h-[90vh] relative"
             >
-                {/* Progress Bar */}
-                <div className="absolute top-0 left-0 w-full h-1 bg-gray-100">
-                    <div
-                        className="h-full bg-primary transition-all duration-500 ease-in-out"
-                        style={{ width: step === 1 ? '50%' : '100%' }}
-                    ></div>
+                {/* Left side panel (hidden on mobile/tablet) */}
+                <div className="hidden md:flex md:col-span-4 bg-gradient-to-br from-[#012a60] via-[#023e8a] to-[#0096c7] p-8 flex-col justify-between relative overflow-hidden select-none">
+                    {/* Abstract blobs */}
+                    <div className="absolute top-0 right-0 w-60 h-60 bg-cyan-400/20 rounded-full blur-2xl -mr-16 -mt-16"></div>
+                    <div className="absolute bottom-0 left-0 w-60 h-60 bg-blue-600/30 rounded-full blur-2xl -ml-16 -mb-16"></div>
+
+                    <div className="relative z-10">
+                        <Link to="/" className="inline-flex items-center gap-2 text-white/80 hover:text-white font-medium text-xs transition-colors mb-12">
+                            <FiArrowLeft /> Back to Home
+                        </Link>
+
+                        <div className="space-y-4">
+                            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
+                                <FiZap className="text-amber-400 text-xs animate-pulse" />
+                                <span className="text-white text-[10px] font-bold uppercase tracking-wider">ShowYourBuild</span>
+                            </div>
+                            <h1 className="text-2xl xl:text-3xl font-extrabold text-white leading-tight font-display tracking-tight">
+                                Build your profile.<br />
+                                Share your link.
+                            </h1>
+                            <p className="text-white/80 text-xs leading-relaxed font-light">
+                                Join thousands of builders sharing their journey, launching portfolios, and collaborating with a global developer network.
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Terminal Mockup in place of profile card */}
+                    <div className="relative z-10 my-6 bg-slate-950/80 backdrop-blur-md border border-white/10 p-4 rounded-md shadow-lg w-full font-mono text-left select-none text-[10px] text-cyan-400">
+                        <div className="flex gap-1.5 mb-2.5 border-b border-white/10 pb-2">
+                            <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        </div>
+                        <div className="space-y-1">
+                            <p className="text-gray-400">$ showyourbuild init</p>
+                            <p className="text-emerald-400">✔ Fetching builder profile...</p>
+                            <p className="text-emerald-400">✔ Checking subdomain availability...</p>
+                            <p className="text-cyan-300">✔ Subdomain reserved: name.showyourbuild.online</p>
+                            <p className="text-emerald-400">✔ Active project configured: SaaS Boilerplate</p>
+                            <p className="text-amber-300 animate-pulse mt-1">🚀 Ready to showcase proof of work!</p>
+                        </div>
+                    </div>
+
+                    <div className="relative z-10 text-white/60 text-[10px]">
+                        © {new Date().getFullYear()} ShowYourBuild
+                    </div>
                 </div>
 
-                <div className="mb-3 mt-2">
-                    <Link to="/" className="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-primary transition-colors">
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                        </svg>
-                        Back to Home
-                    </Link>
-                </div>
+                {/* Right side panel (form container) */}
+                <div className="col-span-1 md:col-span-6 flex flex-col p-6 sm:p-8 overflow-y-auto custom-scrollbar justify-center relative">
+                    {/* Progress Bar inside right panel */}
+                    <div className="absolute top-0 left-0 w-full h-1 bg-gray-100">
+                        <div
+                            className="h-full bg-primary transition-all duration-500 ease-in-out"
+                            style={{ width: step === 1 ? '50%' : '100%' }}
+                        ></div>
+                    </div>
 
-                <div className="text-center mb-4">
-                    <h2 className="text-xl font-bold text-gray-900 mb-0.5">
-                        {step === 1 ? 'Create your account' : 'Tell us about yourself'}
-                    </h2>
-                    <p className="text-gray-500 text-xs">
-                        {step === 1 ? 'Start showing your builds to the world.' : 'Help us personalize your experience.'}
-                    </p>
-                </div>
+                    <div>
+                        {/* Mobile Logo */}
+                        <div className="flex md:hidden justify-between items-center mb-6">
+                            <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-primary transition-colors">
+                                <FiArrowLeft /> Back
+                            </Link>
+                            <span className="text-xs font-bold text-primary">ShowYourBuild</span>
+                        </div>
 
-                <form onSubmit={handleSubmit} className="space-y-3">
-                    <AnimatePresence mode="wait">
-                        {step === 1 ? (
-                            <motion.div
+                        <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">
+                            {step === 1 ? 'Create Account' : 'Profile Setup'}
+                        </h2>
+                        <p className="mt-1 text-xs text-gray-500">
+                            {step === 1 ? 'Start showing your builds to the world today.' : 'Help us personalize your developer space.'}
+                        </p>
+                    </div>
 
-                                className="space-y-2.5"
-                            >
-                                {/* Social Login Icons - Only on Step 1 */}
-                                <div className="flex gap-2 mb-3">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleSocialLogin('google')}
-                                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
-                                    >
-                                        <FcGoogle size={18} />
-                                        <span className="text-xs font-medium text-gray-700">Google</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleSocialLogin('github')}
-                                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all"
-                                    >
-                                        <FaGithub size={18} className="text-gray-900" />
-                                        <span className="text-xs font-medium text-gray-700">GitHub</span>
-                                    </button>
-
-                                </div>
-
-                                <div className="flex items-center mb-3">
-                                    <div className="flex-1 border-t border-gray-200"></div>
-                                    <span className="px-3 text-xs text-gray-400 font-medium uppercase">or</span>
-                                    <div className="flex-1 border-t border-gray-200"></div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-medium text-gray-700 mb-1">Username</label>
-                                    <input
-                                        type="text"
-                                        name="username"
-                                        value={formData.username}
-                                        onChange={handleChange}
-                                        className={`w-full px-3 py-2 rounded-xl border ${errors.username ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm`}
-                                        placeholder="johndoe"
-                                    />
-                                    {errors.username && <p className="mt-0.5 text-xs text-red-500">{errors.username}</p>}
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-medium text-gray-700 mb-1">Email</label>
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        className={`w-full px-3 py-2 rounded-xl border ${errors.email ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm`}
-                                        placeholder="john@example.com"
-                                    />
-                                    {errors.email && <p className="mt-0.5 text-xs text-red-500">{errors.email}</p>}
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-medium text-gray-700 mb-1">Password</label>
-                                    <input
-                                        type="password"
-                                        name="password"
-                                        value={formData.password}
-                                        onChange={handleChange}
-                                        className={`w-full px-3 py-2 rounded-xl border ${errors.password ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all text-sm`}
-                                        placeholder="••••••••"
-                                    />
-                                    {formData.password && (
-                                        <div className="mt-1.5 space-y-0.5">
-                                            <div className="flex items-center gap-1.5 text-xs">
-                                                <div className={`w-1.5 h-1.5 rounded-full ${formData.password.length >= 8 ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                                                <span className={formData.password.length >= 8 ? 'text-green-600' : 'text-gray-500'}>At least 8 characters</span>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 text-xs">
-                                                <div className={`w-1.5 h-1.5 rounded-full ${/[A-Z]/.test(formData.password) ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                                                <span className={/[A-Z]/.test(formData.password) ? 'text-green-600' : 'text-gray-500'}>One uppercase letter</span>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 text-xs">
-                                                <div className={`w-1.5 h-1.5 rounded-full ${/[a-z]/.test(formData.password) ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                                                <span className={/[a-z]/.test(formData.password) ? 'text-green-600' : 'text-gray-500'}>One lowercase letter</span>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 text-xs">
-                                                <div className={`w-1.5 h-1.5 rounded-full ${/[0-9]/.test(formData.password) ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                                                <span className={/[0-9]/.test(formData.password) ? 'text-green-600' : 'text-gray-500'}>One number</span>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 text-xs">
-                                                <div className={`w-1.5 h-1.5 rounded-full ${/[!@#$%^&*(),.?":{}|<>]/.test(formData.password) ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                                                <span className={/[!@#$%^&*(),.?":{}|<>]/.test(formData.password) ? 'text-green-600' : 'text-gray-500'}>One special character (!@#$%...)</span>
-                                            </div>
-                                        </div>
-                                    )}
-                                    {errors.password && <p className="mt-0.5 text-xs text-red-500">{errors.password}</p>}
-                                </div>
-
-                                <button
-                                    type="button"
-                                    onClick={handleNext}
-                                    className="w-full bg-primary text-white py-2 rounded-xl font-medium hover:opacity-90 transition-all flex items-center justify-center gap-2 mt-3 text-sm"
+                    <form onSubmit={handleSubmit} className="space-y-4 mt-6">
+                        <AnimatePresence mode="wait">
+                            {step === 1 ? (
+                                <motion.div
+                                    key="step1"
+                                    initial={{ opacity: 0, x: -10 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    exit={{ opacity: 0, x: -10 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="space-y-3"
                                 >
-                                    Continue <FiArrowRight />
-                                </button>
-                            </motion.div>
-                        ) : (
-                            <motion.div
-                                key="step2"
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 20 }}
-                                transition={{ duration: 0.2 }}
-                                className="space-y-2.5"
-                            >
-                                <AnimatedDropdown
-                                    label="Profession"
-                                    options={professionOptions}
-                                    value={formData.profession}
-                                    onChange={(val) => setFormData({ ...formData, profession: val })}
-                                    placeholder="What's your primary role?"
-                                />
+                                    {/* Social Authentication */}
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSocialLogin('google')}
+                                            className="flex items-center justify-center gap-2 h-10 px-3 rounded-md border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all font-medium text-xs text-gray-700"
+                                        >
+                                            <FcGoogle size={16} />
+                                            Google
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSocialLogin('github')}
+                                            className="flex items-center justify-center gap-2 h-10 px-3 rounded-md border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all font-medium text-xs text-gray-700"
+                                        >
+                                            <FaGithub size={16} className="text-gray-900" />
+                                            GitHub
+                                        </button>
+                                    </div>
 
-                                <AnimatedDropdown
-                                    label="Experience Level"
-                                    options={experienceOptions}
-                                    value={formData.experience}
-                                    onChange={(val) => setFormData({ ...formData, experience: val })}
-                                    placeholder="How long have you been building?"
-                                />
+                                    <div className="flex items-center my-3">
+                                        <div className="flex-1 border-t border-gray-100"></div>
+                                        <span className="px-3 text-[9px] text-gray-400 font-bold uppercase tracking-wider">or sign up with email</span>
+                                        <div className="flex-1 border-t border-gray-100"></div>
+                                    </div>
 
-                                <AnimatedDropdown
-                                    label="Primary Goal"
-                                    options={goalOptions}
-                                    value={formData.goal}
-                                    onChange={(val) => setFormData({ ...formData, goal: val })}
-                                    placeholder="What brings you here?"
-                                />
+                                    <div>
+                                        <label className="block text-[10px] font-semibold text-gray-700 mb-1 uppercase tracking-wider">Username</label>
+                                        <input
+                                            type="text"
+                                            name="username"
+                                            value={formData.username}
+                                            onChange={handleChange}
+                                            placeholder="johndoe"
+                                            className={`w-full px-3 h-10 rounded-md border ${errors.username ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500' : 'border-gray-200 focus:ring-primary/20 focus:border-primary'} focus:ring-4 outline-none transition-all text-xs bg-gray-50/50 hover:bg-white`}
+                                        />
+                                        {errors.username && <p className="mt-1 text-[10px] text-red-500 font-medium">{errors.username}</p>}
+                                    </div>
 
-                                <div className="flex gap-2 pt-2">
+                                    <div>
+                                        <label className="block text-[10px] font-semibold text-gray-700 mb-1 uppercase tracking-wider">Email Address</label>
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            value={formData.email}
+                                            onChange={handleChange}
+                                            placeholder="name@example.com"
+                                            className={`w-full px-3 h-10 rounded-md border ${errors.email ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500' : 'border-gray-200 focus:ring-primary/20 focus:border-primary'} focus:ring-4 outline-none transition-all text-xs bg-gray-50/50 hover:bg-white`}
+                                        />
+                                        {errors.email && <p className="mt-1 text-[10px] text-red-500 font-medium">{errors.email}</p>}
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-[10px] font-semibold text-gray-700 mb-1 uppercase tracking-wider">Password</label>
+                                        <input
+                                            type="password"
+                                            name="password"
+                                            value={formData.password}
+                                            onChange={handleChange}
+                                            placeholder="••••••••"
+                                            className={`w-full px-3 h-10 rounded-md border ${errors.password ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500' : 'border-gray-200 focus:ring-primary/20 focus:border-primary'} focus:ring-4 outline-none transition-all text-xs bg-gray-50/50 hover:bg-white`}
+                                        />
+                                        {formData.password && (
+                                            <div className="mt-2 p-2 bg-gray-50 rounded-md space-y-0.5">
+                                                <div className="flex items-center gap-2 text-[10px]">
+                                                    <div className={`w-1 h-1 rounded-full ${formData.password.length >= 8 ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                                                    <span className={formData.password.length >= 8 ? 'text-green-600 font-medium' : 'text-gray-500'}>At least 8 characters</span>
+                                                </div>
+                                                <div className="flex items-center gap-2 text-[10px]">
+                                                    <div className={`w-1 h-1 rounded-full ${/[A-Z]/.test(formData.password) ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                                                    <span className={/[A-Z]/.test(formData.password) ? 'text-green-600 font-medium' : 'text-gray-500'}>One uppercase letter</span>
+                                                </div>
+                                                <div className="flex items-center gap-2 text-[10px]">
+                                                    <div className={`w-1 h-1 rounded-full ${/[a-z]/.test(formData.password) ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                                                    <span className={/[a-z]/.test(formData.password) ? 'text-green-600 font-medium' : 'text-gray-500'}>One lowercase letter</span>
+                                                </div>
+                                                <div className="flex items-center gap-2 text-[10px]">
+                                                    <div className={`w-1 h-1 rounded-full ${/[0-9]/.test(formData.password) ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                                                    <span className={/[0-9]/.test(formData.password) ? 'text-green-600 font-medium' : 'text-gray-500'}>One number</span>
+                                                </div>
+                                            </div>
+                                        )}
+                                        {errors.password && <p className="mt-1 text-[10px] text-red-500 font-medium">{errors.password}</p>}
+                                    </div>
+
                                     <button
                                         type="button"
-                                        onClick={handleBack}
-                                        className="flex-1 bg-gray-100 text-gray-700 py-2 rounded-xl font-medium hover:bg-gray-200 transition-all flex items-center justify-center gap-1.5 text-sm"
+                                        onClick={handleNext}
+                                        className="w-full bg-primary text-white h-10 rounded-md font-semibold hover:bg-primary/95 transition-all flex items-center justify-center gap-2 mt-4 text-xs shadow-lg shadow-primary/10"
                                     >
-                                        <FiArrowLeft /> Back
+                                        Continue <FiArrowRight />
                                     </button>
-                                    <button
-                                        type="submit"
-                                        disabled={loading}
-                                        className="flex-[2] bg-primary text-white py-2 rounded-xl font-medium hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 text-sm"
-                                    >
-                                        {loading ? 'Sending OTP...' : 'Send OTP & Signup'}
-                                    </button>
-                                </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </form>
+                                </motion.div>
+                            ) : (
+                                <motion.div
+                                    key="step2"
+                                    initial={{ opacity: 0, x: 10 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    exit={{ opacity: 0, x: 10 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="space-y-3"
+                                >
+                                    <AnimatedDropdown
+                                        label="Profession"
+                                        options={professionOptions}
+                                        value={formData.profession}
+                                        onChange={(val) => setFormData({ ...formData, profession: val })}
+                                        placeholder="What's your role?"
+                                    />
 
-                <div className="mt-4 text-center text-xs text-gray-500">
-                    <p>Already have an account? <Link to="/login" className="text-primary font-semibold hover:underline">Sign in</Link></p>
+                                    <AnimatedDropdown
+                                        label="Experience Level"
+                                        options={experienceOptions}
+                                        value={formData.experience}
+                                        onChange={(val) => setFormData({ ...formData, experience: val })}
+                                        placeholder="How long building?"
+                                    />
+
+                                    <AnimatedDropdown
+                                        label="Primary Goal"
+                                        options={goalOptions}
+                                        value={formData.goal}
+                                        onChange={(val) => setFormData({ ...formData, goal: val })}
+                                        placeholder="What brings you here?"
+                                    />
+
+                                    <div className="flex gap-2 pt-3">
+                                        <button
+                                            type="button"
+                                            onClick={handleBack}
+                                            className="flex-1 bg-gray-100 text-gray-700 h-10 rounded-md font-semibold hover:bg-gray-200 transition-all flex items-center justify-center gap-1 text-xs"
+                                        >
+                                            <FiArrowLeft /> Back
+                                        </button>
+                                        <button
+                                            type="submit"
+                                            disabled={loading}
+                                            className="flex-[2] bg-primary text-white h-10 rounded-md font-semibold hover:bg-primary/95 transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-xs shadow-lg shadow-primary/10"
+                                        >
+                                            {loading ? (
+                                                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                            ) : (
+                                                <>
+                                                    Signup <FiArrowRight />
+                                                </>
+                                            )}
+                                        </button>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </form>
+
+                    <div className="text-center text-xs text-gray-500 mt-4">
+                        Already have an account?{' '}
+                        <Link to="/login" className="text-primary font-bold hover:underline">
+                            Sign In
+                        </Link>
+                    </div>
                 </div>
             </motion.div>
         </div>

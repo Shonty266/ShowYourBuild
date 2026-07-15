@@ -10,7 +10,10 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Connect to Database
-connectDB();
+connectDB().then(() => {
+    const { migrateSubdomains } = require('./utils/migration');
+    migrateSubdomains();
+});
 
 // Middleware
 // CORS Configuration
@@ -31,8 +34,25 @@ app.use(cors({
         // Allow requests with no origin (like mobile apps or curl requests)
         if (!origin) return callback(null, true);
 
-        // Check against allowed origins or allow Netlify deploy previews
-        if (allowedOrigins.indexOf(origin) !== -1 || origin.endsWith('--show-your-build.netlify.app')) {
+        // Check if origin matches allowed base domains or their subdomains
+        const isAllowed = allowedOrigins.some(allowedOrigin => {
+            if (origin === allowedOrigin) return true;
+            try {
+                const originUrl = new URL(origin);
+                const allowedUrl = new URL(allowedOrigin);
+                // Match subdomains (e.g. subdomain.localhost or subdomain.showyourbuild.aryanh.online)
+                if (originUrl.hostname.endsWith('.' + allowedUrl.hostname) && 
+                    originUrl.port === allowedUrl.port && 
+                    originUrl.protocol === allowedUrl.protocol) {
+                    return true;
+                }
+            } catch (e) {
+                return false;
+            }
+            return false;
+        });
+
+        if (isAllowed || origin.endsWith('--show-your-build.netlify.app')) {
             return callback(null, true);
         }
 

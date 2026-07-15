@@ -113,7 +113,7 @@ const ShareModal = ({ isOpen, onClose, shareUrl, title }) => {
         <div className={`fixed inset-0 z-[999] bg-black/60 backdrop-blur-sm flex items-end md:items-center justify-center ${backdropAnimation} duration-200`}>
             <div
                 ref={modalRef}
-                className={`bg-white w-full md:w-[500px] rounded-t-2xl md:rounded-xl shadow-2xl p-4 ${modalAnimation} duration-300`}
+                className={`bg-white w-full md:w-[500px] rounded-t-md md:rounded-md shadow-2xl p-4 ${modalAnimation} duration-300`}
             >
                 {/* Header */}
                 <div className="flex items-center justify-between mb-4">
@@ -145,13 +145,13 @@ const ShareModal = ({ isOpen, onClose, shareUrl, title }) => {
                 </div>
 
                 {/* Copy Link Section */}
-                <div className="bg-gray-50 rounded-xl p-4 flex items-center gap-3 border border-gray-100">
+                <div className="bg-gray-50 rounded-md p-4 flex items-center gap-3 border border-gray-100">
                     <div className="flex-1 overflow-hidden">
                         <p className="text-sm text-gray-500 truncate">{shareUrl}</p>
                     </div>
                     <button
                         onClick={handleCopy}
-                        className="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center gap-2 shadow-sm whitespace-nowrap"
+                        className="px-4 py-2 bg-white border border-gray-200 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center gap-2 whitespace-nowrap"
                     >
                         <FiCopy /> Copy
                     </button>

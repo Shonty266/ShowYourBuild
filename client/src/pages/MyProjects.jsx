@@ -137,7 +137,7 @@ const MyProjects = () => {
                     action={
                         <Link
                             to="/create-project"
-                            className="hidden sm:flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-xl text-sm font-medium hover:opacity-90 transition-all shadow-md hover:shadow-lg"
+                            className="hidden sm:flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 transition-all"
                         >
                             <FiPlus size={16} />
                             <span>New Project</span>
@@ -177,7 +177,7 @@ const MyProjects = () => {
                         </p>
                         <Link
                             to="/create-project"
-                            className="inline-flex items-center gap-2 bg-primary text-white px-4 py-3 rounded-xl font-medium hover:opacity-90 transition-all shadow-lg shadow-primary/20 hover:-translate-y-0.5"
+                            className="inline-flex items-center gap-2 bg-primary text-white px-4 py-3 rounded-md font-medium hover:opacity-90 transition-all hover:-translate-y-0.5"
                         >
                             <FiPlus size={20} />
                             <span>Create Your First Project</span>

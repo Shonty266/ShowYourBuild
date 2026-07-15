@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const passport = require('passport');
-const { register, login, getMe, getUserById, getUserByUsername, logout, updateProfile, googleLogin, githubLogin, verifyOtp, resendOtp, getAllUsers, deleteUser, searchUsers, toggleFollow, checkUsernameAvailability } = require('../controllers/authController');
+const { register, login, getMe, getUserById, getUserByUsername, logout, updateProfile, googleLogin, githubLogin, verifyOtp, resendOtp, getAllUsers, deleteUser, searchUsers, toggleFollow, checkUsernameAvailability, getUserBySubdomain, checkSubdomainAvailability } = require('../controllers/authController');
 const { protect, checkAuth, admin } = require('../middleware/authMiddleware');
 const upload = require('../utils/uploadConfig');
 
@@ -12,9 +12,11 @@ router.post('/login', login);
 router.get('/me', checkAuth, getMe);
 router.get('/users', protect, admin, getAllUsers);
 router.get('/check-username/:username', checkUsernameAvailability);
+router.get('/check-subdomain/:subdomain', checkSubdomainAvailability);
 router.delete('/users/:id', protect, admin, deleteUser);
 router.get('/user/:id', getUserById);
 router.get('/user/username/:username', getUserByUsername);
+router.get('/user/subdomain/:subdomain', getUserBySubdomain);
 router.post('/user/:id/follow', protect, toggleFollow);
 router.get('/search', protect, searchUsers);
 router.post('/logout', logout);

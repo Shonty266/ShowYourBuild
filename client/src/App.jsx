@@ -22,6 +22,7 @@ import Navbar from './components/Navbar'
 import Toast from './components/Toast'
 import Loader from './components/Loader'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { getSubdomain } from './utils/subdomain'
 import './App.css'
 
 import Breadcrumbs from './components/Breadcrumbs'
@@ -89,6 +90,9 @@ const DefaultSEO = () => {
 
   // Only render SEO for known static routes or generic fallback
   // Dynamic routes (ProjectDetails, PublicProfile) will render their own SEO component
+  if (getSubdomain()) {
+    return null;
+  }
   if (!path.match(/^\/explore\/[^/]+$/) && !path.match(/^\/profile\/[^/]+$/)) {
     return <SEO title={title} description={description} />;
   }
@@ -140,7 +144,7 @@ function App() {
           <Navbar />
           <Breadcrumbs />
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={getSubdomain() ? <PublicProfile /> : <Home />} />
             <Route path="/explore" element={<Explore />} />
 
             <Route

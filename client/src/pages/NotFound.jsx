@@ -27,7 +27,7 @@ const NotFound = () => {
 
             <Link
                 to="/"
-                className="flex items-center gap-2 bg-primary text-white px-4 py-3 rounded-xl font-medium hover:bg-primary/90 transition-transform hover:scale-105 shadow-lg shadow-primary/20"
+                className="flex items-center gap-2 bg-primary text-white px-4 py-3 rounded-md font-medium hover:bg-primary/90 transition-colors"
             >
                 <FiHome size={20} />
                 <span>Back to Home</span>

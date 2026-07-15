@@ -1,7 +1,7 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiGithub, FiLinkedin, FiTwitter, FiYoutube, FiInstagram, FiUserPlus } from 'react-icons/fi';
+import { FiGithub, FiLinkedin, FiTwitter, FiYoutube, FiInstagram, FiUserPlus, FiClock, FiHeart, FiExternalLink } from 'react-icons/fi';
 import { SiBehance, SiDribbble } from 'react-icons/si';
 import { Link } from 'react-router-dom';
 import Loader from '../components/Loader';
@@ -68,6 +68,18 @@ const Home = () => {
 
         return 0;
     });
+
+    const formatTimeAgo = (dateString) => {
+        const date = new Date(dateString);
+        const now = new Date();
+        const seconds = Math.floor((now - date) / 1000);
+
+        if (seconds < 60) return 'Just now';
+        if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+        if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+        if (seconds < 604800) return `${Math.floor(seconds / 86400)}d ago`;
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    };
 
     if (loading) return <Loader />;
 
@@ -203,6 +215,147 @@ const Home = () => {
                 </div>
             </div>
 
+            {/* Featured Builds Section */}
+            <div className="py-12 bg-gray-50/50 border-y border-gray-100">
+                <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4">
+                    <div className="text-center mb-12">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-4">
+                            Showcase
+                        </div>
+                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">
+                            Trending <span className="text-primary italic font-serif">Builds.</span>
+                        </h2>
+                        <p className="text-gray-500 text-lg max-w-2xl mx-auto font-medium">
+                            Explore some of the most liked and recently shared projects from creators in our community.
+                        </p>
+                    </div>
+
+                    {projects.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                            {filteredProjects.slice(0, 3).map((project) => {
+                                return (
+                                    <motion.div
+                                        key={project._id}
+                                        initial={{ opacity: 0, y: 20 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true }}
+                                        className="group bg-white rounded-md overflow-hidden shadow-sm border border-gray-200 hover:shadow-lg transition-all duration-300 flex flex-col h-full"
+                                    >
+                                        <Link to={`/explore`} className="flex flex-col h-full">
+                                            {/* Image */}
+                                            <div className="relative overflow-hidden bg-gray-100 w-full aspect-video">
+                                                {project.images && project.images.length > 0 ? (
+                                                    <img
+                                                        src={project.images[0]}
+                                                        alt={project.title}
+                                                        loading="lazy"
+                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                    />
+                                                ) : (
+                                                    <div className="w-full h-full bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 flex items-center justify-center">
+                                                        <span className="text-4xl font-bold text-gray-300">
+                                                            {project.title.charAt(0).toUpperCase()}
+                                                        </span>
+                                                    </div>
+                                                )}
+
+                                                {/* Type Badge */}
+                                                <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+                                                    {project.type && (
+                                                        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm w-fit">
+                                                            {project.type}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            {/* Content */}
+                                            <div className="p-4 flex-1 flex flex-col">
+                                                {/* Author and Time */}
+                                                <div className="flex items-center gap-2 mb-2">
+                                                    <img
+                                                        src={project.user?.avatar || `https://ui-avatars.com/api/?name=${project.user?.username || 'User'}&background=random`}
+                                                        alt={project.user?.username}
+                                                        className="w-6 h-6 rounded-full object-cover ring-1 ring-gray-100"
+                                                    />
+                                                    <span className="font-medium text-sm text-gray-900">{project.user?.username || 'developer'}</span>
+                                                    <span className="text-xs text-gray-400">•</span>
+                                                    <span className="text-xs text-gray-400 flex items-center gap-1">
+                                                        <FiClock size={12} />
+                                                        {formatTimeAgo(project.createdAt)}
+                                                    </span>
+                                                </div>
+
+                                                {/* Title */}
+                                                <h3 className="font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                                                    {project.title}
+                                                </h3>
+
+                                                {/* Description */}
+                                                <p className="text-sm text-gray-600 line-clamp-2 mb-4 flex-1">
+                                                    {project.description}
+                                                </p>
+
+                                                {/* Tech Stack & Tags */}
+                                                <div className="mt-auto mb-5 space-y-2.5">
+                                                    {project.skills && project.skills.length > 0 && (
+                                                        <div className="flex items-start gap-2">
+                                                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pt-1 shrink-0">Skills</span>
+                                                            <div className="flex flex-wrap gap-1.5">
+                                                                {project.skills.slice(0, 3).map((skill, i) => (
+                                                                    <span key={i} className="px-2 py-0.5 bg-primary text-white text-xs font-medium rounded-md">
+                                                                        {skill}
+                                                                    </span>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                {/* Footer Stats */}
+                                                <div className="flex items-center gap-4 pt-3 border-t border-gray-100 mt-auto">
+                                                    <div className="flex items-center gap-1.5 text-gray-400">
+                                                        <FiHeart size={14} />
+                                                        <span className="text-xs font-medium">{project.likes?.length || 0}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-gray-400 ml-auto">
+                                                        <span className="text-xs font-bold text-primary group-hover:underline flex items-center gap-1">
+                                                            View Details
+                                                            <FiExternalLink size={12} />
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </Link>
+                                    </motion.div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="text-center py-12 bg-white rounded-md border border-gray-200 p-8 max-w-md mx-auto shadow-sm">
+                            <p className="text-gray-500 text-sm mb-4">No projects have been shared yet. Be the first to showcase your proof of work!</p>
+                            <Link to="/create-project" className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm font-semibold rounded-md hover:bg-primary/95 transition-all">
+                                Share Your Build
+                            </Link>
+                        </div>
+                    )}
+
+                    {projects.length > 0 && (
+                        <div className="text-center">
+                            <Link
+                                to="/explore"
+                                className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-gray-300 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:text-black transition-all shadow-sm"
+                            >
+                                Explore All Projects
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                </svg>
+                            </Link>
+                        </div>
+                    )}
+                </div>
+            </div>
+
             {/* Platform Highlights Section - Redesigned */}
             <div className="py-10 bg-gray-50/50 border-y border-gray-100 relative overflow-hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-4 lg:px-4">
@@ -226,8 +379,8 @@ const Home = () => {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 {[
                                     {
-                                        title: 'Smart Profile', desc: 'Auto-formatted headers & layouts.', icon: (
-                                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                                        title: 'Vanity Subdomains', desc: 'Get your own custom URL like name.showyourbuild.online.', icon: (
+                                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" /></svg>
                                         )
                                     },
                                     {

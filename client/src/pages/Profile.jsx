@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { Link, useNavigate, Navigate } from 'react-router-dom';
+import { getSubdomainUrl } from '../utils/subdomain';
 import { FiEdit2, FiTwitter, FiLinkedin, FiGithub, FiGlobe, FiX, FiLayers, FiPlus, FiBriefcase, FiCalendar, FiUploadCloud, FiShare2, FiUser, FiUsers, FiUserPlus, FiYoutube, FiInstagram, FiCheckCircle } from 'react-icons/fi';
 import { SiBehance, SiDribbble } from 'react-icons/si';
 import toast from 'react-hot-toast';
@@ -71,6 +72,7 @@ const Profile = () => {
     const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
     const [followModalType, setFollowModalType] = useState('followers');
     const [isCheckingUsername, setIsCheckingUsername] = useState(false);
+    const [isCheckingSubdomain, setIsCheckingSubdomain] = useState(false);
 
     const getImageUrl = (path) => {
         if (!path) return `https://ui-avatars.com/api/?name=${user?.username || 'User'}&background=random`;
@@ -105,6 +107,7 @@ const Profile = () => {
     });
     const [formData, setFormData] = useState({
         username: user?.username || '',
+        subdomain: user?.subdomain || '',
         bio: user?.bio || '',
         avatar: user?.avatar || '',
         profession: user?.profession || '',
@@ -145,6 +148,7 @@ const Profile = () => {
             // Reset form data logic...
             setFormData({
                 username: user.username || '',
+                subdomain: user.subdomain || '',
                 bio: user.bio || '',
                 avatar: user.avatar || '',
                 profession: user.profession || '',
@@ -201,7 +205,54 @@ const Profile = () => {
         }, 500);
 
         return () => clearTimeout(timeoutId);
-    }, [formData.username, user?.username, isEditing]);
+    }, [formData.username, isEditing, user]);
+
+    useEffect(() => {
+        const checkSubdomain = async () => {
+            if (!formData.subdomain || (user && formData.subdomain.toLowerCase() === user.subdomain?.toLowerCase())) {
+                setErrors(prev => ({ ...prev, subdomain: '' }));
+                return;
+            }
+
+            const cleanSub = formData.subdomain
+                .toLowerCase()
+                .replace(/[^a-z0-9-]/g, '')
+                .replace(/-+/g, '-')
+                .replace(/^-+|-+$/g, '');
+
+            if (formData.subdomain.length < 3) {
+                setErrors(prev => ({ ...prev, subdomain: 'Subdomain must be at least 3 characters' }));
+                return;
+            }
+
+            if (cleanSub !== formData.subdomain.toLowerCase()) {
+                setErrors(prev => ({ ...prev, subdomain: 'Subdomain can only contain lowercase letters, numbers, and hyphens' }));
+                return;
+            }
+
+            setIsCheckingSubdomain(true);
+            try {
+                const { data } = await axios.get(`/auth/check-subdomain/${formData.subdomain}`);
+                if (!data.available) {
+                    setErrors(prev => ({ ...prev, subdomain: data.message || 'Subdomain is already taken' }));
+                } else {
+                    setErrors(prev => ({ ...prev, subdomain: '' }));
+                }
+            } catch (error) {
+                console.error('Error checking subdomain:', error);
+            } finally {
+                setIsCheckingSubdomain(false);
+            }
+        };
+
+        const timeoutId = setTimeout(() => {
+            if (isEditing && formData.subdomain) {
+                checkSubdomain();
+            }
+        }, 500);
+
+        return () => clearTimeout(timeoutId);
+    }, [formData.subdomain, isEditing, user]);
 
     const fetchAdminUsers = async () => {
         try {
@@ -324,6 +375,15 @@ const Profile = () => {
             case 'username':
                 if (!value.trim()) error = 'Username is required';
                 break;
+            case 'subdomain':
+                if (!value.trim()) {
+                    error = 'Subdomain is required';
+                } else if (value.trim().length < 3) {
+                    error = 'Subdomain must be at least 3 characters';
+                } else if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(value)) {
+                    error = 'Subdomain can only contain lowercase letters, numbers, and hyphens (cannot start or end with a hyphen)';
+                }
+                break;
             case 'profession':
                 if (!value) error = 'Profession is required';
                 break;
@@ -357,6 +417,11 @@ const Profile = () => {
             newTouched.username = true;
         }
 
+        if (!formData.subdomain.trim()) {
+            newErrors.subdomain = 'Subdomain is required';
+            newTouched.subdomain = true;
+        }
+
         if (!formData.profession) {
             newErrors.profession = 'Profession is required';
             newTouched.profession = true;
@@ -366,8 +431,17 @@ const Profile = () => {
             newErrors.username = errors.username;
         }
 
+        if (formData.subdomain && errors.subdomain) {
+            newErrors.subdomain = errors.subdomain;
+        }
+
         if (isCheckingUsername) {
             toast.error('Checking username availability...');
+            return;
+        }
+
+        if (isCheckingSubdomain) {
+            toast.error('Checking subdomain availability...');
             return;
         }
 
@@ -383,6 +457,7 @@ const Profile = () => {
         try {
             const data = new FormData();
             data.append('username', formData.username);
+            data.append('subdomain', formData.subdomain);
             data.append('bio', formData.bio);
             data.append('profession', formData.profession);
             data.append('socialLinks', JSON.stringify({
@@ -551,7 +626,7 @@ const Profile = () => {
                                                     href={user.socialLinks[key]}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="p-2.5 rounded-xl transition-all border text-gray-600 bg-gray-50 hover:bg-primary hover:text-white border-gray-200 hover:border-transparent"
+                                                    className="p-2.5 rounded-md transition-all border text-gray-600 bg-gray-50 hover:bg-primary hover:text-white border-gray-200 hover:border-transparent"
                                                 >
                                                     {icon}
                                                 </a>
@@ -564,13 +639,13 @@ const Profile = () => {
                                     <div className="flex items-center gap-3">
                                         <Link
                                             to={`/profile/${user.username}`}
-                                            className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
+                                            className="flex-1 py-2.5 border border-gray-200 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
                                         >
                                             <FiUser size={16} /> View Public Profile
                                         </Link>
                                         <button
                                             onClick={handleShare}
-                                            className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
+                                            className="px-4 py-2.5 border border-gray-200 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
                                             title="Share Profile"
                                         >
                                             <FiShare2 size={18} />
@@ -578,7 +653,7 @@ const Profile = () => {
                                     </div>
                                     <button
                                         onClick={() => setIsEditing(true)}
-                                        className="w-full py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
+                                        className="w-full py-2.5 border border-gray-200 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-black transition-colors flex items-center justify-center gap-2"
                                     >
                                         <FiEdit2 size={16} /> Edit Profile
                                     </button>
@@ -625,7 +700,7 @@ const Profile = () => {
                             </div>
                             <Link
                                 to="/create-project"
-                                className="inline-flex items-center gap-2 bg-white text-black px-4 py-2 rounded-xl font-medium hover:bg-gray-100 transition-colors shadow-sm"
+                                className="inline-flex items-center gap-2 bg-white text-black px-4 py-2 rounded-md font-medium hover:bg-gray-100 transition-colors border border-gray-200 shadow-sm"
                             >
                                 <FiPlus size={18} /> <span className="hidden sm:inline">New Project</span>
                                 <span className="sm:hidden">New</span>
@@ -633,7 +708,7 @@ const Profile = () => {
                         </div>
 
                         {projectsLoading ? (
-                            <div className="bg-white rounded-xl p-12 text-center border border-gray-100 shadow-sm">
+                            <div className="bg-white rounded-md p-12 text-center border border-gray-100 shadow-sm">
                                 <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                                 <p className="text-gray-500">Loading your projects...</p>
                             </div>
@@ -652,15 +727,15 @@ const Profile = () => {
                                 ))}
                             </div>
                         ) : (
-                            <div className="bg-white rounded-xl border border-gray-200 p-16 text-center shadow-sm">
-                                <div className="w-16 h-16 bg-gray-50 text-gray-400 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+                            <div className="bg-white rounded-md border border-gray-200 p-16 text-center shadow-sm">
+                                <div className="w-16 h-16 bg-gray-50 text-gray-400 rounded-md flex items-center justify-center mx-auto mb-4 border border-gray-100">
                                     <FiLayers size={32} />
                                 </div>
                                 <h3 className="text-xl font-bold text-gray-900 mb-2">No projects yet</h3>
                                 <p className="text-gray-500 max-w-sm mx-auto mb-4">
                                     You haven't posted any projects. Create your first one to start your portfolio!
                                 </p>
-                                <Link to="/create-project" className="inline-block bg-primary text-white px-4 py-2.5 rounded-xl font-medium hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20">
+                                <Link to="/create-project" className="inline-block bg-primary text-white px-4 py-2.5 rounded-md font-medium hover:bg-primary/90 transition-colors">
                                     Create Project
                                 </Link>
                             </div>
@@ -682,7 +757,7 @@ const Profile = () => {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 {network.map((teammate) => (
-                                    <div key={teammate._id} className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all group">
+                                    <div key={teammate._id} className="p-4 rounded-md bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all group">
                                         <div className="flex items-center gap-3">
                                             <img
                                                 src={teammate.avatar || `https://ui-avatars.com/api/?name=${teammate.username}&background=random`}
@@ -711,7 +786,7 @@ const Profile = () => {
                                             </div>
                                             <Link
                                                 to={`/profile/${teammate.username}`}
-                                                className="text-[10px] font-bold text-primary hover:text-white hover:bg-primary border border-primary/20 bg-primary/5 px-2.5 py-1 rounded-xl transition-all flex items-center gap-1"
+                                                className="text-[10px] font-bold text-primary hover:text-white hover:bg-primary border border-primary/20 bg-primary/5 px-2.5 py-1 rounded-md transition-all flex items-center gap-1"
                                             >
                                                 <FiUser size={10} /> View Profile
                                             </Link>
@@ -720,7 +795,7 @@ const Profile = () => {
                                 ))}
 
                                 {network.length === 0 && (
-                                    <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm border-dashed flex flex-col items-center justify-center text-center opacity-60 col-span-full">
+                                    <div className="p-4 rounded-md bg-white border border-gray-100 shadow-sm border-dashed flex flex-col items-center justify-center text-center opacity-60 col-span-full">
                                         <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center mb-3">
                                             <FiUserPlus className="text-gray-400 text-xl" />
                                         </div>
@@ -737,7 +812,7 @@ const Profile = () => {
             {/* Edit Profile Modal */}
             {isEditing && (
                 <div className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 ${isClosing ? 'animate-out fade-out' : 'animate-in fade-in'}`}>
-                    <div className={`bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar ${isClosing ? 'animate-out zoom-out-95' : 'animate-in zoom-in-95'}`}>
+                    <div className={`bg-white rounded-md w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar ${isClosing ? 'animate-out zoom-out-95' : 'animate-in zoom-in-95'}`}>
                         <div className="sticky top-0 bg-white border-b border-gray-100 px-4 py-4 flex justify-between items-center z-10">
                             <h2 className="text-xl font-bold">Edit Profile</h2>
                             <button
@@ -761,7 +836,7 @@ const Profile = () => {
                                     />
                                     <div
                                         {...getRootProps()}
-                                        className={`hidden sm:block w-full sm:flex-1 border-2 rounded-xl p-4 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
+                                        className={`hidden sm:block w-full sm:flex-1 border-2 rounded-md p-4 text-center cursor-pointer transition-colors ${isDragActive ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/50 hover:bg-gray-50'
                                             }`}
                                     >
                                         <input {...getInputProps()} />
@@ -790,7 +865,7 @@ const Profile = () => {
                                             onChange={handleChange}
                                             onBlur={handleBlur}
                                             required
-                                            className={`w-full px-4 py-2.5 rounded-xl border ${touched.username && errors.username ? 'border-red-500' : touched.username && !errors.username && formData.username.toLowerCase() !== user?.username.toLowerCase() ? 'border-green-500' : 'border-gray-300'} bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all`}
+                                            className={`w-full px-4 py-2.5 rounded-md border ${touched.username && errors.username ? 'border-red-500' : touched.username && !errors.username && formData.username.toLowerCase() !== user?.username.toLowerCase() ? 'border-green-500' : 'border-gray-300'} bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all`}
                                             placeholder="Enter your username"
                                         />
                                         {isCheckingUsername && (
@@ -818,12 +893,50 @@ const Profile = () => {
                                         type="email"
                                         value={user?.email || ''}
                                         disabled
-                                        className="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed outline-none transition-all"
+                                        className="w-full px-4 py-2.5 rounded-md border border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed outline-none transition-all"
                                     />
                                 </div>
-                            </div>
+                             </div>
 
-                            <div>
+                             <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Custom Subdomain <span className="text-red-500">*</span>
+                                </label>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        name="subdomain"
+                                        value={formData.subdomain}
+                                        onChange={handleChange}
+                                        onBlur={handleBlur}
+                                        required
+                                        className={`w-full px-4 py-2.5 rounded-md border ${touched.subdomain && errors.subdomain ? 'border-red-500' : touched.subdomain && !errors.subdomain && formData.subdomain.toLowerCase() !== user?.subdomain?.toLowerCase() ? 'border-green-500' : 'border-gray-300'} bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all`}
+                                        placeholder="Enter custom subdomain"
+                                    />
+                                    {isCheckingSubdomain && (
+                                        <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                                            <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                                        </div>
+                                    )}
+                                    {touched.subdomain && !errors.subdomain && formData.subdomain && user && formData.subdomain.toLowerCase() !== user.subdomain?.toLowerCase() && !isCheckingSubdomain && (
+                                        <div className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500">
+                                            <FiCheckCircle size={16} />
+                                        </div>
+                                    )}
+                                </div>
+                                {touched.subdomain && errors.subdomain ? (
+                                    <p className="text-red-500 text-xs mt-1">{errors.subdomain}</p>
+                                ) : (
+                                    <p className="text-gray-500 text-[11px] mt-1">
+                                        Your profile will be hosted at:{' '}
+                                        <span className="font-semibold text-primary">
+                                            {formData.subdomain ? `${formData.subdomain.toLowerCase()}.${window.location.hostname.replace('www.', '')}` : 'yoursubdomain.domain'}
+                                        </span>
+                                    </p>
+                                )}
+                             </div>
+
+                             <div>
                                 <CustomSelect
                                     label="Profession"
                                     name="profession"
@@ -838,9 +951,9 @@ const Profile = () => {
                                 />
                                 {touched.profession && errors.profession && <p className="text-red-500 text-xs mt-1">{errors.profession}</p>}
                                 {touched.profession && !errors.profession}
-                            </div>
+                             </div>
 
-                            <div>
+                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Bio</label>
                                 <textarea
                                     name="bio"
@@ -848,13 +961,13 @@ const Profile = () => {
                                     onChange={handleChange}
                                     rows="3"
                                     maxLength="160"
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none transition-all"
+                                    className="w-full px-4 py-2.5 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none transition-all"
                                     placeholder="Tell us about yourself..."
                                 />
                                 <p className="text-xs text-gray-400 mt-1 text-right">{formData.bio.length}/160</p>
-                            </div>
+                             </div>
 
-                            <div>
+                             <div>
                                 <h3 className="text-sm font-medium text-gray-900 mb-3">Social Links</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {[
@@ -877,29 +990,29 @@ const Profile = () => {
                                                 value={formData.socialLinks[key] || ''}
                                                 onChange={handleChange}
                                                 placeholder={placeholder}
-                                                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+                                                className="w-full pl-10 pr-4 py-2.5 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
                                             />
                                         </div>
                                     ))}
                                 </div>
-                            </div>
+                             </div>
 
-                            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                             <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                                 <button
                                     type="button"
                                     onClick={handleCloseModal}
-                                    className="px-4 py-2.5 rounded-xl font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                                    className="px-4 py-2.5 rounded-md font-medium text-gray-600 hover:bg-gray-100 transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={loading}
-                                    className="bg-primary text-white px-4 py-2.5 rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-lg shadow-primary/20"
+                                    className="bg-primary text-white px-4 py-2.5 rounded-md font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
                                 >
                                     {loading ? 'Saving...' : 'Save Changes'}
                                 </button>
-                            </div>
+                             </div>
                         </form>
                     </div>
                 </div>
@@ -934,15 +1047,15 @@ const Profile = () => {
             <ShareModal
                 isOpen={isShareModalOpen}
                 onClose={() => setIsShareModalOpen(false)}
-                shareUrl={`${window.location.origin}/profile/${user.username}`}
+                shareUrl={user.subdomain ? getSubdomainUrl(user.subdomain) : `${window.location.origin}/profile/${user.username}`}
                 title={`Check out ${user.username}'s profile on ShowYourBuild`}
             />
 
             {/* Follow/Following Modal */}
             {isFollowModalOpen && fullUser && (
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[999] flex items-center justify-center p-4">
-                    <div className="bg-white rounded-xl w-full max-w-sm max-h-[80vh] flex flex-col shadow-2xl animate-in zoom-in-95">
-                        <div className="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-white sticky top-0 rounded-t-xl z-10">
+                    <div className="bg-white rounded-md w-full max-w-sm max-h-[80vh] flex flex-col shadow-2xl animate-in zoom-in-95">
+                        <div className="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-white sticky top-0 rounded-t-md z-10">
                             <h3 className="font-bold text-gray-900 capitalize text-lg">{followModalType}</h3>
                             <button
                                 onClick={() => setIsFollowModalOpen(false)}
@@ -959,7 +1072,7 @@ const Profile = () => {
                             ) : (
                                 <div className="flex flex-col gap-1">
                                     {fullUser[followModalType]?.map(f => (
-                                        <div key={f._id} className="flex items-center justify-between gap-3 p-2 hover:bg-gray-50 rounded-xl transition-colors group">
+                                        <div key={f._id} className="flex items-center justify-between gap-3 p-2 hover:bg-gray-50 rounded-md transition-colors group">
                                             <Link
                                                 to={`/profile/${f.username}`}
                                                 onClick={() => setIsFollowModalOpen(false)}
@@ -978,7 +1091,7 @@ const Profile = () => {
                                             {followModalType === 'following' && (
                                                 <button
                                                     onClick={() => handleUnfollow(f._id)}
-                                                    className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-xl transition-colors flex-shrink-0"
+                                                    className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-md transition-colors flex-shrink-0"
                                                 >
                                                     Unfollow
                                                 </button>
