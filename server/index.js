@@ -29,7 +29,7 @@ const allowedOrigins = [
     'https://show-your-build-server.vercel.app'
 ];
 
-app.use(cors({
+const corsOptions = {
     origin: function (origin, callback) {
         // Allow requests with no origin (like mobile apps or curl requests)
         if (!origin) return callback(null, true);
@@ -41,8 +41,8 @@ app.use(cors({
                 const originUrl = new URL(origin);
                 const allowedUrl = new URL(allowedOrigin);
                 // Match subdomains (e.g. subdomain.localhost or subdomain.showyourbuild.aryanh.online)
-                if (originUrl.hostname.endsWith('.' + allowedUrl.hostname) && 
-                    originUrl.port === allowedUrl.port && 
+                if (originUrl.hostname.endsWith('.' + allowedUrl.hostname) &&
+                    originUrl.port === allowedUrl.port &&
                     originUrl.protocol === allowedUrl.protocol) {
                     return true;
                 }
@@ -52,7 +52,7 @@ app.use(cors({
             return false;
         });
 
-        if (isAllowed || origin.endsWith('--show-your-build.netlify.app')) {
+        if (isAllowed) {
             return callback(null, true);
         }
 
@@ -64,7 +64,13 @@ app.use(cors({
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     exposedHeaders: ['Set-Cookie'],
     optionsSuccessStatus: 200
-}));
+};
+
+// Explicitly handle ALL preflight OPTIONS requests BEFORE any other middleware.
+// This is required on Vercel serverless — without it, OPTIONS requests may not
+// receive the Access-Control-Allow-Origin header and CORS will fail.
+app.options('*', cors(corsOptions));
+app.use(cors(corsOptions));
 
 app.use(express.json());
 
