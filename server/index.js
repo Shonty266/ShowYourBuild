@@ -69,7 +69,7 @@ const corsOptions = {
 // Explicitly handle ALL preflight OPTIONS requests BEFORE any other middleware.
 // This is required on Vercel serverless — without it, OPTIONS requests may not
 // receive the Access-Control-Allow-Origin header and CORS will fail.
-app.options('*', cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 app.use(cors(corsOptions));
 
 app.use(express.json());
