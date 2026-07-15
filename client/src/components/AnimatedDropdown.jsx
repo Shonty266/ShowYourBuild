@@ -28,8 +28,8 @@ const AnimatedDropdown = ({ label, options, value, onChange, placeholder = "Sele
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 className={`w-full px-3 h-10 bg-white border rounded-md flex items-center justify-between transition-all duration-300 ${isOpen
-                    ? 'border-primary ring-2 ring-primary/20 shadow-lg'
-                    : 'border-gray-200 hover:border-gray-300 shadow-sm'
+                    ? 'border-primary ring-2 ring-primary/20'
+                    : 'border-gray-200 hover:border-gray-300'
                     }`}
             >
                 <span className={`text-xs ${selectedOption ? 'text-gray-900 font-medium' : 'text-gray-400'}`}>
@@ -41,7 +41,7 @@ const AnimatedDropdown = ({ label, options, value, onChange, placeholder = "Sele
             </button>
 
             <div
-                className={`absolute z-30 w-full mt-1.5 bg-white border border-gray-100 rounded-md shadow-xl overflow-hidden transition-all duration-300 origin-top ${isOpen
+                className={`absolute z-30 w-full mt-1.5 bg-white border border-gray-100 rounded-md overflow-hidden transition-all duration-300 origin-top ${isOpen
                     ? 'opacity-100 scale-100 translate-y-0 visible'
                     : 'opacity-0 scale-95 -translate-y-2 invisible'
                     }`}
