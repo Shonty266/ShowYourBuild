@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FiHeart, FiMessageSquare, FiLayers, FiExternalLink } from 'react-icons/fi';
+import { FiHeart, FiMessageSquare, FiLayers, FiExternalLink, FiCpu, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
@@ -9,6 +9,7 @@ const ProjectCard = ({ project, showAuthor = true }) => {
     const { user } = useAuth();
     const [likes, setLikes] = useState(project.likes || []);
     const [isLiked, setIsLiked] = useState(user && project.likes?.includes(user._id));
+    const [isExpanded, setIsExpanded] = useState(false);
 
     const handleLike = async (e) => {
         e.preventDefault(); // Prevent navigation if clicked on card link
@@ -78,12 +79,19 @@ const ProjectCard = ({ project, showAuthor = true }) => {
                 {/* Gradient Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-60" />
 
-                {/* Floating Badge (Project Type) */}
-                {project.type && (
-                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm z-10">
-                        {project.type}
-                    </div>
-                )}
+                {/* Floating Badges (Project Type & Stage) */}
+                <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
+                    {project.type && (
+                        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-gray-900 shadow-sm">
+                            {project.type}
+                        </div>
+                    )}
+                    {project.stage && (
+                        <div className="bg-primary/95 text-white backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                            {project.stage}
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Content Section */}
@@ -122,9 +130,59 @@ const ProjectCard = ({ project, showAuthor = true }) => {
                     </div>
                 </div>
 
-                <p className="text-gray-500 text-sm leading-relaxed mb-4 line-clamp-2">
-                    {project.description}
-                </p>
+                {project.summary ? (
+                    <div className="mb-4">
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
+                                AI Summary
+                            </span>
+                            <span className="text-[10px] text-gray-400 font-medium">
+                                {isExpanded ? 'Full Build Log' : 'Summary'}
+                            </span>
+                        </div>
+                        <p className={`text-gray-600 text-sm leading-relaxed ${isExpanded ? 'whitespace-pre-wrap' : 'line-clamp-2'}`}>
+                            {isExpanded ? project.description : project.summary}
+                        </p>
+                        <button
+                            type="button"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setIsExpanded(!isExpanded);
+                            }}
+                            className="mt-1 text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 transition-colors"
+                        >
+                            {isExpanded ? (
+                                <>Show summary <FiChevronUp size={12} /></>
+                            ) : (
+                                <>Read full log <FiChevronDown size={12} /></>
+                            )}
+                        </button>
+                    </div>
+                ) : (
+                    <div className="mb-4">
+                        <p className={`text-gray-500 text-sm leading-relaxed ${isExpanded ? 'whitespace-pre-wrap' : 'line-clamp-2'}`}>
+                            {project.description}
+                        </p>
+                        {project.description && project.description.length > 120 && (
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    setIsExpanded(!isExpanded);
+                                }}
+                                className="mt-1 text-xs font-semibold text-gray-500 hover:text-black inline-flex items-center gap-1 transition-colors"
+                            >
+                                {isExpanded ? (
+                                    <>Show less <FiChevronUp size={12} /></>
+                                ) : (
+                                    <>Read more <FiChevronDown size={12} /></>
+                                )}
+                            </button>
+                        )}
+                    </div>
+                )}
 
                 {/* Tags & Skills */}
                 <div className="mt-auto mb-5 space-y-2.5">

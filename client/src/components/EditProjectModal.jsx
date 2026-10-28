@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiX, FiUpload, FiTrash2, FiPlus, FiCpu, FiLoader, FiArrowLeft, FiArrowRight, FiUsers, FiSearch, FiBriefcase, FiCheck } from 'react-icons/fi';
+import { FiX, FiUpload, FiTrash2, FiPlus, FiCpu, FiLoader, FiArrowLeft, FiArrowRight, FiUsers, FiSearch, FiBriefcase, FiCheck, FiRefreshCw } from 'react-icons/fi';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useDropzone } from 'react-dropzone';
@@ -12,11 +12,13 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
     const [formData, setFormData] = useState({
         title: project.title || '',
         description: project.description || '',
+        summary: project.summary || '',
         tags: project.tags || [],
         skills: project.skills || [],
         liveLink: project.liveLink || '',
         githubLink: project.githubLink || '',
         type: project.type || 'Other',
+        stage: project.stage || 'MVP',
         teammates: project.teammates || []
     });
     const [teammateSearch, setTeammateSearch] = useState('');
@@ -34,6 +36,84 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
     const [showAiPrompt, setShowAiPrompt] = useState(false);
     const [aiPrompt, setAiPrompt] = useState('');
     const [aiLoading, setAiLoading] = useState(false);
+    const [summaryLoading, setSummaryLoading] = useState(false);
+    const [detectLoading, setDetectLoading] = useState(false);
+
+    const handleAutoDetect = async () => {
+        if (!formData.description.trim() && !formData.title.trim()) {
+            toast.error('Please enter a project title or description first');
+            return;
+        }
+        setDetectLoading(true);
+        try {
+            const { data } = await axios.post('/api/ai/extract-metadata', {
+                title: formData.title,
+                description: formData.description
+            }, { withCredentials: true });
+
+            setFormData(prev => {
+                const existingSkills = new Set(prev.skills.map(s => s.toLowerCase()));
+                const mergedSkills = [...prev.skills];
+                (data.skills || []).forEach(s => {
+                    if (!existingSkills.has(s.toLowerCase())) {
+                        existingSkills.add(s.toLowerCase());
+                        mergedSkills.push(s);
+                    }
+                });
+
+                const existingTags = new Set(prev.tags.map(t => t.toLowerCase()));
+                const mergedTags = [...prev.tags];
+                (data.tags || []).forEach(t => {
+                    if (!existingTags.has(t.toLowerCase())) {
+                        existingTags.add(t.toLowerCase());
+                        mergedTags.push(t);
+                    }
+                });
+
+                return {
+                    ...prev,
+                    skills: mergedSkills,
+                    tags: mergedTags,
+                    type: data.type || prev.type || 'Other',
+                    stage: data.stage || prev.stage || 'MVP'
+                };
+            });
+
+            setErrors(prev => ({
+                ...prev,
+                skills: null,
+                tags: null,
+                type: null
+            }));
+
+            toast.success('Tech stack, category & tags auto-detected!');
+        } catch (error) {
+            console.error('Auto-detection error:', error);
+            toast.error(error.response?.data?.message || 'Failed to auto-detect metadata');
+        } finally {
+            setDetectLoading(false);
+        }
+    };
+
+    const handleGenerateSummary = async () => {
+        if (!formData.description.trim()) {
+            toast.error('Please enter a description first');
+            return;
+        }
+        setSummaryLoading(true);
+        try {
+            const res = await axios.post('/api/projects/generate-summary', { prompt: formData.description }, {
+                withCredentials: true
+            });
+            setFormData(prev => ({ ...prev, summary: res.data.summary }));
+            toast.success('2-sentence summary generated!');
+        } catch (error) {
+            console.error('AI Summary Error:', error);
+            toast.error(error.response?.data?.message || 'Failed to generate summary');
+        } finally {
+            setSummaryLoading(false);
+        }
+    };
 
     const SUGGESTED_TAGS = [
         'Web App', 'Mobile App', 'AI/ML', 'SaaS', 'E-commerce',
@@ -293,11 +373,13 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
         const data = new FormData();
         data.append('title', formData.title);
         data.append('description', formData.description);
+        data.append('summary', formData.summary || '');
         data.append('tags', JSON.stringify(formData.tags));
         data.append('skills', JSON.stringify(formData.skills));
         data.append('liveLink', formData.liveLink);
         data.append('githubLink', formData.githubLink);
         data.append('type', formData.type);
+        data.append('stage', formData.stage || 'MVP');
         data.append('teammates', JSON.stringify(formData.teammates.map(t => ({
             user: t.user?._id || t.user,
             role: t.role
@@ -424,23 +506,81 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                                 placeholder="Enter description..."
                             />
                             {touched.description && errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
+
+                            {/* AI Summary Preview & Generate */}
+                            <div className="mt-3 p-3 bg-gray-50 rounded-md border border-gray-200">
+                                <div className="flex items-center justify-between gap-2 mb-1.5">
+                                    <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-800">
+                                        <div className="w-1 h-3 bg-primary rounded-full"></div>
+                                        <span>AI Build Summary</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleGenerateSummary}
+                                        disabled={summaryLoading || !formData.description.trim()}
+                                        className="text-[11px] font-medium px-2 py-1 rounded bg-white border border-gray-200 text-gray-700 hover:text-black hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 transition-all"
+                                    >
+                                        <FiRefreshCw size={11} className={summaryLoading ? "animate-spin text-primary" : "text-primary"} />
+                                        {summaryLoading ? 'Summarizing...' : formData.summary ? 'Regenerate Summary' : 'Auto-Summarize'}
+                                    </button>
+                                </div>
+                                <textarea
+                                    name="summary"
+                                    rows="2"
+                                    value={formData.summary}
+                                    onChange={handleChange}
+                                    placeholder="2-sentence summary..."
+                                    className="w-full text-xs px-3 py-1.5 rounded border border-gray-200 bg-white focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all resize-none text-gray-700 placeholder:text-gray-400"
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    <div>
-                        <CustomSelect
-                            label="Project Sector"
-                            name="type"
-                            value={formData.type}
-                            options={['Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Design', 'Graphic Design', 'UI/UX Design', 'Illustration', 'Animation', 'Game Development', 'Software', 'Hardware', 'AI/ML', 'Robotics', 'IoT', 'Architecture', 'Interior Design', 'Fashion', 'Art', 'Photography', 'Videography', 'Music', 'Writing', 'Marketing', 'Content Creation', 'Branding', 'Culinary', 'Lifestyle', 'Engineering', 'Crafts', 'Other']}
-                            onChange={(e) => {
-                                handleChange(e);
-                                setTouched(prev => ({ ...prev, type: true }));
-                            }}
-                            required
-                            error={touched.type && errors.type}
-                        />
-                        {touched.type && errors.type && <p className="text-red-500 text-xs mt-1">{errors.type}</p>}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <CustomSelect
+                                label="Project Sector"
+                                name="type"
+                                value={formData.type}
+                                options={['Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Design', 'Graphic Design', 'UI/UX Design', 'Illustration', 'Animation', 'Game Development', 'Software', 'Hardware', 'AI/ML', 'Robotics', 'IoT', 'Architecture', 'Interior Design', 'Fashion', 'Art', 'Photography', 'Videography', 'Music', 'Writing', 'Marketing', 'Content Creation', 'Branding', 'Culinary', 'Lifestyle', 'Engineering', 'Crafts', 'Other']}
+                                onChange={(e) => {
+                                    handleChange(e);
+                                    setTouched(prev => ({ ...prev, type: true }));
+                                }}
+                                required
+                                error={touched.type && errors.type}
+                            />
+                            {touched.type && errors.type && <p className="text-red-500 text-xs mt-1">{errors.type}</p>}
+                        </div>
+                        <div>
+                            <CustomSelect
+                                label="Project Stage"
+                                name="stage"
+                                value={formData.stage || 'MVP'}
+                                options={['Prototype', 'MVP', 'Beta', 'Production']}
+                                onChange={(e) => {
+                                    setFormData(prev => ({ ...prev, stage: e.target.value }));
+                                }}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Tags & Skills Header with Auto-Detect */}
+                    <div className="flex items-center justify-between pb-1 border-b border-gray-100 mt-2">
+                        <div className="flex items-center gap-2">
+                            <div className="w-1 h-3.5 bg-primary rounded-full"></div>
+                            <span className="text-sm font-semibold text-gray-900">Tech Stack & Tags</span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleAutoDetect}
+                            disabled={detectLoading || (!formData.description.trim() && !formData.title.trim())}
+                            className="text-xs font-semibold px-2.5 py-1 rounded-md border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 hover:text-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all shadow-xs"
+                            title="AI automatically detects your tech stack, tags, category, and stage from description"
+                        >
+                            <FiRefreshCw size={11} className={detectLoading ? "animate-spin text-primary" : "text-primary"} />
+                            {detectLoading ? 'Detecting Stack...' : 'Auto-Detect Stack & Tags'}
+                        </button>
                     </div>
 
                     {/* Tags & Skills */}
@@ -775,16 +915,18 @@ const EditProjectModal = ({ project, onClose, onUpdate }) => {
                         <button
                             type="button"
                             onClick={handleCloseModal}
-                            className="px-4 py-2 rounded-md font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                            disabled={loading}
+                            className="px-4 py-2 rounded-md font-medium text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="bg-primary text-white px-4 py-2 rounded-md font-medium hover:opacity-90 transition-all disabled:opacity-50"
+                            className="bg-primary text-white px-4 py-2 rounded-md font-medium hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                         >
-                            {loading ? 'Saving...' : 'Save Changes'}
+                            {loading && <FiLoader className="animate-spin text-sm" />}
+                            {loading ? 'Editing...' : 'Save Changes'}
                         </button>
                     </div>
                 </form>

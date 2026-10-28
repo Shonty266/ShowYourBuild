@@ -21,6 +21,11 @@ const projectSchema = new mongoose.Schema({
         enum: ['Finance', 'Productivity', 'Education', 'Health', 'Entertainment', 'Social', 'E-commerce', 'Developer Tools', 'Design', 'Marketing', 'Content Creation', 'Architecture', 'Interior Design', 'Hardware', 'Software', 'Writing', 'Art', 'Photography', 'Videography', 'Fashion', 'Music', 'Culinary', 'Lifestyle', 'Engineering', 'Other'],
         default: 'Other'
     },
+    stage: {
+        type: String,
+        enum: ['Prototype', 'MVP', 'Beta', 'Production'],
+        default: 'MVP'
+    },
     tags: [{
         type: String,
         trim: true
@@ -79,6 +84,16 @@ const projectSchema = new mongoose.Schema({
     views: {
         type: Number,
         default: 0
+    },
+    summary: {
+        type: String,
+        trim: true,
+        default: null 
+    },
+    embedding: {
+        type: [Number],
+        default: [],
+        select: false // Only fetched when computing recommendations
     },
     teammates: [{
         user: {

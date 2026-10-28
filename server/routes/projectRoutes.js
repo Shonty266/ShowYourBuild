@@ -18,7 +18,8 @@ router.delete('/:id', protect, require('../controllers/projectController').delet
 router.put('/:id/teammates/respond', protect, require('../controllers/projectController').respondToCollaboration);
 router.post('/:id/comment', protect, require('../controllers/projectController').addComment);
 router.get('/:id/recommendations', getRecommendations);
-
+router.put('/:id/summary', protect, require('../controllers/projectController').regenerateSummary);
+router.post('/generate-summary', protect, require('../controllers/aiController').generateSummary);
 router.post('/:id/view', require('../controllers/projectController').incrementView);
 router.get('/:id', require('../controllers/projectController').getProjectById);
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { FiGithub, FiExternalLink, FiHeart, FiShare2, FiUser, FiUsers, FiCalendar, FiTag, FiEdit2, FiTrash2, FiLinkedin, FiTwitter, FiGlobe, FiEye, FiLayers, FiChevronLeft, FiChevronRight, FiYoutube, FiInstagram, FiBookmark, FiCornerDownRight } from 'react-icons/fi';
+import { FiGithub, FiExternalLink, FiHeart, FiShare2, FiUser, FiUsers, FiCalendar, FiTag, FiEdit2, FiTrash2, FiLinkedin, FiTwitter, FiGlobe, FiEye, FiLayers, FiChevronLeft, FiChevronRight, FiYoutube, FiInstagram, FiBookmark, FiCornerDownRight, FiCpu, FiRefreshCw } from 'react-icons/fi';
 import { SiBehance, SiDribbble } from 'react-icons/si';
 import toast from 'react-hot-toast';
 import Loader from '../components/Loader';
@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import PageHeader from '../components/PageHeader';
 import ShareModal from '../components/ShareModal';
 import SEO from '../components/SEO';
+import ProjectCard from '../components/ProjectCard';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const ProjectDetailsSkeleton = () => (
@@ -95,6 +96,7 @@ const ProjectDetailsSkeleton = () => (
 const ProjectDetails = () => {
     const { id } = useParams();
     const [project, setProject] = useState(null);
+    const [recommendations, setRecommendations] = useState([]);
     const [loading, setLoading] = useState(true);
     const [activeImage, setActiveImage] = useState(0);
     const [isEditing, setIsEditing] = useState(false);
@@ -118,6 +120,21 @@ const ProjectDetails = () => {
 
     const [direction, setDirection] = useState(0);
     const hasViewedRef = useRef(false);
+    const [summaryLoading, setSummaryLoading] = useState(false);
+
+    const handleRegenerateSummary = async () => {
+        setSummaryLoading(true);
+        try {
+            const { data } = await axios.put(`/api/projects/${project._id}/summary`);
+            setProject(prev => ({ ...prev, summary: data.summary }));
+            toast.success('AI summary updated successfully!');
+        } catch (error) {
+            console.error('Failed to update summary:', error);
+            toast.error(error.response?.data?.message || 'Failed to regenerate summary');
+        } finally {
+            setSummaryLoading(false);
+        }
+    };
 
     const slideVariants = {
         enter: (direction) => ({
@@ -169,6 +186,14 @@ const ProjectDetails = () => {
                 }
                 if (user && user.bookmarks?.includes(data._id)) {
                     setBookmarked(true);
+                }
+
+                // Fetch hybrid similar builds
+                try {
+                    const recRes = await axios.get(`/api/projects/${id}/recommendations`);
+                    setRecommendations(recRes.data || []);
+                } catch (recErr) {
+                    console.warn('Failed to load similar builds:', recErr);
                 }
             } catch (error) {
                 console.error('Error fetching project:', error);
@@ -351,9 +376,16 @@ const ProjectDetails = () => {
                         <div className="flex-1">
                             <h1 className="text-2xl font-bold text-gray-900 mb-2">{project.title}</h1>
                             <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
-                                <span className="flex items-center gap-1 bg-primary/5 text-primary px-2 py-1 rounded font-semibold">
-                                    <FiTag className="w-3 h-3" /> {project.type}
-                                </span>
+                                {project.type && (
+                                    <span className="flex items-center gap-1 bg-primary/5 text-primary px-2 py-1 rounded font-semibold">
+                                        <FiTag className="w-3 h-3" /> {project.type}
+                                    </span>
+                                )}
+                                {project.stage && (
+                                    <span className="flex items-center gap-1 bg-gray-100 text-gray-800 px-2 py-1 rounded font-semibold border border-gray-200">
+                                        <FiLayers className="w-3 h-3" /> {project.stage}
+                                    </span>
+                                )}
                                 <span className="flex items-center gap-1">
                                     <FiCalendar className="w-3 h-3" /> {formatCommentDate(project.createdAt)}
                                 </span>
@@ -455,6 +487,44 @@ const ProjectDetails = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="md:col-span-2 space-y-4">
+                            {/* AI Build Summary Card */}
+                            {(project.summary || (user && ((typeof project.user === 'object' && project.user?._id === user._id) || project.user === user._id || user.isAdmin))) && (
+                                <motion.div variants={itemVariants} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 relative overflow-hidden">
+                                    <div className="flex items-center justify-between gap-3 mb-3">
+                                        <div>
+                                            <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                                                <div className="w-1 h-4 bg-primary rounded-full"></div>
+                                                AI Build Summary
+                                            </h3>
+                                            <p className="text-xs text-gray-500 mt-0.5">2-sentence synthesis of what was built & key challenges solved</p>
+                                        </div>
+
+                                        {(user && ((typeof project.user === 'object' && project.user?._id === user._id) || project.user === user._id || user.isAdmin)) && (
+                                            <button
+                                                type="button"
+                                                onClick={handleRegenerateSummary}
+                                                disabled={summaryLoading}
+                                                className="text-xs font-semibold px-3 py-1.5 rounded-md border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 hover:text-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all shadow-xs shrink-0"
+                                                title="Generate or update 2-sentence summary with AI"
+                                            >
+                                                <FiRefreshCw size={12} className={summaryLoading ? "animate-spin text-primary" : "text-primary"} />
+                                                {summaryLoading ? 'Generating...' : project.summary ? 'Regenerate' : 'Generate Summary'}
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    {project.summary ? (
+                                        <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">
+                                            {project.summary}
+                                        </p>
+                                    ) : (
+                                        <div className="text-xs text-gray-500">
+                                            No AI summary available yet. Click "Generate Summary" to create one automatically.
+                                        </div>
+                                    )}
+                                </motion.div>
+                            )}
+
                             <motion.div variants={itemVariants} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
                                 <h3 className="text-base font-bold text-gray-900 mb-2 flex items-center gap-2">
                                     <div className="w-1 h-4 bg-primary rounded-full"></div>
@@ -756,6 +826,30 @@ const ProjectDetails = () => {
                         </div>
                     </div>
                 </div>
+
+                {/* Similar Builds Recommendation Section */}
+                {recommendations && recommendations.length > 0 && (
+                    <motion.div variants={itemVariants} className="mt-8 pt-8 border-t border-gray-100">
+                        <div className="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                                    <div className="w-1 h-5 bg-primary rounded-full"></div>
+                                    Similar Builds You Might Like
+                                </h2>
+                                <p className="text-xs text-gray-500 mt-1">Discovered using hybrid semantic embeddings & tech stack matching</p>
+                            </div>
+                            <span className="text-xs text-gray-400 font-medium">
+                                {recommendations.length} {recommendations.length === 1 ? 'build' : 'builds'}
+                            </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            {recommendations.map(recProject => (
+                                <ProjectCard key={recProject._id} project={recProject} />
+                            ))}
+                        </div>
+                    </motion.div>
+                )}
 
                 {isEditing && (
                     <EditProjectModal

@@ -1,6 +1,8 @@
 const Project = require('../models/Project');
 const User = require('../models/User');
 const Notification = require('../models/Notification');
+const { generateSummaryFromText, generateEmbedding } = require('./aiController');
+const { cosineSimilarity } = require('../utils/vectorUtils');
 
 // @desc    Create a new project
 // @route   POST /api/projects
@@ -10,7 +12,7 @@ const createProject = async (req, res) => {
         if (req.user.isAdmin) {
             return res.status(403).json({ message: 'Admins cannot create projects' });
         }
-        const { title, description, liveLink, githubLink, type, teammates } = req.body;
+        const { title, description, liveLink, githubLink, type, stage, teammates } = req.body;
 
         // Parse tags and skills (they might come as strings if sent via FormData)
         let tags = req.body.tags;
@@ -48,11 +50,34 @@ const createProject = async (req, res) => {
 
         const images = req.files.map(file => file.path);
 
+        let projectSummary = req.body.summary || null;
+        if (!projectSummary && description && description.trim().length >= 100) {
+            try {
+                projectSummary = await generateSummaryFromText(description.trim());
+            } catch (sumErr) {
+                console.warn('Auto-generating summary on publish failed:', sumErr.message);
+            }
+        }
+
+        // Generate semantic vector embedding for recommendations
+        const skillsList = Array.isArray(skills) ? skills : [];
+        const tagsList = Array.isArray(tags) ? tags : [];
+        const embedText = `${title || ''}. ${description || ''}. Tech Stack: ${skillsList.join(', ')}. Tags: ${tagsList.join(', ')}`;
+        let projectEmbedding = [];
+        try {
+            projectEmbedding = await generateEmbedding(embedText);
+        } catch (embedErr) {
+            console.warn('Embedding generation on publish failed:', embedErr.message);
+        }
+
         const project = await Project.create({
             user: req.user._id,
             title,
             description,
+            summary: projectSummary,
+            embedding: projectEmbedding,
             type: type || 'Other',
+            stage: stage || 'MVP',
             tags,
             skills,
             liveLink,
@@ -203,13 +228,19 @@ const updateProject = async (req, res) => {
             return res.status(401).json({ message: 'User not authorized' });
         }
 
-        const { title, description, liveLink, githubLink, type, tags, skills, teammates } = req.body;
+        const { title, description, liveLink, githubLink, type, stage, tags, skills, teammates } = req.body;
 
         project.title = title || project.title;
         project.description = description || project.description;
+        if (req.body.summary !== undefined) {
+            project.summary = req.body.summary;
+        }
         project.liveLink = liveLink || project.liveLink;
         project.githubLink = githubLink || project.githubLink;
         project.type = type || project.type;
+        if (stage) {
+            project.stage = stage;
+        }
 
         if (tags) {
             if (typeof tags === 'string') {
@@ -294,6 +325,18 @@ const updateProject = async (req, res) => {
         }
 
         project.images = finalImages;
+
+        // Re-embed if text fields were updated
+        if (title || description || tags || skills) {
+            try {
+                const skillsList = Array.isArray(project.skills) ? project.skills : [];
+                const tagsList = Array.isArray(project.tags) ? project.tags : [];
+                const embedText = `${project.title}. ${project.description}. Tech Stack: ${skillsList.join(', ')}. Tags: ${tagsList.join(', ')}`;
+                project.embedding = await generateEmbedding(embedText);
+            } catch (embErr) {
+                console.warn('Re-embedding on project update failed:', embErr.message);
+            }
+        }
 
         const updatedProject = await project.save();
         res.json(updatedProject);
@@ -493,8 +536,8 @@ const deleteProject = async (req, res) => {
             return res.status(404).json({ message: 'Project not found' });
         }
 
-        // Check user ownership
-        if (project.user.toString() !== req.user._id.toString()) {
+        // Check user ownership or admin status
+        if (project.user.toString() !== req.user._id.toString() && !req.user.isAdmin) {
             return res.status(401).json({ message: 'User not authorized' });
         }
 
@@ -558,69 +601,94 @@ const addComment = async (req, res) => {
     }
 };
 
-// @desc    Get recommended projects based on current project
+// @desc    Get recommended projects using Hybrid Semantic Vector + Metadata Retrieval
 // @route   GET /api/projects/:id/recommendations
 // @access  Public
 const getRecommendations = async (req, res) => {
     try {
         const { id } = req.params;
-        const currentProject = await Project.findById(id);
+        const currentProject = await Project.findById(id).select('+embedding');
 
         if (!currentProject) {
             return res.status(404).json({ message: 'Project not found' });
         }
 
-        const { tags = [], skills = [], type } = currentProject;
-
-        // Content-based using MongoDB Aggregation
-        const recommendations = await Project.aggregate([
-            {
-                $match: {
-                    _id: { $ne: currentProject._id }, // Exclude current project
-                }
-            },
-            {
-                $addFields: {
-                    // Handle missing arrays by treating them as empty
-                    projectTags: { $ifNull: ["$tags", []] },
-                    projectSkills: { $ifNull: ["$skills", []] }
-                }
-            },
-            {
-                $addFields: {
-                    // Calculate intersection of tags
-                    commonTags: { $setIntersection: ["$projectTags", tags] },
-                    // Calculate intersection of skills
-                    commonSkills: { $setIntersection: ["$projectSkills", skills] },
-                    // Check type match
-                    isSameType: { $cond: [{ $eq: ["$type", type] }, 1, 0] }
-                }
-            },
-            {
-                $addFields: {
-                    // Calculate score: 3 points per skill, 2 point per tag, 5 points for type
-                    score: {
-                        $add: [
-                            { $multiply: [{ $size: "$commonSkills" }, 3] },
-                            { $multiply: [{ $size: "$commonTags" }, 2] },
-                            { $multiply: ["$isSameType", 5] }
-                        ]
-                    }
-                }
-            },
-            { $match: { score: { $gt: 0 } } }, // Only return somewhat relevant results
-            {
-                $sort: { score: -1, views: -1, createdAt: -1 } // Sort by score, then popularity, then recency
-            },
-            {
-                $limit: 3 // Return top 3 recommendations
+        // 1. Ensure current project has an embedding (generate and cache if created before vector search)
+        let currentEmbedding = currentProject.embedding || [];
+        if (!currentEmbedding || currentEmbedding.length === 0) {
+            try {
+                const skillsText = (currentProject.skills || []).join(', ');
+                const tagsText = (currentProject.tags || []).join(', ');
+                const textToEmbed = `${currentProject.title}. ${currentProject.description}. Tech Stack: ${skillsText}. Tags: ${tagsText}`;
+                currentEmbedding = await generateEmbedding(textToEmbed);
+                currentProject.embedding = currentEmbedding;
+                await currentProject.save();
+            } catch (embErr) {
+                console.warn('Could not generate embedding for current project:', embErr.message);
             }
-        ]);
+        }
 
-        // Populate user details manually since aggregate returns plain objects
-        const populatedRecommendations = await Project.populate(recommendations, { path: 'user', select: 'username avatar' });
+        // 2. Fetch candidates (exclude current project)
+        const candidates = await Project.find({ _id: { $ne: currentProject._id } })
+            .select('+embedding')
+            .populate('user', 'username avatar profession')
+            .lean();
 
-        res.json(populatedRecommendations);
+        if (!candidates || candidates.length === 0) {
+            return res.json([]);
+        }
+
+        const currentTags = new Set(currentProject.tags || []);
+        const currentSkills = new Set(currentProject.skills || []);
+
+        // 3. Compute Hybrid Score for each candidate
+        const scoredProjects = candidates.map(candidate => {
+            // A. Dense Semantic Cosine Similarity (0 to 1)
+            let semanticScore = 0;
+            if (currentEmbedding && currentEmbedding.length > 0 && candidate.embedding && candidate.embedding.length > 0) {
+                semanticScore = Math.max(0, cosineSimilarity(currentEmbedding, candidate.embedding));
+            }
+
+            // B. Sparse Metadata Score (tags, skills, sector)
+            let commonTags = 0;
+            if (candidate.tags) {
+                candidate.tags.forEach(t => { if (currentTags.has(t)) commonTags++; });
+            }
+
+            let commonSkills = 0;
+            if (candidate.skills) {
+                candidate.skills.forEach(s => { if (currentSkills.has(s)) commonSkills++; });
+            }
+
+            const isSameType = candidate.type === currentProject.type ? 1 : 0;
+
+            // Normalized metadata score (0 to 1)
+            const metadataScore = Math.min(1, (commonSkills * 0.25) + (commonTags * 0.2) + (isSameType * 0.35));
+
+            // C. Hybrid Retrieval Combination (dense vector 65% + sparse metadata 35%)
+            let hybridScore;
+            if (candidate.embedding && candidate.embedding.length > 0 && currentEmbedding.length > 0) {
+                hybridScore = (semanticScore * 0.65) + (metadataScore * 0.35);
+            } else {
+                hybridScore = metadataScore;
+            }
+
+            // Remove embedding from response payload to save bandwidth
+            delete candidate.embedding;
+
+            return {
+                ...candidate,
+                hybridScore,
+                semanticScore: Number(semanticScore.toFixed(3)),
+                metadataScore: Number(metadataScore.toFixed(3))
+            };
+        });
+
+        // 4. Sort by hybrid score descending, take top 4
+        scoredProjects.sort((a, b) => b.hybridScore - a.hybridScore);
+        const recommendations = scoredProjects.slice(0, 4);
+
+        res.json(recommendations);
 
     } catch (error) {
         console.error('Error fetching recommendations:', error);
@@ -687,6 +755,39 @@ const toggleBookmark = async (req, res) => {
     }
 };
 
+// @desc    Regenerate/generate project summary with AI
+// @route   PUT /api/projects/:id/summary
+// @access  Private
+const regenerateSummary = async (req, res) => {
+    try {
+        const project = await Project.findById(req.params.id);
+        if (!project) {
+            return res.status(404).json({ message: 'Project not found' });
+        }
+
+        if (project.user.toString() !== req.user._id.toString() && !req.user.isAdmin) {
+            return res.status(403).json({ message: 'Not authorized to regenerate summary' });
+        }
+
+        let summary = req.body.summary;
+        if (!summary) {
+            const textToSummarize = project.description;
+            if (!textToSummarize) {
+                return res.status(400).json({ message: 'Project description is empty' });
+            }
+            summary = await generateSummaryFromText(textToSummarize);
+        }
+
+        project.summary = summary;
+        await project.save();
+
+        res.json({ message: 'Summary updated successfully', summary: project.summary });
+    } catch (error) {
+        console.error('Error in regenerateSummary:', error);
+        res.status(500).json({ message: 'Failed to generate summary' });
+    }
+};
+
 module.exports = {
     createProject,
     getProjects,
@@ -700,5 +801,6 @@ module.exports = {
     getRecommendations,
     getPersonalizedFeed,
     respondToCollaboration,
-    toggleBookmark
+    toggleBookmark,
+    regenerateSummary
 };

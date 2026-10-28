@@ -219,8 +219,8 @@ const AdminDashboard = () => {
                             +5% Increase
                         </span>
                     </div>
-                    <div className="h-64">
-                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
+                    <div className="h-64 w-full min-w-0">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0} debounce={300}>
                             <BarChart data={stats.userGrowth}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
                                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 12, dy: 10 }} />
@@ -239,8 +239,8 @@ const AdminDashboard = () => {
                             <p className="text-sm text-gray-500">How users joined</p>
                         </div>
                     </div>
-                    <div className="h-64">
-                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
+                    <div className="h-64 w-full min-w-0">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0} debounce={300}>
                             <BarChart data={stats.sourceDistribution} layout="vertical">
                                 <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#f3f4f6" />
                                 <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 12 }} />
@@ -266,8 +266,8 @@ const AdminDashboard = () => {
                             <p className="text-sm text-gray-500">Uploads this week</p>
                         </div>
                     </div>
-                    <div className="h-64">
-                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
+                    <div className="h-64 w-full min-w-0">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0} debounce={300}>
                             <AreaChart data={stats.userGrowth}>
                                 <defs>
                                     <linearGradient id="colorProjects" x1="0" y1="0" x2="0" y2="1">
@@ -297,8 +297,8 @@ const AdminDashboard = () => {
                         <h3 className="text-lg font-bold text-gray-900">Project Types</h3>
                         <p className="text-sm text-gray-500">Distribution of project categories</p>
                     </div>
-                    <div className="flex-1 h-64 flex items-center justify-center">
-                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
+                    <div className="flex-1 h-64 w-full min-w-0 flex items-center justify-center">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0} debounce={300}>
                             <RadarChart cx="50%" cy="50%" outerRadius="70%" data={stats.typeDistribution}>
                                 <PolarGrid stroke="#e5e7eb" />
                                 <PolarAngleAxis
@@ -333,8 +333,8 @@ const AdminDashboard = () => {
                             <p className="text-sm text-gray-500">What drives your users?</p>
                         </div>
                     </div>
-                    <div className="h-64 flex items-center justify-center">
-                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
+                    <div className="h-64 w-full min-w-0 flex items-center justify-center">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0} debounce={300}>
                             <PieChart>
                                 <Pie
                                     data={stats.goalDistribution}
@@ -371,8 +371,8 @@ const AdminDashboard = () => {
                         <h3 className="text-lg font-bold text-gray-900">Professions</h3>
                         <p className="text-sm text-gray-500">User roles distribution</p>
                     </div>
-                    <div className="h-64">
-                        <ResponsiveContainer width="100%" height="100%" debounce={300}>
+                    <div className="h-64 w-full min-w-0">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0} debounce={300}>
                             <PieChart>
                                 <Pie
                                     data={stats.professionDistribution}
