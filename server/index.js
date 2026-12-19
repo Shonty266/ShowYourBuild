@@ -87,7 +87,7 @@ app.use(cookieParser());
 
 // Session Middleware (Must be before passport.session)
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'keyboard cat',
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
